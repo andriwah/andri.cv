@@ -10,6 +10,9 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+playwright-report
+test-results
+.playwright-mcp
 *.local
 
 # Editor directories and files
@@ -23,3 +26,8 @@ dist-ssr
 *.sln
 *.sw?
 package-lock.json
+
+# Environment credentials
+.env
+.env.*
+!.env.example

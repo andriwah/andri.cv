@@ -7,7 +7,8 @@ Status: keputusan Andri, 2 Desember 2026. Berlaku untuk kode baru dan kode yang 
 - Utamakan functional programming: fungsi kecil dengan input dan output jelas, data tidak dimutasi tanpa alasan, efek samping ditempatkan pada operasi server, database, filesystem, atau UI yang memang membutuhkannya.
 - Tulis fungsi buatan aplikasi secara konsisten sebagai named arrow function: `const hitung = (nilai: number) => nilai * 2`. Untuk export, gunakan `export const hitung = ...`. Komponen React juga memakai pola ini. Pengecualian boleh dibuat jika framework, library, hoisting, atau kebutuhan teknis nyata mensyaratkan bentuk lain; jelaskan pada review.
 - Nama fungsi menyatakan tindakan dan hasil. Pisahkan fungsi ketika satu fungsi menangani beberapa tanggung jawab, tetapi hindari helper satu baris yang hanya meneruskan pemanggilan tanpa memberi makna.
-- Berikan tipe TypeScript yang jelas pada input dan hasil di batas modul/server; gunakan inferensi wajar untuk detail lokal. Hindari `any` dan assertion paksa untuk menutupi tipe yang salah.
+- Berikan tipe TypeScript yang jelas pada input dan hasil di batas modul/server; gunakan inferensi wajar untuk detail lokal. **Jangan mendefinisikan `any` secara manual**, termasuk `as any`, `any[]`, dan tipe parameter/hasil `any`. Definisikan tipe sesuai bentuk data sebenarnya; untuk nilai eksternal yang belum dipercaya, gunakan `unknown`, validasi Zod atau type guard, lalu sempitkan tipenya. Jangan memakai assertion paksa untuk menutupi tipe yang salah.
+- File yang dibuat otomatis oleh generator framework tidak diedit manual. Jika generator menghasilkan `any`, catat sumbernya dan cari opsi generator yang resmi; jangan mengklaim kode buatan aplikasi bebas `any` dengan menyembunyikan kasus manual di file generated.
 - Kelompokkan logika per fitur di `modules/` sesuai arsitektur. Ekstrak kode bersama setelah ada penggunaan nyata; jangan membangun abstraksi spekulatif.
 
 ## Error dan try/catch

@@ -61,6 +61,7 @@ Portfolio memakai konten terverifikasi. Jabatan saat ini: Officer Software Engin
 - [Audit tooling](./tooling-activation-handoff.md): status skill, RTK, TokenEconomizer, dan hook yang perlu diverifikasi tukang.
 - [Standar penulisan kode](./coding-standards.md): functional programming, named arrow function, error handling, dan pemisahan kode.
 - [Audit Wave 1](./wave-1-audit.md): temuan fondasi yang perlu direvisi sebelum wave berikutnya.
+- [Audit Wave 2](./wave-2-audit.md): temuan isolasi database test dan arahan setup Playwright MCP.
 
 ## Batas peran dan status
 
@@ -70,8 +71,9 @@ Mandor membuat keputusan dan Markdown, lalu mengaudit setiap wave. Tukang mengek
 
 1. Tukang menyerahkan diff/status, daftar file, dan bukti pemeriksaan. Mandor mengaudit terhadap spec serta [standar kode](./coding-standards.md).
 2. Jika audit menemukan masalah, mandor menulis temuan untuk tukang. Belum ada commit. Tukang memperbaiki dan menyerahkan ulang untuk audit.
+   Setiap audit yang memerlukan revisi langsung menyertakan prompt siap kirim untuk tukang, tanpa menunggu Andri meminta prompt lagi.
 3. Setelah audit **lulus**, mandor memeriksa kembali diff dan status Git, memastikan tidak ada file rahasia, artefak runtime, atau perubahan di luar scope yang ikut. Mandor men-stage hanya file yang relevan dan membuat commit dengan pesan singkat yang mencerminkan hasil wave.
 4. Jika satu wave memuat perubahan independen yang layak dipisah, mandor dapat membuat lebih dari satu commit yang masing-masing utuh dan dapat dijelaskan. Hindari memecah commit hanya berdasarkan tipe file.
 5. Setelah commit, mandor memeriksa status Git dan melaporkan hash commit, ringkasan isi, serta pemeriksaan yang mendukung keputusan audit. Push dan PR bukan bagian otomatis dari aturan ini.
 
-Wave 1 **lulus** menurut [audit Wave 1](./wave-1-audit.md) dan di-commit sebagai `2ac36e5`. Arahan berikutnya ada di [handoff Wave 2](./wave-2-handoff.md).
+Wave 1 **lulus** menurut [audit Wave 1](./wave-1-audit.md) dan di-commit sebagai `2ac36e5`. Wave 2 **lulus** menurut [audit Wave 2](./wave-2-audit.md); commit dilakukan setelah pemeriksaan staged diff.
