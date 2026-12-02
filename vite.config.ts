@@ -17,6 +17,20 @@ const config = defineConfig({
       strategy: ['url', 'cookie', 'preferredLanguage', 'baseLocale'],
       urlPatterns: [
         {
+          pattern: '/',
+          localized: [
+            ['id', '/id'],
+            ['en', '/en'],
+          ],
+        },
+        {
+          pattern: '/about',
+          localized: [
+            ['id', '/id/about'],
+            ['en', '/en/about'],
+          ],
+        },
+        {
           pattern: '/projects',
           localized: [
             ['id', '/id/projects'],

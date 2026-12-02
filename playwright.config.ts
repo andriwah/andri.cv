@@ -11,14 +11,14 @@ if (!databaseUrlTest) {
 const webServer = [
   {
     command: 'bun --bun run dev --host 127.0.0.1',
-    url: 'http://127.0.0.1:3000',
+    url: 'http://127.0.0.1:3000/login',
     reuseExistingServer: false,
     timeout: 30_000,
     env: { ...process.env, DATABASE_URL_DEV: databaseUrlTest },
   },
   {
     command: 'bun --bun vite dev --host 127.0.0.1 --port 3001 --bypass-lock',
-    url: 'http://127.0.0.1:3001',
+    url: 'http://127.0.0.1:3001/login',
     reuseExistingServer: false,
     timeout: 30_000,
     env: {

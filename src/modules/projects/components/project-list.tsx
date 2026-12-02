@@ -45,13 +45,16 @@ export const ProjectList = ({ locale, projects }: { locale: Locale; projects: Pr
               params={{ slug: project.slug }}
               className="project-card"
             >
-              <div className="project-card-art" aria-hidden="true">
-                <span>{String(index + 1).padStart(2, '0')}</span>
-              </div>
+              <span className="project-card-number" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
               <div className="project-card-copy">
                 <h2>{project.title}</h2>
                 <p>{project.summary}</p>
               </div>
+              <span className="project-card-arrow" aria-hidden="true">
+                ↗
+              </span>
             </Link>
           ))}
         </div>

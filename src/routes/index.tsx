@@ -1,18 +1,25 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 
-const Home = () => (
-  <main className="site-shell home-entry">
-    <p className="section-kicker">Andri · Software Engineer</p>
-    <h1>
-      Selected work
-      <br />
-      &amp; engineering
-    </h1>
-    <p>Software projects and the work behind them.</p>
-    <Link className="button-link" to="/projects">
-      Explore projects <span aria-hidden="true">↗</span>
-    </Link>
-  </main>
-)
+import { PublicHome } from '../modules/profile/components/public-profile'
+import { loadPublicProfileData } from '../modules/profile/server/public-profile.functions'
 
-export const Route = createFileRoute('/')({ component: Home })
+const HomePage = () => {
+  const data = Route.useLoaderData()
+  return <PublicHome profile={data.profile} projects={data.projects} locale={data.locale} />
+}
+
+export const Route = createFileRoute('/')({
+  loader: () => loadPublicProfileData(),
+  component: HomePage,
+  head: ({ loaderData }) => ({
+    meta: [
+      { title: `${loaderData?.profile?.name ?? 'Andri Wahyudi'} — Software Engineer` },
+      {
+        name: 'description',
+        content:
+          loaderData?.profile?.intro[loaderData.locale] ??
+          'Software Engineer in Pekanbaru, Indonesia.',
+      },
+    ],
+  }),
+})

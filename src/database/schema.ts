@@ -21,6 +21,18 @@ export const siteSettings = pgTable('site_settings', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
+export const profileDrafts = pgTable('profile_drafts', {
+  id: text('id').primaryKey().default('main'),
+  content: jsonb('content').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+export const profilePublications = pgTable('profile_publications', {
+  id: text('id').primaryKey().default('main'),
+  content: jsonb('content').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
 export const projects = pgTable('projects', {
   id: uuid('id').primaryKey().defaultRandom(),
   featured: boolean('featured').notNull().default(false),

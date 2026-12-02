@@ -65,7 +65,9 @@ Portfolio memakai konten terverifikasi. Jabatan saat ini: Officer Software Engin
 - [Handoff Wave 3](./wave-3-handoff.md): login admin privat berbasis Better Auth, otorisasi pemilik, dan tes akses.
 - [Audit Wave 3](./wave-3-audit.md): lulus setelah revisi; hasil pemeriksaan autentikasi admin.
 - [Handoff Wave 4](./wave-4-handoff.md): alur vertikal proyek dua bahasa, draft, preview privat, dan publikasi.
-- [Audit Wave 4](./wave-4-audit.md): temuan isolasi draft, validasi form, dan standar kode; prompt revisi untuk tukang.
+- [Audit Wave 4](./wave-4-audit.md): lulus setelah revisi; hasil pemeriksaan alur publikasi proyek.
+- [Handoff Wave 5](./wave-5-handoff.md): profil terstruktur dua bahasa, admin privat, dan beranda editorial responsif.
+- [Audit Wave 5](./wave-5-audit.md): lulus setelah revisi konten, lokalisasi, isolasi tes, dan validasi admin.
 
 ## Batas peran dan status
 

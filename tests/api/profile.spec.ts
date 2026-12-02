@@ -1,0 +1,354 @@
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+import { testNonOwner, testOwner } from '../fixtures/auth-accounts'
+import { withPreservedProfileState } from '../fixtures/profile-state'
+
+const appUrl = 'http://127.0.0.1:3000'
+const profileUrl = `${appUrl}/api/admin/profile`
+const previewUrl = `${profileUrl}/preview`
+const ownerLogin = async (page: Page) => {
+  await page.goto(`${appUrl}/login`)
+  await page.getByLabel('Email').fill(testOwner.email)
+  await page.getByLabel('Password').fill(testOwner.password)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL(`${appUrl}/admin`)
+}
+
+const syntheticProfile = {
+  name: 'Sample Profile Owner',
+  location: 'Example City, Test Region',
+  headline: {
+    id: 'Software Engineer',
+    en: 'Software Engineer',
+  },
+  intro: {
+    id: 'Profil sintetis untuk pengujian alur editorial dan publikasi.',
+    en: 'Synthetic profile content for testing editorial and publishing flows.',
+  },
+  employer: 'Example Software Lab',
+  role: {
+    id: 'Test Engineer — Sample Team',
+    en: 'Test Engineer — Sample Team',
+  },
+  companyPeriod: { id: 'Januari 2024–sekarang', en: 'January 2024–present' },
+  fullStackSince: 'November 2025',
+  contribution: {
+    id: 'Contoh ringkasan yang hanya digunakan untuk pengujian.',
+    en: 'Synthetic summary used only by automated tests.',
+  },
+  education: [
+    {
+      institution: 'Example University',
+      program: { id: 'Program Contoh', en: 'Sample Program' },
+      period: { id: '2021', en: '2021' },
+    },
+    {
+      institution: 'Sample Academy',
+      program: { id: 'Pelatihan Contoh', en: 'Sample Training' },
+      period: { id: 'Agustus 2022–Februari 2023', en: 'August 2022–February 2023' },
+    },
+  ],
+  stack: ['SampleJS', 'ExampleDB', 'TestRuntime'],
+  contact: {
+    email: 'sample-profile@example.com',
+    linkedin: 'https://linkedin.com/in/sample-profile-test',
+    github: 'https://github.com/sample-profile-test',
+  },
+}
+
+test('anonymous and non-owner visitors cannot read or change profile drafts or previews', async ({
+  playwright,
+}) => {
+  const anonymous = await playwright.request.newContext()
+  expect((await anonymous.get(profileUrl)).status()).toBe(401)
+  expect((await anonymous.get(previewUrl)).status()).toBe(401)
+  expect((await anonymous.put(profileUrl, { data: syntheticProfile })).status()).toBe(401)
+  expect((await anonymous.post(`${profileUrl}/publish`)).status()).toBe(401)
+  await anonymous.dispose()
+
+  const visitor = await playwright.request.newContext()
+  const login = await visitor.post(`${appUrl}/api/auth/sign-in/email`, {
+    data: { email: testNonOwner.email, password: testNonOwner.password },
+  })
+  expect(login.status()).toBe(200)
+  expect((await visitor.get(profileUrl)).status()).toBe(403)
+  expect((await visitor.get(previewUrl)).status()).toBe(403)
+  expect((await visitor.put(profileUrl, { data: syntheticProfile })).status()).toBe(403)
+  expect((await visitor.post(`${profileUrl}/publish`)).status()).toBe(403)
+  await visitor.dispose()
+})
+
+test('owner edits, previews, and publishes a bilingual profile without exposing drafts', async ({
+  page,
+  request,
+}, testInfo) => {
+  await withPreservedProfileState(async ({ clearPublication }) => {
+    await ownerLogin(page)
+    expect((await page.request.get(profileUrl)).status()).toBe(200)
+    expect((await request.get(`${appUrl}/en`)).status()).toBe(200)
+    await clearPublication()
+    for (const locale of ['id', 'en'] as const) {
+      for (const pagePath of ['', '/about']) {
+        const unpublished = await request.get(`${appUrl}/${locale}${pagePath}`)
+        expect(unpublished.status()).toBe(200)
+        const unpublishedHtml = await unpublished.text()
+        expect(unpublishedHtml).not.toContain('href="#contact"')
+        expect(unpublishedHtml).not.toContain('id="contact"')
+        expect(unpublishedHtml).not.toContain(syntheticProfile.intro[locale])
+      }
+    }
+    expect((await page.request.put(profileUrl, { data: syntheticProfile })).status()).toBe(200)
+    expect((await page.request.post(`${profileUrl}/publish`)).status()).toBe(200)
+    const beforePublish = await request.get(`${appUrl}/id`)
+    expect(beforePublish.status()).toBe(200)
+    expect(await beforePublish.text()).toContain(syntheticProfile.name)
+    const incompleteDraft = { ...syntheticProfile, intro: { id: '', en: '' } }
+    expect((await page.request.put(profileUrl, { data: incompleteDraft })).status()).toBe(200)
+    const incompletePublish = await page.request.post(`${profileUrl}/publish`)
+    expect(incompletePublish.status()).toBe(400)
+    expect(await incompletePublish.json()).toMatchObject({
+      errors: [
+        expect.objectContaining({ locale: 'id', field: 'intro' }),
+        expect.objectContaining({ locale: 'en', field: 'intro' }),
+      ],
+    })
+
+    await page.getByRole('link', { name: 'Profile' }).click()
+    await expect(page).toHaveURL(`${appUrl}/admin/profile`)
+    const draftGet = await page.request.get(profileUrl)
+    expect(draftGet.status()).toBe(200)
+    expect(draftGet.headers()['cache-control']).toContain('no-store')
+    const incompletePublishFromForm = page.waitForResponse(
+      (response) =>
+        response.url() === `${profileUrl}/publish` && response.request().method() === 'POST',
+    )
+    await page.getByRole('button', { name: /Publish|Terbitkan/ }).click()
+    expect((await incompletePublishFromForm).status()).toBe(400)
+    await expect(page.locator('#profile-intro-id')).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.locator('#profile-intro-id-errors')).toContainText('Lengkapi')
+    await expect(page.locator('#profile-intro-en')).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.locator('#profile-intro-en-errors')).toContainText('Complete')
+    await page.getByLabel('Nama').fill(syntheticProfile.name)
+    await page.getByLabel(/Lokasi/).fill(syntheticProfile.location)
+    await page.getByLabel(/Headline · ID/).fill(syntheticProfile.headline.id)
+    await page.getByLabel(/Headline · EN/).fill(syntheticProfile.headline.en)
+    const draftMarker = `draft-private-marker-${crypto.randomUUID()}`
+    await page.getByLabel(/Intro · ID/).fill(draftMarker)
+    await page.getByLabel(/Intro · EN/).fill(syntheticProfile.intro.en)
+    await page.getByLabel(/Employer/).fill(syntheticProfile.employer)
+    await page.getByLabel(/Jabatan saat ini · ID/).fill(syntheticProfile.role.id)
+    await page.getByLabel(/Current role · EN/).fill(syntheticProfile.role.en)
+    await page.getByLabel(/Masa kerja perusahaan · ID/).fill(syntheticProfile.companyPeriod.id)
+    await page.getByLabel(/Company period · EN/).fill(syntheticProfile.companyPeriod.en)
+    await page.getByLabel(/Full stack since/).fill(syntheticProfile.fullStackSince)
+    await page.getByLabel(/Contribution · ID/).fill(syntheticProfile.contribution.id)
+    await page.getByLabel(/Contribution · EN/).fill(syntheticProfile.contribution.en)
+    await page
+      .getByLabel(/Education 1 · Institution/)
+      .fill(syntheticProfile.education[0].institution)
+    await page
+      .getByLabel(/Education 1 · Program · ID/)
+      .fill(syntheticProfile.education[0].program.id)
+    await page
+      .getByLabel(/Education 1 · Program · EN/)
+      .fill(syntheticProfile.education[0].program.en)
+    await page.getByLabel(/Education 1 · Period · ID/).fill(syntheticProfile.education[0].period.id)
+    await page.getByLabel(/Education 1 · Period · EN/).fill(syntheticProfile.education[0].period.en)
+    await page
+      .getByLabel(/Education 2 · Institution/)
+      .fill(syntheticProfile.education[1].institution)
+    await page
+      .getByLabel(/Education 2 · Program · ID/)
+      .fill(syntheticProfile.education[1].program.id)
+    await page
+      .getByLabel(/Education 2 · Program · EN/)
+      .fill(syntheticProfile.education[1].program.en)
+    await page.getByLabel(/Education 2 · Period · ID/).fill(syntheticProfile.education[1].period.id)
+    await page.getByLabel(/Education 2 · Period · EN/).fill(syntheticProfile.education[1].period.en)
+    await page.getByLabel(/Current stack/).fill(syntheticProfile.stack.join(', '))
+    await page.getByLabel(/Email/).fill(syntheticProfile.contact.email)
+    await page.getByLabel(/LinkedIn/).fill(syntheticProfile.contact.linkedin)
+    await page.getByLabel(/GitHub/).fill(syntheticProfile.contact.github)
+
+    let releaseSave = () => {}
+    let holdSave = () => {}
+    const savedCanContinue = new Promise<void>((resolve) => {
+      releaseSave = resolve
+    })
+    const saveIsHeld = new Promise<void>((resolve) => {
+      holdSave = resolve
+    })
+    await page.route(profileUrl, async (route) => {
+      if (route.request().method() !== 'PUT') {
+        await route.continue()
+        return
+      }
+      holdSave()
+      await savedCanContinue
+      await route.continue()
+    })
+    const draftSave = page.waitForResponse(
+      (response) => response.url() === profileUrl && response.request().method() === 'PUT',
+    )
+    try {
+      await page.getByRole('button', { name: /Save draft|Simpan draft/ }).click()
+      await saveIsHeld
+      await expect(page.getByLabel('Nama')).toBeDisabled()
+      await expect(page.getByLabel(/Intro · EN/)).toBeDisabled()
+      await expect(page.getByRole('button', { name: /Publish|Terbitkan/ })).toBeDisabled()
+    } finally {
+      releaseSave()
+    }
+    expect((await draftSave).status()).toBe(200)
+    await page.unroute(profileUrl)
+    const savedDraft = await page.request.get(profileUrl)
+    expect((await savedDraft.json()).intro).toEqual({
+      id: draftMarker,
+      en: syntheticProfile.intro.en,
+    })
+    const publicBeforePublish = await request.get(`${appUrl}/id`)
+    expect(await publicBeforePublish.text()).not.toContain(draftMarker)
+    await page.reload()
+    await expect(page.getByLabel(/Intro · EN/)).toHaveValue(syntheticProfile.intro.en)
+    await expect(page.getByLabel(/Intro · ID/)).toHaveValue(draftMarker)
+
+    await page.getByRole('link', { name: /Preview|Pratinjau/ }).click()
+    await expect(page).toHaveURL(`${appUrl}/admin/profile/preview`)
+    await expect(page.getByText(draftMarker)).toBeVisible()
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex, nofollow',
+    )
+    const previewResponse = await page.request.get(previewUrl)
+    expect(previewResponse.status()).toBe(200)
+    expect(previewResponse.headers()['cache-control']).toContain('no-store')
+    await page.goto(`${appUrl}/admin/profile`)
+    await page.getByLabel(/Intro · ID/).fill(syntheticProfile.intro.id)
+    const restoreDraft = page.waitForResponse(
+      (response) => response.url() === profileUrl && response.request().method() === 'PUT',
+    )
+    await page.getByRole('button', { name: /Save draft|Simpan draft/ }).click()
+    expect((await restoreDraft).status()).toBe(200)
+    await expect(page.getByText('Draft profil tersimpan.')).toBeVisible()
+    const published = page.waitForResponse(
+      (response) =>
+        response.url() === `${profileUrl}/publish` && response.request().method() === 'POST',
+    )
+    await page.getByRole('button', { name: /Publish|Terbitkan/ }).click()
+    expect((await published).status()).toBe(200)
+
+    for (const locale of ['id', 'en'] as const) {
+      const publicResponse = await request.get(`${appUrl}/${locale}`)
+      expect(publicResponse.status()).toBe(200)
+      const html = await publicResponse.text()
+      expect(html).toContain(syntheticProfile.intro[locale])
+      expect(html).toContain(syntheticProfile.contact.email)
+      expect(html).toContain(locale === 'id' ? 'Jabatan saat ini' : 'Current role')
+      expect(html).toContain(syntheticProfile.role[locale])
+      expect(html).toContain(
+        locale === 'id' ? 'Bekerja di Example Software Lab' : 'At Example Software Lab',
+      )
+      expect(html).toContain(syntheticProfile.companyPeriod[locale])
+      expect(html).not.toContain('draft-private-marker')
+      expect(html).not.toContain('since Januari 2024–sekarang')
+      expect(html).not.toContain('since January 2024–present')
+    }
+    await page.goto(`${appUrl}/en`)
+    await expect(page.locator('.editorial-facts-content')).toContainText(
+      'August 2022–February 2023',
+    )
+    await expect(page.locator('.editorial-facts-content')).not.toContainText(
+      'Agustus 2022–Februari 2023',
+    )
+    await page.goto(`${appUrl}/admin/profile`)
+    const changedIntro = 'draft-private-marker: this revision is not published yet.'
+    await page.getByLabel(/Intro · ID/).fill(changedIntro)
+    await expect(page.getByRole('button', { name: /Publish|Terbitkan/ })).toBeDisabled()
+    await page.getByRole('button', { name: /Save draft|Simpan draft/ }).click()
+    await expect(page.getByText('Draft profil tersimpan.')).toBeVisible()
+    const privateDraft = await page.request.get(profileUrl)
+    expect((await privateDraft.json()).intro.id).toBe(changedIntro)
+    const publicAfterDraftEdit = await request.get(`${appUrl}/id`)
+    expect(await publicAfterDraftEdit.text()).toContain(syntheticProfile.intro.id)
+    expect(await publicAfterDraftEdit.text()).not.toContain(changedIntro)
+    const clientScripts = await page.locator('script[src]').evaluateAll((scripts) =>
+      Promise.all(
+        scripts.map(async (script) => {
+          const source = script.getAttribute('src')
+          return source ? (await fetch(source)).text() : ''
+        }),
+      ),
+    )
+    expect(clientScripts.join('\n')).not.toContain(changedIntro)
+    const invalidContact = {
+      ...syntheticProfile,
+      contact: { ...syntheticProfile.contact, linkedin: 'http://not-linkedin.example' },
+    }
+    const invalidSave = await page.request.put(profileUrl, { data: invalidContact })
+    expect(invalidSave.status()).toBe(400)
+    expect(await invalidSave.json()).toMatchObject({
+      errors: [expect.objectContaining({ field: 'contact.linkedin' })],
+    })
+    await page.goto(`${appUrl}/admin/profile`)
+    await page.getByLabel(/LinkedIn/).fill('http://not-linkedin.example')
+    await page.getByRole('button', { name: /Save draft|Simpan draft/ }).click()
+    await expect(page.locator('#profile-linkedin')).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.locator('#profile-linkedin-errors')).toContainText('linkedin.com')
+    await page.getByLabel(/LinkedIn/).fill(syntheticProfile.contact.linkedin)
+    await page.getByRole('button', { name: /Save draft|Simpan draft/ }).click()
+    await expect(page.getByText('Draft profil tersimpan.')).toBeVisible()
+    await page.goto(`${appUrl}/en`)
+    await expect(page.locator('body')).toContainText(syntheticProfile.intro.en)
+
+    for (const width of [1440, 1024, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(`${appUrl}/id`)
+      if (width === 1440)
+        await expect(page.getByText('Belum ada proyek yang dipublikasikan.')).toBeVisible()
+      const dimensions = await page.evaluate(() => ({
+        bodyWidth: document.body.scrollWidth,
+        viewportWidth: window.innerWidth,
+        heroWidth: document.querySelector('h1')?.getBoundingClientRect().width ?? 0,
+      }))
+      expect(dimensions.bodyWidth, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(width)
+      expect(dimensions.viewportWidth).toBe(width)
+      expect(dimensions.heroWidth).toBeGreaterThan(0)
+      if (width === 1440 || width === 390)
+        await page.screenshot({
+          path: testInfo.outputPath(`wave-5-profile-${width}.png`),
+          fullPage: true,
+        })
+    }
+    await page.keyboard.press('Tab')
+    await expect(page.locator('.skip-link')).toBeFocused()
+    await expect(page.getByRole('link', { name: 'Proyek', exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: /LinkedIn/ })).toHaveAttribute(
+      'href',
+      syntheticProfile.contact.linkedin,
+    )
+    await expect(page.getByRole('link', { name: /GitHub/ })).toHaveAttribute(
+      'href',
+      syntheticProfile.contact.github,
+    )
+    const sparseProfile = {
+      ...syntheticProfile,
+      education: [syntheticProfile.education[0]],
+      contact: { email: '', linkedin: '', github: '' },
+    }
+    expect((await page.request.put(profileUrl, { data: sparseProfile })).status()).toBe(200)
+    expect((await page.request.post(`${profileUrl}/publish`)).status()).toBe(200)
+    for (const locale of ['id', 'en'] as const) {
+      for (const pagePath of ['', '/about']) {
+        const sparsePublicPage = await request.get(`${appUrl}/${locale}${pagePath}`)
+        const sparseHtml = await sparsePublicPage.text()
+        expect(sparseHtml).not.toContain('href="#contact"')
+        expect(sparseHtml).not.toContain('id="contact"')
+        if (pagePath === '') {
+          expect(sparseHtml).toContain('Example University')
+          expect(sparseHtml).not.toContain('Sample Academy')
+        }
+      }
+    }
+  })
+})

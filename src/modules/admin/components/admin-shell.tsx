@@ -17,6 +17,9 @@ export const AdminShell = ({ name, email, children }: AdminShellProps) => (
       <LogoutButton />
     </header>
     <nav className="flex gap-5 py-5" aria-label="Admin navigation">
+      <Link to="/admin/profile" className="underline underline-offset-4">
+        Profile
+      </Link>
       <Link to="/admin/projects" className="underline underline-offset-4">
         Projects
       </Link>
