@@ -1,0 +1,77 @@
+# Rencana induk rewrite portfolio Andri
+
+Status: keputusan teknis utama tercatat; brief desain dan beberapa aturan produk masih perlu difinalkan bersama Andri. Diperbarui 2 Desember 2026. Dokumen ini adalah titik awal tukang, bukan izin untuk langsung menghapus aplikasi lama.
+
+## Tujuan
+
+Bangun ulang portfolio Andri Wahyudi sebagai Software Engineer. Tampilkan profil, pekerjaan saat ini, pendidikan, current stack, proyek, dan artikel detail proyek. Situs publik memiliki dua bahasa. Admin custom hanya dapat diakses Andri untuk memperbarui isi. Gaya visual editorial/magazine dengan KAJO sebagai referensi yang sudah diperiksa; Rolling Stone dan Thrasher sebagai inspirasi verbal.
+
+## Keputusan yang sudah disetujui
+
+| Area | Keputusan |
+| --- | --- |
+| Framework | TanStack Start + React |
+| Inisialisasi dan package manager | Bun, lockfile Bun di repo |
+| Tampilan publik | Tailwind CSS + CSS custom |
+| UI admin | shadcn/ui sesuai kebutuhan |
+| Form dan validasi | TanStack Form + Zod; validasi tetap di server |
+| Editor proyek | Tiptap core + StarterKit |
+| Bahasa UI | Paraglide JS; konten terjemahan dalam database |
+| Database | PostgreSQL + Drizzle ORM + Drizzle Kit |
+| Autentikasi | Better Auth; admin khusus satu pemilik, tanpa registrasi publik |
+| State | Mulai tanpa Redux/Zustand; state lokal, URL, dan server sesuai pemilik data |
+| Tes | Playwright untuk E2E browser dan API; MCP untuk inspeksi interaktif bila tersedia |
+| Pengerjaan | Fokus lokal; target hosting VPS di kemudian hari |
+| Media | Filesystem lokal, kemudian direktori persisten di VPS |
+| Motion | Efek halus, dibahas dan dikerjakan paling akhir |
+
+Portfolio memakai konten terverifikasi. Jabatan saat ini: Officer Software Engineer — Enterprise di PT JAGA / Assist.id. Pekerjaan full stack dengan React, LoopBack, dan MongoDB dimulai November 2026. Copy publik tidak menyebut jumlah klien. Migrasi logika nomor antrean pasien ke backend untuk alur umum, BPJS, dan VClaim menjadi kandidat studi kasus setelah detail kontribusi dan izin publikasi jelas.
+
+## Fitur versi pertama
+
+- Publik: beranda editorial, daftar proyek, detail proyek, profil/pengalaman/pendidikan/current stack, kontak, pergantian bahasa, dan fondasi SEO.
+- SEO: HTML publik yang terbaca crawler, metadata unik, canonical dan hreflang per bahasa, Open Graph, sitemap dan robots untuk konten terbit, serta noindex untuk admin/preview. Otorisasi server tetap melindungi data privat.
+- Admin: login/logout pemilik, editor konten terstruktur, CRUD proyek, media/CV, dua bahasa, draft, preview privat, publish/unpublish, urutan proyek, dan metadata SEO dasar.
+- Penyimpanan: PostgreSQL untuk konten dan metadata media; file upload di direktori runtime terpisah dari source/build. Draft dan media privat tidak disajikan sebagai static public.
+
+## Urutan handoff untuk tukang
+
+1. Audit aplikasi lama dan tooling agent; catat apa yang dipertahankan sebelum rewrite. Simpan perubahan pengguna yang sudah ada.
+2. Finalkan keputusan terbuka di bawah. Buat spesifikasi konten, desain, auth, bahasa, dan model publikasi yang dapat diuji.
+3. Scaffold TanStack Start dengan Bun; siapkan struktur modul yang disetujui, PostgreSQL development/test, Drizzle, dan check build/typecheck/lint.
+4. Buktikan satu alur vertikal: pemilik login → buat proyek → simpan draft → preview → publish → lihat di situs publik. Simpan tes Playwright untuk perilaku penting.
+5. Bangun halaman publik dan admin lengkap dengan konten nyata, terjemahan, media, dan SEO. Lakukan review visual pada desktop dan mobile setelah halaman sampel statis.
+6. Jalankan pemeriksaan Playwright E2E/API, akses privat, responsif, aksesibilitas, SEO, dan pemulihan data lokal. Buat brief motion terpisah bersama Andri, lalu implementasikan efek dan ulangi pemeriksaan terkait.
+7. Rencana VPS, provisioning, dan deployment dilakukan setelah aplikasi lokal siap dan diminta Andri.
+
+## Keputusan yang masih terbuka
+
+1. **Bahasa:** pasangan yang dimaksud kemungkinan Indonesia/Inggris, tetapi Andri belum mengonfirmasi bahasa utama, URL locale, fallback, dan syarat publish bila satu terjemahan belum lengkap.
+2. **Login pemilik:** metode Better Auth (misalnya email/password atau OAuth), identitas akun pemilik, bootstrap pertama, pemulihan akses, dan pengujian akun nonpemilik.
+3. **Desain final:** terang/gelap, kadar pengaruh Thrasher, font, palet/aksen, aset profil dan proyek. Lihat brief KAJO. Screenshot/detail referensi Rolling Stone dan Thrasher belum diperiksa.
+4. **Konten proyek:** izin untuk studi kasus healthcare, kontribusi pribadi, screenshot aman, hasil yang dapat dibuktikan; materi KostHub dan proyek lain. Copy hero/profil masih draf.
+5. **Aturan editorial:** format detail proyek, pemisahan draft dari versi terbit, slug/redirect, dan tampilan konten yang belum lengkap. Ini rekomendasi mandor yang perlu dijadikan spesifikasi sebelum implementasi fitur terkait.
+6. **Operasional lokal:** jalankan PostgreSQL lokal secara native atau Docker; pilih aturan ukuran/jenis upload, lokasi storage runtime, seed, dan backup test. Target VPS sudah dipilih, spesifikasi server belum.
+
+## Dokumen pendukung
+
+- [Brief konten dan keputusan produk](./portfolio-content-brief.md): fakta Andri, copy draf, admin, library, testing, media, serta keputusan bertahap.
+- [Arsitektur folder](./portfolio-architecture.md): penempatan routes/modul, kode server, state, dan migrasi.
+- [Brief desain KAJO](./portfolio-design-brief.md): observasi Figma dan usulan adaptasi visual.
+- [Audit tooling](./tooling-activation-handoff.md): status skill, RTK, TokenEconomizer, dan hook yang perlu diverifikasi tukang.
+- [Standar penulisan kode](./coding-standards.md): functional programming, named arrow function, error handling, dan pemisahan kode.
+- [Audit Wave 1](./wave-1-audit.md): temuan fondasi yang perlu direvisi sebelum wave berikutnya.
+
+## Batas peran dan status
+
+Mandor membuat keputusan dan Markdown, lalu mengaudit setiap wave. Tukang mengeksekusi kode dan menguji hasil. Setelah audit suatu wave dinyatakan lulus, Andri menugaskan mandor membuat commit yang rapi untuk hasil wave tersebut. Mandor tidak memperbaiki kode sendiri. Dokumen ini merangkum keputusan yang ada; bagian terbuka tidak boleh dianggap sudah disetujui.
+
+### Aturan commit per wave — disetujui 2 Desember 2026
+
+1. Tukang menyerahkan diff/status, daftar file, dan bukti pemeriksaan. Mandor mengaudit terhadap spec serta [standar kode](./coding-standards.md).
+2. Jika audit menemukan masalah, mandor menulis temuan untuk tukang. Belum ada commit. Tukang memperbaiki dan menyerahkan ulang untuk audit.
+3. Setelah audit **lulus**, mandor memeriksa kembali diff dan status Git, memastikan tidak ada file rahasia, artefak runtime, atau perubahan di luar scope yang ikut. Mandor men-stage hanya file yang relevan dan membuat commit dengan pesan singkat yang mencerminkan hasil wave.
+4. Jika satu wave memuat perubahan independen yang layak dipisah, mandor dapat membuat lebih dari satu commit yang masing-masing utuh dan dapat dijelaskan. Hindari memecah commit hanya berdasarkan tipe file.
+5. Setelah commit, mandor memeriksa status Git dan melaporkan hash commit, ringkasan isi, serta pemeriksaan yang mendukung keputusan audit. Push dan PR bukan bagian otomatis dari aturan ini.
+
+Wave 1 saat ini berstatus **perlu revisi** menurut [audit Wave 1](./wave-1-audit.md); aturan commit baru berlaku sesudah audit ulang lulus.
