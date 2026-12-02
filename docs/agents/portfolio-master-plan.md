@@ -62,6 +62,7 @@ Portfolio memakai konten terverifikasi. Jabatan saat ini: Officer Software Engin
 - [Standar penulisan kode](./coding-standards.md): functional programming, named arrow function, error handling, dan pemisahan kode.
 - [Audit Wave 1](./wave-1-audit.md): temuan fondasi yang perlu direvisi sebelum wave berikutnya.
 - [Audit Wave 2](./wave-2-audit.md): temuan isolasi database test dan arahan setup Playwright MCP.
+- [Handoff Wave 3](./wave-3-handoff.md): login admin privat berbasis Better Auth, otorisasi pemilik, dan tes akses.
 
 ## Batas peran dan status
 
