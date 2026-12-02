@@ -13,8 +13,21 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
+import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
+import { Route as AdminProjectsIndexRouteImport } from './routes/admin.projects.index'
+import { Route as AdminProjectsProjectIdRouteImport } from './routes/admin.projects.$projectId'
+import { Route as AdminProjectsNewRouteImport } from './routes/admin.projects.new'
 import { Route as ApiAdminPrivateCheckRouteImport } from './routes/api/admin/private-check'
+import { Route as ApiAdminProjectsRouteImport } from './routes/api/admin/projects'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiProjectsLocaleRouteImport } from './routes/api/projects/$locale'
+import { Route as ApiAdminProjectsProjectIdRouteImport } from './routes/api/admin/projects/$projectId'
+import { Route as ApiProjectsLocaleSlugRouteImport } from './routes/api/projects/$locale/$slug'
+import { Route as AdminProjectsProjectIdPreviewLocaleRouteImport } from './routes/admin.projects.$projectId_.preview.$locale'
+import { Route as ApiAdminProjectsProjectIdPublishRouteImport } from './routes/api/admin/projects/$projectId/publish'
+import { Route as ApiAdminProjectsProjectIdUnpublishRouteImport } from './routes/api/admin/projects/$projectId/unpublish'
+import { Route as ApiAdminProjectsProjectIdPreviewLocaleRouteImport } from './routes/api/admin/projects/$projectId/preview/$locale'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -36,9 +49,39 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
+  id: '/projects/$slug',
+  path: '/projects/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminProjectsIndexRoute = AdminProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProjectsProjectIdRoute = AdminProjectsProjectIdRouteImport.update({
+  id: '/projects/$projectId',
+  path: '/projects/$projectId',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProjectsNewRoute = AdminProjectsNewRouteImport.update({
+  id: '/projects/new',
+  path: '/projects/new',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ApiAdminPrivateCheckRoute = ApiAdminPrivateCheckRouteImport.update({
   id: '/api/admin/private-check',
   path: '/api/admin/private-check',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminProjectsRoute = ApiAdminProjectsRouteImport.update({
+  id: '/api/admin/projects',
+  path: '/api/admin/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -46,31 +89,110 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiProjectsLocaleRoute = ApiProjectsLocaleRouteImport.update({
+  id: '/api/projects/$locale',
+  path: '/api/projects/$locale',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminProjectsProjectIdRoute =
+  ApiAdminProjectsProjectIdRouteImport.update({
+    id: '/$projectId',
+    path: '/$projectId',
+    getParentRoute: () => ApiAdminProjectsRoute,
+  } as any)
+const ApiProjectsLocaleSlugRoute = ApiProjectsLocaleSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => ApiProjectsLocaleRoute,
+} as any)
+const AdminProjectsProjectIdPreviewLocaleRoute =
+  AdminProjectsProjectIdPreviewLocaleRouteImport.update({
+    id: '/projects/$projectId_/preview/$locale',
+    path: '/projects/$projectId/preview/$locale',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const ApiAdminProjectsProjectIdPublishRoute =
+  ApiAdminProjectsProjectIdPublishRouteImport.update({
+    id: '/publish',
+    path: '/publish',
+    getParentRoute: () => ApiAdminProjectsProjectIdRoute,
+  } as any)
+const ApiAdminProjectsProjectIdUnpublishRoute =
+  ApiAdminProjectsProjectIdUnpublishRouteImport.update({
+    id: '/unpublish',
+    path: '/unpublish',
+    getParentRoute: () => ApiAdminProjectsProjectIdRoute,
+  } as any)
+const ApiAdminProjectsProjectIdPreviewLocaleRoute =
+  ApiAdminProjectsProjectIdPreviewLocaleRouteImport.update({
+    id: '/preview/$locale',
+    path: '/preview/$locale',
+    getParentRoute: () => ApiAdminProjectsProjectIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/login': typeof LoginRoute
   '/api/health': typeof ApiHealthRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
+  '/projects/': typeof ProjectsIndexRoute
+  '/admin/projects/$projectId': typeof AdminProjectsProjectIdRoute
+  '/admin/projects/new': typeof AdminProjectsNewRoute
   '/api/admin/private-check': typeof ApiAdminPrivateCheckRoute
+  '/api/admin/projects': typeof ApiAdminProjectsRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/projects/$locale': typeof ApiProjectsLocaleRouteWithChildren
+  '/admin/projects/': typeof AdminProjectsIndexRoute
+  '/api/admin/projects/$projectId': typeof ApiAdminProjectsProjectIdRouteWithChildren
+  '/api/projects/$locale/$slug': typeof ApiProjectsLocaleSlugRoute
+  '/admin/projects/$projectId/preview/$locale': typeof AdminProjectsProjectIdPreviewLocaleRoute
+  '/api/admin/projects/$projectId/publish': typeof ApiAdminProjectsProjectIdPublishRoute
+  '/api/admin/projects/$projectId/unpublish': typeof ApiAdminProjectsProjectIdUnpublishRoute
+  '/api/admin/projects/$projectId/preview/$locale': typeof ApiAdminProjectsProjectIdPreviewLocaleRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/login': typeof LoginRoute
   '/api/health': typeof ApiHealthRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
+  '/projects': typeof ProjectsIndexRoute
+  '/admin/projects/$projectId': typeof AdminProjectsProjectIdRoute
+  '/admin/projects/new': typeof AdminProjectsNewRoute
   '/api/admin/private-check': typeof ApiAdminPrivateCheckRoute
+  '/api/admin/projects': typeof ApiAdminProjectsRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/projects/$locale': typeof ApiProjectsLocaleRouteWithChildren
+  '/admin/projects': typeof AdminProjectsIndexRoute
+  '/api/admin/projects/$projectId': typeof ApiAdminProjectsProjectIdRouteWithChildren
+  '/api/projects/$locale/$slug': typeof ApiProjectsLocaleSlugRoute
+  '/admin/projects/$projectId/preview/$locale': typeof AdminProjectsProjectIdPreviewLocaleRoute
+  '/api/admin/projects/$projectId/publish': typeof ApiAdminProjectsProjectIdPublishRoute
+  '/api/admin/projects/$projectId/unpublish': typeof ApiAdminProjectsProjectIdUnpublishRoute
+  '/api/admin/projects/$projectId/preview/$locale': typeof ApiAdminProjectsProjectIdPreviewLocaleRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/login': typeof LoginRoute
   '/api/health': typeof ApiHealthRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
+  '/projects/': typeof ProjectsIndexRoute
+  '/admin/projects/$projectId': typeof AdminProjectsProjectIdRoute
+  '/admin/projects/new': typeof AdminProjectsNewRoute
   '/api/admin/private-check': typeof ApiAdminPrivateCheckRoute
+  '/api/admin/projects': typeof ApiAdminProjectsRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/projects/$locale': typeof ApiProjectsLocaleRouteWithChildren
+  '/admin/projects/': typeof AdminProjectsIndexRoute
+  '/api/admin/projects/$projectId': typeof ApiAdminProjectsProjectIdRouteWithChildren
+  '/api/projects/$locale/$slug': typeof ApiProjectsLocaleSlugRoute
+  '/admin/projects/$projectId_/preview/$locale': typeof AdminProjectsProjectIdPreviewLocaleRoute
+  '/api/admin/projects/$projectId/publish': typeof ApiAdminProjectsProjectIdPublishRoute
+  '/api/admin/projects/$projectId/unpublish': typeof ApiAdminProjectsProjectIdUnpublishRoute
+  '/api/admin/projects/$projectId/preview/$locale': typeof ApiAdminProjectsProjectIdPreviewLocaleRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -79,33 +201,76 @@ export interface FileRouteTypes {
     | '/admin'
     | '/login'
     | '/api/health'
+    | '/projects/$slug'
+    | '/projects/'
+    | '/admin/projects/$projectId'
+    | '/admin/projects/new'
     | '/api/admin/private-check'
+    | '/api/admin/projects'
     | '/api/auth/$'
+    | '/api/projects/$locale'
+    | '/admin/projects/'
+    | '/api/admin/projects/$projectId'
+    | '/api/projects/$locale/$slug'
+    | '/admin/projects/$projectId/preview/$locale'
+    | '/api/admin/projects/$projectId/publish'
+    | '/api/admin/projects/$projectId/unpublish'
+    | '/api/admin/projects/$projectId/preview/$locale'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
     | '/login'
     | '/api/health'
+    | '/projects/$slug'
+    | '/projects'
+    | '/admin/projects/$projectId'
+    | '/admin/projects/new'
     | '/api/admin/private-check'
+    | '/api/admin/projects'
     | '/api/auth/$'
+    | '/api/projects/$locale'
+    | '/admin/projects'
+    | '/api/admin/projects/$projectId'
+    | '/api/projects/$locale/$slug'
+    | '/admin/projects/$projectId/preview/$locale'
+    | '/api/admin/projects/$projectId/publish'
+    | '/api/admin/projects/$projectId/unpublish'
+    | '/api/admin/projects/$projectId/preview/$locale'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/login'
     | '/api/health'
+    | '/projects/$slug'
+    | '/projects/'
+    | '/admin/projects/$projectId'
+    | '/admin/projects/new'
     | '/api/admin/private-check'
+    | '/api/admin/projects'
     | '/api/auth/$'
+    | '/api/projects/$locale'
+    | '/admin/projects/'
+    | '/api/admin/projects/$projectId'
+    | '/api/projects/$locale/$slug'
+    | '/admin/projects/$projectId_/preview/$locale'
+    | '/api/admin/projects/$projectId/publish'
+    | '/api/admin/projects/$projectId/unpublish'
+    | '/api/admin/projects/$projectId/preview/$locale'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
   LoginRoute: typeof LoginRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ProjectsSlugRoute: typeof ProjectsSlugRoute
+  ProjectsIndexRoute: typeof ProjectsIndexRoute
   ApiAdminPrivateCheckRoute: typeof ApiAdminPrivateCheckRoute
+  ApiAdminProjectsRoute: typeof ApiAdminProjectsRouteWithChildren
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiProjectsLocaleRoute: typeof ApiProjectsLocaleRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -138,11 +303,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projects/': {
+      id: '/projects/'
+      path: '/projects'
+      fullPath: '/projects/'
+      preLoaderRoute: typeof ProjectsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/$slug': {
+      id: '/projects/$slug'
+      path: '/projects/$slug'
+      fullPath: '/projects/$slug'
+      preLoaderRoute: typeof ProjectsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/projects/': {
+      id: '/admin/projects/'
+      path: '/projects'
+      fullPath: '/admin/projects/'
+      preLoaderRoute: typeof AdminProjectsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/projects/$projectId': {
+      id: '/admin/projects/$projectId'
+      path: '/projects/$projectId'
+      fullPath: '/admin/projects/$projectId'
+      preLoaderRoute: typeof AdminProjectsProjectIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/projects/new': {
+      id: '/admin/projects/new'
+      path: '/projects/new'
+      fullPath: '/admin/projects/new'
+      preLoaderRoute: typeof AdminProjectsNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/api/admin/private-check': {
       id: '/api/admin/private-check'
       path: '/api/admin/private-check'
       fullPath: '/api/admin/private-check'
       preLoaderRoute: typeof ApiAdminPrivateCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/projects': {
+      id: '/api/admin/projects'
+      path: '/api/admin/projects'
+      fullPath: '/api/admin/projects'
+      preLoaderRoute: typeof ApiAdminProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
@@ -152,16 +359,129 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/projects/$locale': {
+      id: '/api/projects/$locale'
+      path: '/api/projects/$locale'
+      fullPath: '/api/projects/$locale'
+      preLoaderRoute: typeof ApiProjectsLocaleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/projects/$projectId': {
+      id: '/api/admin/projects/$projectId'
+      path: '/$projectId'
+      fullPath: '/api/admin/projects/$projectId'
+      preLoaderRoute: typeof ApiAdminProjectsProjectIdRouteImport
+      parentRoute: typeof ApiAdminProjectsRoute
+    }
+    '/api/projects/$locale/$slug': {
+      id: '/api/projects/$locale/$slug'
+      path: '/$slug'
+      fullPath: '/api/projects/$locale/$slug'
+      preLoaderRoute: typeof ApiProjectsLocaleSlugRouteImport
+      parentRoute: typeof ApiProjectsLocaleRoute
+    }
+    '/admin/projects/$projectId_/preview/$locale': {
+      id: '/admin/projects/$projectId_/preview/$locale'
+      path: '/projects/$projectId/preview/$locale'
+      fullPath: '/admin/projects/$projectId/preview/$locale'
+      preLoaderRoute: typeof AdminProjectsProjectIdPreviewLocaleRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/api/admin/projects/$projectId/publish': {
+      id: '/api/admin/projects/$projectId/publish'
+      path: '/publish'
+      fullPath: '/api/admin/projects/$projectId/publish'
+      preLoaderRoute: typeof ApiAdminProjectsProjectIdPublishRouteImport
+      parentRoute: typeof ApiAdminProjectsProjectIdRoute
+    }
+    '/api/admin/projects/$projectId/unpublish': {
+      id: '/api/admin/projects/$projectId/unpublish'
+      path: '/unpublish'
+      fullPath: '/api/admin/projects/$projectId/unpublish'
+      preLoaderRoute: typeof ApiAdminProjectsProjectIdUnpublishRouteImport
+      parentRoute: typeof ApiAdminProjectsProjectIdRoute
+    }
+    '/api/admin/projects/$projectId/preview/$locale': {
+      id: '/api/admin/projects/$projectId/preview/$locale'
+      path: '/preview/$locale'
+      fullPath: '/api/admin/projects/$projectId/preview/$locale'
+      preLoaderRoute: typeof ApiAdminProjectsProjectIdPreviewLocaleRouteImport
+      parentRoute: typeof ApiAdminProjectsProjectIdRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminProjectsProjectIdRoute: typeof AdminProjectsProjectIdRoute
+  AdminProjectsNewRoute: typeof AdminProjectsNewRoute
+  AdminProjectsIndexRoute: typeof AdminProjectsIndexRoute
+  AdminProjectsProjectIdPreviewLocaleRoute: typeof AdminProjectsProjectIdPreviewLocaleRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminProjectsProjectIdRoute: AdminProjectsProjectIdRoute,
+  AdminProjectsNewRoute: AdminProjectsNewRoute,
+  AdminProjectsIndexRoute: AdminProjectsIndexRoute,
+  AdminProjectsProjectIdPreviewLocaleRoute:
+    AdminProjectsProjectIdPreviewLocaleRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface ApiAdminProjectsProjectIdRouteChildren {
+  ApiAdminProjectsProjectIdPublishRoute: typeof ApiAdminProjectsProjectIdPublishRoute
+  ApiAdminProjectsProjectIdUnpublishRoute: typeof ApiAdminProjectsProjectIdUnpublishRoute
+  ApiAdminProjectsProjectIdPreviewLocaleRoute: typeof ApiAdminProjectsProjectIdPreviewLocaleRoute
+}
+
+const ApiAdminProjectsProjectIdRouteChildren: ApiAdminProjectsProjectIdRouteChildren =
+  {
+    ApiAdminProjectsProjectIdPublishRoute:
+      ApiAdminProjectsProjectIdPublishRoute,
+    ApiAdminProjectsProjectIdUnpublishRoute:
+      ApiAdminProjectsProjectIdUnpublishRoute,
+    ApiAdminProjectsProjectIdPreviewLocaleRoute:
+      ApiAdminProjectsProjectIdPreviewLocaleRoute,
+  }
+
+const ApiAdminProjectsProjectIdRouteWithChildren =
+  ApiAdminProjectsProjectIdRoute._addFileChildren(
+    ApiAdminProjectsProjectIdRouteChildren,
+  )
+
+interface ApiAdminProjectsRouteChildren {
+  ApiAdminProjectsProjectIdRoute: typeof ApiAdminProjectsProjectIdRouteWithChildren
+}
+
+const ApiAdminProjectsRouteChildren: ApiAdminProjectsRouteChildren = {
+  ApiAdminProjectsProjectIdRoute: ApiAdminProjectsProjectIdRouteWithChildren,
+}
+
+const ApiAdminProjectsRouteWithChildren =
+  ApiAdminProjectsRoute._addFileChildren(ApiAdminProjectsRouteChildren)
+
+interface ApiProjectsLocaleRouteChildren {
+  ApiProjectsLocaleSlugRoute: typeof ApiProjectsLocaleSlugRoute
+}
+
+const ApiProjectsLocaleRouteChildren: ApiProjectsLocaleRouteChildren = {
+  ApiProjectsLocaleSlugRoute: ApiProjectsLocaleSlugRoute,
+}
+
+const ApiProjectsLocaleRouteWithChildren =
+  ApiProjectsLocaleRoute._addFileChildren(ApiProjectsLocaleRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
   LoginRoute: LoginRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ProjectsSlugRoute: ProjectsSlugRoute,
+  ProjectsIndexRoute: ProjectsIndexRoute,
   ApiAdminPrivateCheckRoute: ApiAdminPrivateCheckRoute,
+  ApiAdminProjectsRoute: ApiAdminProjectsRouteWithChildren,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiProjectsLocaleRoute: ApiProjectsLocaleRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

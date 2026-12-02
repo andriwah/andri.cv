@@ -21,3 +21,15 @@ test('health route returns a safe error when its isolated test server cannot con
     database: 'unavailable',
   })
 })
+
+test('public project pages return a safe HTTP 503 when their database is unavailable', async ({
+  request,
+}) => {
+  for (const path of ['/id/projects', '/id/projects/unavailable-project']) {
+    const response = await request.get('http://127.0.0.1:3001' + path)
+    expect(response.status()).toBe(503)
+    const body = await response.text()
+    expect(body).toContain('sementara tidak dapat dimuat')
+    expect(body).not.toMatch(/postgresql|connection refused|ECONNREFUSED|andri_test/i)
+  }
+})

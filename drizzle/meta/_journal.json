@@ -15,6 +15,41 @@
       "when": 1796210709529,
       "tag": "0001_faithful_dreaming_celestial",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796214194482,
+      "tag": "0002_same_quicksilver",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796214983718,
+      "tag": "0003_dark_joshua_kane",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796215309506,
+      "tag": "0004_nervous_war_machine",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796215496006,
+      "tag": "0005_greedy_wolf_cub",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796217324846,
+      "tag": "0006_peaceful_romulus",
+      "breakpoints": true
     }
   ]
 }

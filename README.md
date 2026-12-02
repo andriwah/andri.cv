@@ -1,6 +1,6 @@
 # Andri Wahyudi portfolio
 
-Minimal TanStack Start foundation using React, TypeScript, Tailwind CSS, custom CSS, and Bun. Portfolio content and visual design are intentionally not part of this foundation wave.
+TanStack Start portfolio using React, TypeScript, Tailwind CSS, custom CSS, and Bun. The project workflow supports private bilingual drafts, preview, publishing snapshots, and localized public project pages.
 
 ## Requirements
 
@@ -41,6 +41,16 @@ Better Auth uses email/password with public signup disabled. The application onl
 If the local owner forgets the password, run `bun --env-file=../portfolio-wave2.env run auth:recover-owner`. Keep `OWNER_USER_ID` set in the external environment file. The script applies the same loopback/port/database checks as provisioning, prompts twice for a new hidden password, and uses Better Auth's configured password hashing. In one database transaction it replaces only that owner's credential password and deletes all of that owner's sessions. Portfolio settings and other records stay in place; public signup remains disabled. The procedure is for the local development database only.
 
 The test runner seeds synthetic accounts only into `andri_test`; those fixed test credentials are not production credentials. It passes the seeded owner ID only to the Playwright app process. Every server route and private operation verifies the session and owner ID on the server.
+
+## Projects and translations
+
+Project drafts live in `project_drafts`; published snapshots live independently in `project_publications`. Saving a draft never changes the public snapshot. Publishing copies both complete translations in one database transaction. Unpublishing hides the snapshots from public queries while retaining them for a later publish. A published slug cannot be changed in this wave.
+
+Project detail copy is stored as a bounded Tiptap JSON document. The server validates its node and mark allowlist, and public pages render the validated document as React elements. UI translations are kept in `messages/id.json` and `messages/en.json`; Paraglide compiles generated runtime files into `src/paraglide/` during Vite startup/build and through `bun run i18n:compile` (the generated directory is ignored by Git).
+
+The project schema has one migration per project feature. Migration `0003` drops and restores the default while converting the initial sort-order column to integer with an explicit cast; `0004` replaces Drizzle Kit's generated single-column project key with the required `(project_id, locale)` key, because the generator leaves a manual placeholder for this primary-key change. Migration `0005` makes draft slug uniqueness partial so multiple unfinished drafts can keep an empty slug.
+
+Public routes are `/id/projects`, `/en/projects`, `/id/projects/:slug`, and `/en/projects/:slug`. Create and save both language drafts in the admin editor, use the private preview links, then publish once both translations contain a title, summary, slug, and body.
 
 ## Checks
 

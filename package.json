@@ -11,12 +11,14 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "i18n:compile": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --output-structure message-modules",
+    "typecheck": "bun run i18n:compile && tsc --noEmit",
     "db:up": "docker compose --env-file ../portfolio-wave2.env up -d",
     "db:down": "docker compose --env-file ../portfolio-wave2.env down",
     "db:generate": "bun --env-file=../portfolio-wave2.env drizzle-kit generate",
     "db:migrate": "bun --env-file=../portfolio-wave2.env drizzle-kit migrate",
     "db:migrate:test": "bun --env-file=../portfolio-wave2.env run scripts/database/migrate-test.ts",
+    "db:verify:projects": "bun --env-file=../portfolio-wave2.env run scripts/database/verify-project-migrations.ts",
     "format": "prettier --write . && eslint --fix",
     "check": "prettier --check .",
     "test:api": "bun --env-file=../portfolio-wave2.env run scripts/auth/run-playwright.ts",
@@ -24,8 +26,11 @@
     "auth:recover-owner": "bun --env-file=../portfolio-wave2.env run scripts/auth/recover-owner.ts"
   },
   "dependencies": {
+    "@tanstack/react-form": "^1.33.6",
     "@tanstack/react-router": "1.170.46",
     "@tanstack/react-start": "1.170.0",
+    "@tiptap/react": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
     "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1",
@@ -34,6 +39,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@inlang/paraglide-js": "^3.2.2",
     "@inquirer/prompts": "^8.8.1",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",

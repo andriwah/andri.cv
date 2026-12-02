@@ -1,0 +1,2 @@
+DROP INDEX "project_drafts_locale_slug_unique";--> statement-breakpoint
+CREATE UNIQUE INDEX "project_drafts_locale_slug_unique" ON "project_drafts" USING btree ("locale","slug") WHERE "project_drafts"."slug" <> '';

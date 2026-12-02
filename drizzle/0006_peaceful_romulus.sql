@@ -1,0 +1,1 @@
+ALTER TABLE "projects" ADD COLUMN "published_featured" boolean DEFAULT false NOT NULL;

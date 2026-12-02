@@ -64,6 +64,8 @@ Portfolio memakai konten terverifikasi. Jabatan saat ini: Officer Software Engin
 - [Audit Wave 2](./wave-2-audit.md): temuan isolasi database test dan arahan setup Playwright MCP.
 - [Handoff Wave 3](./wave-3-handoff.md): login admin privat berbasis Better Auth, otorisasi pemilik, dan tes akses.
 - [Audit Wave 3](./wave-3-audit.md): lulus setelah revisi; hasil pemeriksaan autentikasi admin.
+- [Handoff Wave 4](./wave-4-handoff.md): alur vertikal proyek dua bahasa, draft, preview privat, dan publikasi.
+- [Audit Wave 4](./wave-4-audit.md): temuan isolasi draft, validasi form, dan standar kode; prompt revisi untuk tukang.
 
 ## Batas peran dan status
 

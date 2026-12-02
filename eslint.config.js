@@ -5,7 +5,7 @@ import { tanstackConfig } from '@tanstack/eslint-config'
 export default [
   ...tanstackConfig,
   {
-    ignores: ['.agents/**', '.tools/**', 'dist/**', 'src/routeTree.gen.ts'],
+    ignores: ['.agents/**', '.tools/**', 'dist/**', 'src/routeTree.gen.ts', 'src/paraglide/**'],
   },
   {
     rules: {

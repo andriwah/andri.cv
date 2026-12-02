@@ -27,6 +27,7 @@ test-results
 *.sw?
 package-lock.json
 
+/project.inlang/cache/
 # Environment credentials
 .env
 .env.*

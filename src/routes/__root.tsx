@@ -1,9 +1,19 @@
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import { HeadContent, Scripts, createRootRoute, Link } from '@tanstack/react-router'
 
 import appCss from '../styles.css?url'
+import { getLocale } from '../paraglide/runtime'
+import { m } from '../paraglide/messages.js'
+
+const NotFoundPage = () => (
+  <main className="site-shell">
+    <p className="section-kicker">404</p>
+    <h1>{m.project_not_found()}</h1>
+    <Link to="/projects">{m.project_back()}</Link>
+  </main>
+)
 
 const RootDocument = ({ children }: { children: React.ReactNode }) => (
-  <html lang="en">
+  <html lang={getLocale()}>
     <head>
       <HeadContent />
     </head>
@@ -25,15 +35,17 @@ export const Route = createRootRoute({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'TanStack Start Starter',
+        title: 'Andri — Software Engineer',
       },
     ],
     links: [
+      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
       {
         rel: 'stylesheet',
         href: appCss,
       },
     ],
   }),
+  notFoundComponent: NotFoundPage,
   shellComponent: RootDocument,
 })
