@@ -74,4 +74,4 @@ Mandor membuat keputusan dan Markdown, lalu mengaudit setiap wave. Tukang mengek
 4. Jika satu wave memuat perubahan independen yang layak dipisah, mandor dapat membuat lebih dari satu commit yang masing-masing utuh dan dapat dijelaskan. Hindari memecah commit hanya berdasarkan tipe file.
 5. Setelah commit, mandor memeriksa status Git dan melaporkan hash commit, ringkasan isi, serta pemeriksaan yang mendukung keputusan audit. Push dan PR bukan bagian otomatis dari aturan ini.
 
-Wave 1 saat ini berstatus **perlu revisi** menurut [audit Wave 1](./wave-1-audit.md); aturan commit baru berlaku sesudah audit ulang lulus.
+Wave 1 **lulus** menurut [audit Wave 1](./wave-1-audit.md) dan di-commit sebagai `2ac36e5`. Arahan berikutnya ada di [handoff Wave 2](./wave-2-handoff.md).
