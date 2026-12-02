@@ -27,7 +27,25 @@ test-results
 *.sw?
 package-lock.json
 
+# Project-local agent installations and runtime state
+.tools/
+.agents/skills/
+.codex/hooks.json
+.codex/hooks.json.bak
+.codex/config.toml
+
+# Local files excluded from version control
+/AGENTS.md
+/RTK.md
+/docs/agents/tooling-lock.json
+/docs/agents/tooling.md
+/prompt.txt
+/scripts/configure-agent-hooks.py
+/scripts/rtk
+/scripts/te
+/scripts/te-hook
 /project.inlang/cache/
+
 # Environment credentials
 .env
 .env.*
