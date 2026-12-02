@@ -34,6 +34,14 @@ The API health route at `/api/health` runs a minimal query and returns only a ge
 
 Generate future migration files after changing `src/database/schema.ts` with `bun --env-file=../portfolio-wave2.env run db:generate`. Review the SQL in `drizzle/` and apply it with `db:migrate`; do not use schema push as the migration workflow.
 
+## Owner authentication
+
+Better Auth uses email/password with public signup disabled. The application only authorizes the user ID in `OWNER_USER_ID`; email is not an authorization rule. Create the first local development owner with `bun --env-file=../portfolio-wave2.env run auth:provision-owner`. The command accepts only PostgreSQL on loopback (`localhost`, `127.0.0.1`, or `::1`), port `5432`, and database `andri_dev`. The password is entered through a hidden terminal prompt and is never accepted as a command argument. The script uses Better Auth's signup API for password hashing and prints the resulting user ID so it can be set in the external local environment file. It does not create another account when a user already exists.
+
+If the local owner forgets the password, run `bun --env-file=../portfolio-wave2.env run auth:recover-owner`. Keep `OWNER_USER_ID` set in the external environment file. The script applies the same loopback/port/database checks as provisioning, prompts twice for a new hidden password, and uses Better Auth's configured password hashing. In one database transaction it replaces only that owner's credential password and deletes all of that owner's sessions. Portfolio settings and other records stay in place; public signup remains disabled. The procedure is for the local development database only.
+
+The test runner seeds synthetic accounts only into `andri_test`; those fixed test credentials are not production credentials. It passes the seeded owner ID only to the Playwright app process. Every server route and private operation verifies the session and owner ID on the server.
+
 ## Checks
 
 ```bash

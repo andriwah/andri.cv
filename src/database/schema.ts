@@ -7,3 +7,5 @@ export const siteSettings = pgTable('site_settings', {
     .notNull()
     .defaultNow(),
 })
+
+export { account, session, user, verification } from './auth-schema'

@@ -16,20 +16,25 @@
     "db:down": "docker compose --env-file ../portfolio-wave2.env down",
     "db:generate": "bun --env-file=../portfolio-wave2.env drizzle-kit generate",
     "db:migrate": "bun --env-file=../portfolio-wave2.env drizzle-kit migrate",
-    "db:migrate:test": "DATABASE_URL_DEV=$DATABASE_URL_TEST bun --env-file=../portfolio-wave2.env drizzle-kit migrate",
+    "db:migrate:test": "bun --env-file=../portfolio-wave2.env run scripts/database/migrate-test.ts",
     "format": "prettier --write . && eslint --fix",
     "check": "prettier --check .",
-    "test:api": "bun --env-file=../portfolio-wave2.env playwright test"
+    "test:api": "bun --env-file=../portfolio-wave2.env run scripts/auth/run-playwright.ts",
+    "auth:provision-owner": "bun --env-file=../portfolio-wave2.env run scripts/auth/provision-owner.ts",
+    "auth:recover-owner": "bun --env-file=../portfolio-wave2.env run scripts/auth/recover-owner.ts"
   },
   "dependencies": {
     "@tanstack/react-router": "1.170.46",
     "@tanstack/react-start": "1.170.0",
+    "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@inquirer/prompts": "^8.8.1",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/eslint-config": "0.5.0",
