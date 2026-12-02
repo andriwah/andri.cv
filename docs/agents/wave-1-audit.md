@@ -43,3 +43,11 @@ Revisi sudah memenuhi temuan utama:
 Pemeriksaan yang dijalankan mandor untuk audit: `bun run typecheck` lulus, `bun run lint` lulus, `bun run build` lulus untuk client dan server, dev server aktif pada port 3000 dan merespons HTTP 200, serta `git diff --check` bersih. Tidak ada file `.env` noncontoh yang ditemukan. Ini memverifikasi fondasi; fitur portfolio/admin belum ada dan belum dinilai.
 
 Keputusan: **Wave 1 lulus**. `.gitignore` sudah modified sebelum kerja tukang dan dipertahankan sebagai perubahan pengguna yang tidak ikut commit Wave 1. Dokumen perencanaan yang dibuat mandor dapat di-commit terpisah dari source scaffold agar riwayat jelas.
+
+### Pemeriksaan staging sebelum commit
+
+Saat file source baru di-stage, `git diff --cached --check` menemukan `src/styles.css:17: new blank line at EOF`. Temuan ini tidak terlihat pada `git diff --check` sebelumnya karena file tersebut masih untracked. Oleh karena itu keputusan lulus di atas **ditangguhkan untuk commit source** sampai tukang menghapus baris kosong berlebih dan pemeriksaan staged diff bersih. Mandor tidak mengedit source. Commit dokumentasi rencana/audit sudah dibuat terpisah (`515f15d`); file source Wave 1 belum di-commit. Perubahan `.gitignore` pengguna tetap tidak di-stage.
+
+### Audit final
+
+Tukang sudah menghapus baris kosong berlebih di akhir `src/styles.css`. Pemeriksaan `git diff --cached --check` kini lulus setelah seluruh source Wave 1 di-stage. Tidak ada perubahan perilaku sejak typecheck, lint, build, dan dev server lulus pada audit ulang. **Wave 1 diterima untuk commit.** Perubahan `.gitignore` yang sudah ada sebelumnya tetap tidak ikut commit.
