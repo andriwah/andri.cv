@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { ProjectContent } from '../modules/projects/components/project-content'
 import { m } from '../paraglide/messages.js'
+import { getLocale } from '../paraglide/runtime.js'
 import { localeParamSchema, parseEditorDocument } from '../modules/projects/schemas'
 import type { EditorDocument } from '../modules/projects/schemas'
 
@@ -24,49 +25,60 @@ const parsePreview = (value: unknown): Preview | null => {
 
 const ProjectPreviewPage = () => {
   const { projectId, locale: rawLocale } = Route.useParams()
-  const locale = localeParamSchema.safeParse(rawLocale)
+  const parsedLocale = localeParamSchema.safeParse(rawLocale)
+  const previewLocale = parsedLocale.success ? parsedLocale.data : null
+  const messageLocale = previewLocale ?? getLocale()
   const [preview, setPreview] = useState<Preview | null>(null)
-  const [message, setMessage] = useState<string>(m.preview_loading())
+  const [message, setMessage] = useState<string>(m.preview_loading({}, { locale: messageLocale }))
   useEffect(() => {
-    if (!locale.success) {
-      setMessage(m.preview_language_missing())
+    if (!previewLocale) {
+      setMessage(m.preview_language_missing({}, { locale: messageLocale }))
       return
     }
     let active = true
     const loadPreview = async () => {
       try {
-        const response = await fetch(`/api/admin/projects/${projectId}/preview/${locale.data}`, {
+        const response = await fetch(`/api/admin/projects/${projectId}/preview/${previewLocale}`, {
           cache: 'no-store',
         })
         const result = parsePreview(await response.json())
-        if (!response.ok || !result)
-          throw new Error(response.status === 401 ? m.preview_sign_in() : m.preview_unavailable())
+        if (!response.ok || !result) {
+          if (active)
+            setMessage(
+              response.status === 401
+                ? m.preview_sign_in({}, { locale: messageLocale })
+                : m.preview_unavailable({}, { locale: messageLocale }),
+            )
+          return
+        }
         if (active) {
           setPreview(result)
           setMessage('')
         }
-      } catch (error) {
-        if (active) setMessage(error instanceof Error ? error.message : m.preview_unavailable())
+      } catch {
+        if (active) setMessage(m.preview_unavailable({}, { locale: messageLocale }))
       }
     }
     void loadPreview()
     return () => {
       active = false
     }
-  }, [locale, projectId])
+  }, [messageLocale, previewLocale, projectId])
   return (
-    <main className="site-shell">
+    <main className="mx-auto max-w-[1280px] px-[clamp(1.25rem,5vw,5rem)] pb-24 pt-8">
       <Link to="/admin/projects/$projectId" params={{ projectId }}>
-        ← {m.preview_back()}
+        ← {m.preview_back({}, { locale: messageLocale })}
       </Link>
-      <p className="section-kicker">
-        {m.admin_preview()} · {rawLocale.toUpperCase()}
+      <p className="section-kicker mb-4 mt-0">
+        {m.admin_preview({}, { locale: messageLocale })} · {rawLocale.toUpperCase()}
       </p>
       {message && <p role="status">{message}</p>}
       {preview && (
-        <article className="public-article">
+        <article className="public-article" lang={previewLocale ?? messageLocale}>
           <h1>{preview.title}</h1>
-          <p className="project-summary">{preview.summary}</p>
+          <p className="project-summary mb-16 mt-0 max-w-[65ch] text-xl leading-[1.6] text-editorial-body">
+            {preview.summary}
+          </p>
           <ProjectContent document={preview.body} />
         </article>
       )}
@@ -76,7 +88,14 @@ const ProjectPreviewPage = () => {
 
 export const Route = createFileRoute('/admin/projects/$projectId_/preview/$locale')({
   component: ProjectPreviewPage,
-  head: () => ({
-    meta: [{ name: 'robots', content: 'noindex, nofollow' }, { title: 'Private project preview' }],
-  }),
+  head: ({ params }) => {
+    const parsedLocale = localeParamSchema.safeParse(params.locale)
+    const locale = parsedLocale.success ? parsedLocale.data : getLocale()
+    return {
+      meta: [
+        { name: 'robots', content: 'noindex, nofollow' },
+        { title: m.project_preview_title({}, { locale }) },
+      ],
+    }
+  },
 })

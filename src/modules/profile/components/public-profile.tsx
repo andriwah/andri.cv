@@ -2,65 +2,61 @@ import { Link } from '@tanstack/react-router'
 import { m } from '../../../paraglide/messages.js'
 
 import type { ProfileContent, ProfileLocale } from '../schemas'
+import { PublicNavigation } from './public-navigation'
 
 type PublicProject = { id: string; title: string; summary: string; slug: string }
 
-const hasPublicContact = (profile: ProfileContent | null) =>
+export const hasPublicContact = (profile: ProfileContent | null) =>
   Boolean(profile?.contact.email || profile?.contact.linkedin || profile?.contact.github)
 
-const PublicHeader = ({ locale, hasContact }: { locale: ProfileLocale; hasContact: boolean }) => {
-  return (
-    <header className="editorial-header">
-      <Link to="/" className="editorial-wordmark">
-        Andri Wahyudi <span>Software Engineer</span>
-      </Link>
-      <nav aria-label={m.main_navigation()}>
-        <a href={`/${locale}`}>{m.home_nav()}</a>
-        <a href={`/${locale}/projects`}>{m.projects_heading()}</a>
-        <a href={`/${locale}/about`}>{m.about_nav()}</a>
-        {hasContact && <a href="#contact">{m.contact_nav()}</a>}
-        <span className="language-switch" aria-label={m.language_selection()}>
-          <a
-            aria-current={locale === 'id' ? 'page' : undefined}
-            href={locale === 'id' ? '/id' : '/id'}
-          >
-            ID
-          </a>
-          <a
-            aria-current={locale === 'en' ? 'page' : undefined}
-            href={locale === 'en' ? '/en' : '/en'}
-          >
-            EN
-          </a>
-        </span>
-      </nav>
-    </header>
-  )
-}
-
-const ProfileContact = ({ profile }: { profile: ProfileContent | null }) => {
+const ProfileContact = ({
+  profile,
+  locale,
+}: {
+  profile: ProfileContent | null
+  locale: ProfileLocale
+}) => {
   if (!profile || (!profile.contact.email && !profile.contact.linkedin && !profile.contact.github))
     return null
   return (
-    <section className="editorial-contact" id="contact" aria-labelledby="contact-title">
-      <div className="editorial-section-label">
+    <section
+      className="editorial-contact grid grid-cols-[minmax(10rem,0.8fr)_minmax(0,1.2fr)] gap-12 border-b border-editorial-rule py-[clamp(4rem,8vw,7.5rem)] max-[760px]:grid-cols-1 max-[760px]:gap-8"
+      id="contact"
+      aria-labelledby="contact-title"
+    >
+      <div className="editorial-section-label mb-0 flex items-start justify-between gap-4">
         <span>04</span>
-        <p>{m.contact_heading()}</p>
+        <p>{m.contact_heading({}, { locale })}</p>
       </div>
-      <h2 id="contact-title">{m.contact_heading()}</h2>
-      <div className="editorial-contact-links">
+      <h2 id="contact-title" className="col-start-2 max-[760px]:col-start-1">
+        {m.contact_heading({}, { locale })}
+      </h2>
+      <div className="editorial-contact-links col-start-2 mt-8 grid grid-cols-2 gap-x-8 gap-y-0 max-[760px]:col-start-1 max-[760px]:mt-0 max-[760px]:grid-cols-1">
         {profile.contact.email && (
-          <a href={`mailto:${profile.contact.email}`}>
-            {m.send_email()} <span aria-hidden="true">↗</span>
+          <a
+            className="flex min-h-16 items-center justify-between border-b border-editorial-rule font-semibold no-underline"
+            href={`mailto:${profile.contact.email}`}
+          >
+            {m.send_email({}, { locale })} <span aria-hidden="true">↗</span>
           </a>
         )}
         {profile.contact.linkedin && (
-          <a href={profile.contact.linkedin} target="_blank" rel="noreferrer">
+          <a
+            className="flex min-h-16 items-center justify-between border-b border-editorial-rule font-semibold no-underline"
+            href={profile.contact.linkedin}
+            target="_blank"
+            rel="noreferrer"
+          >
             LinkedIn <span aria-hidden="true">↗</span>
           </a>
         )}
         {profile.contact.github && (
-          <a href={profile.contact.github} target="_blank" rel="noreferrer">
+          <a
+            className="flex min-h-16 items-center justify-between border-b border-editorial-rule font-semibold no-underline"
+            href={profile.contact.github}
+            target="_blank"
+            rel="noreferrer"
+          >
             GitHub <span aria-hidden="true">↗</span>
           </a>
         )}
@@ -77,32 +73,38 @@ const ProjectSection = ({
   locale: ProfileLocale
 }) => {
   return (
-    <section className="editorial-work" id="work" aria-labelledby="work-title">
-      <div className="editorial-section-label">
+    <section
+      className="editorial-work border-b border-editorial-rule py-[clamp(4rem,8vw,7.5rem)]"
+      id="work"
+      aria-labelledby="work-title"
+    >
+      <div className="editorial-section-label mb-[clamp(2.5rem,5vw,5rem)] flex items-center justify-between gap-4">
         <span>01</span>
-        <p>{m.selected_work()}</p>
+        <p>{m.selected_work({}, { locale })}</p>
       </div>
-      <div className="editorial-section-heading">
-        <h2 id="work-title">{m.selected_work()}</h2>
+      <div className="editorial-section-heading mb-10 flex items-end justify-between gap-8 max-[760px]:items-start max-[760px]:flex-col max-[760px]:gap-4">
+        <h2 id="work-title">{m.selected_work({}, { locale })}</h2>
         <a href={`/${locale}/projects`}>
-          {m.view_projects()} <span aria-hidden="true">↗</span>
+          {m.view_projects({}, { locale })} <span aria-hidden="true">↗</span>
         </a>
       </div>
       {projects === null ? (
-        <p role="alert">{m.projects_unavailable()}</p>
+        <p role="alert">{m.projects_unavailable({}, { locale })}</p>
       ) : projects.length === 0 ? (
-        <p className="editorial-empty">{m.projects_empty()}</p>
+        <p className="editorial-empty m-0 border-t border-editorial-rule pt-8 text-editorial-body">
+          {m.projects_empty({}, { locale })}
+        </p>
       ) : (
-        <div className="editorial-project-grid">
+        <div className="editorial-project-grid border-t border-editorial-rule">
           {projects.map((project, index) => (
             <Link
               key={project.id}
-              className="editorial-project"
+              className="editorial-project grid grid-cols-[4rem_minmax(0,1fr)_auto] items-start gap-[clamp(1rem,3vw,3rem)] border-b border-editorial-rule py-6 text-inherit no-underline hover:bg-editorial-hover max-[760px]:grid-cols-[2rem_minmax(0,1fr)_auto] max-[760px]:gap-3"
               to="/projects/$slug"
               params={{ slug: project.slug }}
             >
               <span className="editorial-project-number">{String(index + 1).padStart(2, '0')}</span>
-              <span className="editorial-project-copy">
+              <span className="editorial-project-copy grid gap-2">
                 <strong>{project.title}</strong>
                 <span>{project.summary}</span>
               </span>
@@ -128,18 +130,28 @@ export const PublicHome = ({
   return (
     <>
       <a className="skip-link" href="#main-content">
-        {m.skip_to_content()}
+        {m.skip_to_content({}, { locale })}
       </a>
-      <div className="editorial-shell">
-        <PublicHeader locale={locale} hasContact={showContact} />
+      <div className="editorial-shell mx-auto w-full max-w-[1512px] px-[clamp(1.25rem,5.1vw,5rem)] max-[420px]:px-4">
+        <PublicNavigation
+          locale={locale}
+          activePage="home"
+          hasContact={showContact}
+          contactHref="#contact"
+        />
         <main id="main-content">
-          <section className="editorial-hero" aria-labelledby="home-title">
-            <p className="editorial-eyebrow">{profile?.location || m.profile_location()}</p>
+          <section
+            className="editorial-hero flex min-h-[min(820px,calc(100svh-6.5rem))] flex-col justify-center border-b border-editorial-rule py-[clamp(4rem,9vh,7.5rem)] max-[760px]:min-h-[74svh] max-[760px]:py-16"
+            aria-labelledby="home-title"
+          >
+            <p className="editorial-eyebrow">
+              {profile?.location || m.profile_location({}, { locale })}
+            </p>
             <h1 id="home-title">{profile?.name || 'Andri Wahyudi'}</h1>
-            <div className="editorial-hero-bottom">
+            <div className="editorial-hero-bottom flex items-end justify-between gap-8 max-[760px]:items-start max-[760px]:flex-col max-[760px]:gap-5">
               <div>
                 <p className="editorial-role">
-                  {profile?.headline[locale] || m.software_engineer()}
+                  {profile?.headline[locale] || m.software_engineer({}, { locale })}
                 </p>
                 {profile?.intro[locale] && (
                   <p className="editorial-intro">{profile.intro[locale]}</p>
@@ -147,62 +159,72 @@ export const PublicHome = ({
                 {profile && (
                   <>
                     <p className="editorial-current-role">
-                      {m.current_role_label()}: {profile.role[locale]}
+                      {m.current_role_label({}, { locale })}: {profile.role[locale]}
                     </p>
                     <p className="editorial-current-role">
-                      {m.work_employment_period({
-                        employer: profile.employer,
-                        period: profile.companyPeriod[locale],
-                      })}
+                      {m.work_employment_period(
+                        { employer: profile.employer, period: profile.companyPeriod[locale] },
+                        { locale },
+                      )}
                     </p>
                   </>
                 )}
               </div>
               <a className="editorial-arrow-link" href="#work">
-                {m.view_projects()} <span aria-hidden="true">↘</span>
+                {m.view_projects({}, { locale })} <span aria-hidden="true">↘</span>
               </a>
             </div>
           </section>
           <ProjectSection projects={projects} locale={locale} />
-          <section className="editorial-about" id="about" aria-labelledby="about-title">
-            <div className="editorial-section-label">
+          <section
+            className="editorial-about grid grid-cols-[minmax(10rem,0.8fr)_minmax(0,1.2fr)] gap-12 border-b border-editorial-rule py-[clamp(4rem,8vw,7.5rem)] max-[760px]:grid-cols-1 max-[760px]:gap-8"
+            id="about"
+            aria-labelledby="about-title"
+          >
+            <div className="editorial-section-label mb-0 flex items-start justify-between gap-4">
               <span>02</span>
-              <p>{m.about_heading()}</p>
+              <p>{m.about_heading({}, { locale })}</p>
             </div>
             <div className="editorial-about-copy">
-              <h2 id="about-title">{m.about_heading()}</h2>
+              <h2 id="about-title">{m.about_heading({}, { locale })}</h2>
               {profile ? (
                 <>
                   <p className="editorial-lead">{profile.contribution[locale]}</p>
                   <p>
-                    {m.current_role_label()}: {profile.role[locale]}
+                    {m.current_role_label({}, { locale })}: {profile.role[locale]}
                   </p>
                   <p>
-                    {m.work_employment_period({
-                      employer: profile.employer,
-                      period: profile.companyPeriod[locale],
-                    })}
+                    {m.work_employment_period(
+                      { employer: profile.employer, period: profile.companyPeriod[locale] },
+                      { locale },
+                    )}
                   </p>
                   <Link to="/about">
-                    {m.about_nav()} <span aria-hidden="true">↗</span>
+                    {m.about_nav({}, { locale })} <span aria-hidden="true">↗</span>
                   </Link>
                 </>
               ) : (
-                <p className="editorial-empty">{m.profile_unpublished()}</p>
+                <p className="editorial-empty m-0 border-t border-editorial-rule pt-8 text-editorial-body">
+                  {m.profile_unpublished({}, { locale })}
+                </p>
               )}
             </div>
           </section>
           {profile && (
-            <section className="editorial-facts" aria-label={m.education_heading()}>
-              <div className="editorial-section-label">
+            <section
+              className="editorial-facts grid grid-cols-[minmax(10rem,0.8fr)_minmax(0,1.2fr)] gap-12 border-b border-editorial-rule py-[clamp(4rem,8vw,7.5rem)] max-[760px]:grid-cols-1 max-[760px]:gap-8"
+              aria-label={m.education_heading({}, { locale })}
+            >
+              <div className="editorial-section-label mb-0 flex items-start justify-between gap-4">
                 <span>03</span>
                 <p>
-                  {m.education_heading()} &amp; {m.current_stack_heading()}
+                  {m.education_heading({}, { locale })} &amp;{' '}
+                  {m.current_stack_heading({}, { locale })}
                 </p>
               </div>
-              <div className="editorial-facts-content">
+              <div className="editorial-facts-content grid grid-cols-2 gap-12 max-[420px]:grid-cols-1">
                 <div>
-                  <h2>{m.education_heading()}</h2>
+                  <h2>{m.education_heading({}, { locale })}</h2>
                   {profile.education
                     .filter(
                       (item) => item.institution || item.program[locale] || item.period[locale],
@@ -211,28 +233,35 @@ export const PublicHome = ({
                       <p key={item.institution}>
                         <strong>{item.institution}</strong>
                         <span>
-                          {item.program[locale]} · {item.period[locale]}
+                          {item.program[locale]}
+                          {item.program[locale] && item.period[locale] ? ' · ' : ''}
+                          {item.period[locale]}
                         </span>
                       </p>
                     ))}
                 </div>
                 <div>
-                  <h2>{m.current_stack_heading()}</h2>
+                  <h2>{m.current_stack_heading({}, { locale })}</h2>
                   <p className="editorial-stack-since">
-                    {m.full_stack_work_since({ date: profile.fullStackSince })}
+                    {m.full_stack_work_since({ date: profile.fullStackSince }, { locale })}
                   </p>
-                  <ul>
+                  <ul className="m-0 flex list-none flex-wrap gap-[0.55rem] p-0">
                     {profile.stack.map((item) => (
-                      <li key={item}>{item}</li>
+                      <li
+                        className="border border-editorial-rule px-3 py-2.5 text-[0.86rem]"
+                        key={item}
+                      >
+                        {item}
+                      </li>
                     ))}
                   </ul>
                 </div>
               </div>
             </section>
           )}
-          <ProfileContact profile={profile} />
+          <ProfileContact profile={profile} locale={locale} />
         </main>
-        <footer className="editorial-footer">
+        <footer className="editorial-footer flex min-h-20 items-center justify-between">
           <span>Andri Wahyudi</span>
           <a href="#main-content">↑</a>
         </footer>
@@ -244,74 +273,97 @@ export const PublicHome = ({
 export const PublicAbout = ({
   profile,
   locale,
+  isPreview = false,
 }: {
   profile: ProfileContent | null
   locale: ProfileLocale
+  isPreview?: boolean
 }) => {
   const showContact = hasPublicContact(profile)
   return (
-    <>
+    <div
+      className={isPreview ? 'profile-preview-region' : undefined}
+      lang={isPreview ? locale : undefined}
+    >
       <a className="skip-link" href="#main-content">
-        {m.skip_to_content()}
+        {m.skip_to_content({}, { locale })}
       </a>
-      <div className="editorial-shell">
-        <PublicHeader locale={locale} hasContact={showContact} />
-        <main id="main-content" className="editorial-about-page">
-          <div className="editorial-section-label">
+      <div className="editorial-shell mx-auto w-full max-w-[1512px] px-[clamp(1.25rem,5.1vw,5rem)] max-[420px]:px-4">
+        <PublicNavigation
+          locale={locale}
+          activePage="about"
+          hasContact={showContact}
+          contactHref="#contact"
+          showLanguageSwitch={!isPreview}
+        />
+        <main
+          id="main-content"
+          className="editorial-about-page mx-auto min-h-[70vh] max-w-[920px] py-[clamp(4rem,9vw,8rem)]"
+        >
+          <div className="editorial-section-label mb-[clamp(2.5rem,5vw,5rem)] flex max-w-[760px] items-center justify-between gap-4">
             <span>02</span>
-            <p>{m.about_heading()}</p>
+            <p>{m.about_heading({}, { locale })}</p>
           </div>
-          <h1>{m.about_heading()}</h1>
+          <h1>{m.about_heading({}, { locale })}</h1>
           {profile ? (
             <>
               <p className="editorial-about-lead">{profile.intro[locale]}</p>
               <section>
-                <h2>{m.experience_heading()}</h2>
+                <h2>{m.experience_heading({}, { locale })}</h2>
                 <h3>
-                  {m.current_role_label()}: {profile.role[locale]}
+                  {m.current_role_label({}, { locale })}: {profile.role[locale]}
                 </h3>
                 <p>
-                  {m.work_employment_period({
-                    employer: profile.employer,
-                    period: profile.companyPeriod[locale],
-                  })}
+                  {m.work_employment_period(
+                    { employer: profile.employer, period: profile.companyPeriod[locale] },
+                    { locale },
+                  )}
                 </p>
                 <p>{profile.contribution[locale]}</p>
               </section>
               <section>
-                <h2>{m.education_heading()}</h2>
+                <h2>{m.education_heading({}, { locale })}</h2>
                 {profile.education
                   .filter((item) => item.institution || item.program[locale] || item.period[locale])
                   .map((item) => (
                     <p key={item.institution}>
                       <strong>{item.program[locale]}</strong>
                       <br />
-                      {item.institution} · {item.period[locale]}
+                      {item.institution}
+                      {item.institution && item.period[locale] ? ' · ' : ''}
+                      {item.period[locale]}
                     </p>
                   ))}
               </section>
               <section>
-                <h2>{m.current_stack_heading()}</h2>
+                <h2>{m.current_stack_heading({}, { locale })}</h2>
                 <p className="editorial-stack-since">
-                  {m.full_stack_work_since({ date: profile.fullStackSince })}
+                  {m.full_stack_work_since({ date: profile.fullStackSince }, { locale })}
                 </p>
-                <ul className="stack-list">
+                <ul className="stack-list m-0 flex list-none flex-wrap gap-[0.55rem] p-0">
                   {profile.stack.map((item) => (
-                    <li key={item}>{item}</li>
+                    <li
+                      className="border border-editorial-rule px-3 py-2.5 text-[0.86rem]"
+                      key={item}
+                    >
+                      {item}
+                    </li>
                   ))}
                 </ul>
               </section>
-              <ProfileContact profile={profile} />
+              <ProfileContact profile={profile} locale={locale} />
             </>
           ) : (
-            <p className="editorial-empty">{m.profile_unpublished()}</p>
+            <p className="editorial-empty m-0 border-t border-editorial-rule pt-8 text-editorial-body">
+              {m.profile_unpublished({}, { locale })}
+            </p>
           )}
         </main>
-        <footer className="editorial-footer">
+        <footer className="editorial-footer flex min-h-20 items-center justify-between">
           <span>Andri Wahyudi</span>
           <a href="#main-content">↑</a>
         </footer>
       </div>
-    </>
+    </div>
   )
 }

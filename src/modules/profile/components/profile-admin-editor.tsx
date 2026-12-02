@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { m } from '../../../paraglide/messages.js'
 import { emptyProfileDraft, profileDraftSchema } from '../schemas'
 import { ProfileAdminForm } from './profile-admin-form'
 import { parseProfileServerErrors, useProfileForm } from './profile-form'
@@ -30,15 +31,15 @@ const ProfileAdminEditor = () => {
         const result: unknown = await response.json()
         if (!response.ok) {
           setServerErrors(parseProfileServerErrors(result))
-          setMessage('Periksa field dan bahasa yang ditandai.')
+          setMessage(m.profile_validation_error())
           return
         }
         setDefaultValues(value)
         form.reset(value)
         setHasUnsavedChanges(false)
-        setMessage('Draft profil tersimpan.')
+        setMessage(m.profile_saved())
       } catch {
-        setMessage('Draft profil tidak dapat disimpan. Periksa koneksi dan coba lagi.')
+        setMessage(m.profile_save_error())
       } finally {
         setIsSaving(false)
       }
@@ -52,14 +53,13 @@ const ProfileAdminEditor = () => {
         const response = await fetch(saveUrl, { cache: 'no-store' })
         const value: unknown = await response.json()
         const parsed = profileDraftSchema.safeParse(value)
-        if (!response.ok || !parsed.success) throw new Error('Profil draft tidak dapat dimuat.')
+        if (!response.ok || !parsed.success) throw new Error(m.profile_load_error())
         if (active) {
           setDefaultValues(parsed.data)
           form.reset(parsed.data)
         }
       } catch (error) {
-        if (active)
-          setMessage(error instanceof Error ? error.message : 'Profil draft tidak dapat dimuat.')
+        if (active) setMessage(error instanceof Error ? error.message : m.profile_load_error())
       } finally {
         if (active) setLoading(false)
       }
@@ -72,7 +72,7 @@ const ProfileAdminEditor = () => {
 
   const publish = async () => {
     if (isSaving || hasUnsavedChanges) {
-      setMessage('Simpan perubahan sebelum publish.')
+      setMessage(m.profile_publish_save_first())
       return
     }
     setMessage('')
@@ -81,13 +81,13 @@ const ProfileAdminEditor = () => {
       const result: unknown = await response.json()
       if (!response.ok) {
         setServerErrors(parseProfileServerErrors(result))
-        setMessage('Profil belum lengkap untuk diterbitkan.')
+        setMessage(m.profile_publish_invalid())
         return
       }
       setServerErrors([])
-      setMessage('Profil diterbitkan dalam Bahasa Indonesia dan English.')
+      setMessage(m.profile_publish_success())
     } catch {
-      setMessage('Profil tidak dapat diterbitkan. Periksa koneksi dan coba lagi.')
+      setMessage(m.profile_publish_error())
     }
   }
 
@@ -96,7 +96,7 @@ const ProfileAdminEditor = () => {
     setServerErrors([])
   }
 
-  if (loading) return <p role="status">Memuat draft profil…</p>
+  if (loading) return <p role="status">{m.profile_loading()}</p>
   return (
     <ProfileAdminForm
       form={form}

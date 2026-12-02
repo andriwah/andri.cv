@@ -1,3 +1,4 @@
+import { m } from '../../../paraglide/messages.js'
 import { ProfileTextInput } from './profile-fields'
 import { getServerFieldErrors } from './profile-form'
 import type { ProfileEditorForm, ProfileServerFieldError } from './profile-form'
@@ -16,12 +17,12 @@ export const ProfileEmploymentFields = ({
   onEdit,
 }: ProfileFieldProps) => (
   <fieldset className="profile-section-fields">
-    <legend>Pengalaman kerja</legend>
+    <legend>{m.profile_employment_heading()}</legend>
     <form.Field name="employer">
       {(field) => (
         <ProfileTextInput
           id="profile-employer"
-          label="Employer"
+          label={m.profile_employer()}
           value={field.state.value}
           disabled={disabled}
           errors={[...field.state.meta.errors, ...getServerFieldErrors(serverErrors, 'employer')]}
@@ -36,7 +37,7 @@ export const ProfileEmploymentFields = ({
       {(field) => (
         <ProfileTextInput
           id="profile-company-period-id"
-          label="Masa kerja perusahaan · ID"
+          label={m.profile_company_period_id()}
           value={field.state.value}
           disabled={disabled}
           errors={[
@@ -54,7 +55,7 @@ export const ProfileEmploymentFields = ({
       {(field) => (
         <ProfileTextInput
           id="profile-company-period-en"
-          label="Company period · EN"
+          label={m.profile_company_period_en()}
           value={field.state.value}
           disabled={disabled}
           errors={[
@@ -72,7 +73,7 @@ export const ProfileEmploymentFields = ({
       {(field) => (
         <ProfileTextInput
           id="profile-full-stack-since"
-          label="Full stack since"
+          label={m.profile_full_stack_since()}
           value={field.state.value}
           disabled={disabled}
           errors={[
@@ -96,12 +97,12 @@ export const ProfileEducationFields = ({
   onEdit,
 }: ProfileFieldProps) => (
   <fieldset className="profile-section-fields">
-    <legend>Pendidikan dan pelatihan</legend>
+    <legend>{m.profile_education_heading()}</legend>
     {[0, 1].map((index) => (
       <section
         className="profile-education-entry"
         key={index}
-        aria-label={`Education ${index + 1}`}
+        aria-label={m.profile_education_entry({ number: String(index + 1) })}
       >
         {index === 0 ? (
           <>
@@ -109,7 +110,7 @@ export const ProfileEducationFields = ({
               {(field) => (
                 <ProfileTextInput
                   id="profile-education-0-institution"
-                  label="Education 1 · Institution"
+                  label={`${m.profile_education_entry({ number: '1' })} · ${m.profile_education_institution()}`}
                   value={field.state.value}
                   disabled={disabled}
                   errors={[
@@ -127,7 +128,7 @@ export const ProfileEducationFields = ({
               {(field) => (
                 <ProfileTextInput
                   id="profile-education-0-program-id"
-                  label="Education 1 · Program · ID"
+                  label={`${m.profile_education_entry({ number: '1' })} · ${m.profile_education_program()} · ID`}
                   value={field.state.value}
                   disabled={disabled}
                   errors={[
@@ -145,7 +146,7 @@ export const ProfileEducationFields = ({
               {(field) => (
                 <ProfileTextInput
                   id="profile-education-0-program-en"
-                  label="Education 1 · Program · EN"
+                  label={`${m.profile_education_entry({ number: '1' })} · ${m.profile_education_program()} · EN`}
                   value={field.state.value}
                   disabled={disabled}
                   errors={[
@@ -163,7 +164,7 @@ export const ProfileEducationFields = ({
               {(field) => (
                 <ProfileTextInput
                   id="profile-education-0-period-id"
-                  label="Education 1 · Period · ID"
+                  label={`${m.profile_education_entry({ number: '1' })} · ${m.profile_education_period()} · ID`}
                   value={field.state.value}
                   disabled={disabled}
                   errors={[
@@ -181,7 +182,7 @@ export const ProfileEducationFields = ({
               {(field) => (
                 <ProfileTextInput
                   id="profile-education-0-period-en"
-                  label="Education 1 · Period · EN"
+                  label={`${m.profile_education_entry({ number: '1' })} · ${m.profile_education_period()} · EN`}
                   value={field.state.value}
                   disabled={disabled}
                   errors={[
@@ -202,7 +203,7 @@ export const ProfileEducationFields = ({
               {(field) => (
                 <ProfileTextInput
                   id="profile-education-1-institution"
-                  label="Education 2 · Institution"
+                  label={`${m.profile_education_entry({ number: '2' })} · ${m.profile_education_institution()}`}
                   value={field.state.value}
                   disabled={disabled}
                   errors={[
@@ -220,7 +221,7 @@ export const ProfileEducationFields = ({
               {(field) => (
                 <ProfileTextInput
                   id="profile-education-1-program-id"
-                  label="Education 2 · Program · ID"
+                  label={`${m.profile_education_entry({ number: '2' })} · ${m.profile_education_program()} · ID`}
                   value={field.state.value}
                   disabled={disabled}
                   errors={[
@@ -238,7 +239,7 @@ export const ProfileEducationFields = ({
               {(field) => (
                 <ProfileTextInput
                   id="profile-education-1-program-en"
-                  label="Education 2 · Program · EN"
+                  label={`${m.profile_education_entry({ number: '2' })} · ${m.profile_education_program()} · EN`}
                   value={field.state.value}
                   disabled={disabled}
                   errors={[
@@ -256,7 +257,7 @@ export const ProfileEducationFields = ({
               {(field) => (
                 <ProfileTextInput
                   id="profile-education-1-period-id"
-                  label="Education 2 · Period · ID"
+                  label={`${m.profile_education_entry({ number: '2' })} · ${m.profile_education_period()} · ID`}
                   value={field.state.value}
                   disabled={disabled}
                   errors={[
@@ -274,7 +275,7 @@ export const ProfileEducationFields = ({
               {(field) => (
                 <ProfileTextInput
                   id="profile-education-1-period-en"
-                  label="Education 2 · Period · EN"
+                  label={`${m.profile_education_entry({ number: '2' })} · ${m.profile_education_period()} · EN`}
                   value={field.state.value}
                   disabled={disabled}
                   errors={[
@@ -302,12 +303,12 @@ export const ProfileStackContactFields = ({
   onEdit,
 }: ProfileFieldProps) => (
   <fieldset className="profile-section-fields">
-    <legend>Teknologi dan kontak</legend>
+    <legend>{m.profile_stack_contact_heading()}</legend>
     <form.Field name="stack">
       {(field) => (
         <ProfileTextInput
           id="profile-stack"
-          label="Current stack"
+          label={m.profile_current_stack()}
           value={field.state.value.join(', ')}
           disabled={disabled}
           errors={[...field.state.meta.errors, ...getServerFieldErrors(serverErrors, 'stack')]}
@@ -327,7 +328,7 @@ export const ProfileStackContactFields = ({
       {(field) => (
         <ProfileTextInput
           id="profile-email"
-          label="Email"
+          label={m.profile_email()}
           value={field.state.value}
           disabled={disabled}
           errors={[
@@ -345,7 +346,7 @@ export const ProfileStackContactFields = ({
       {(field) => (
         <ProfileTextInput
           id="profile-linkedin"
-          label="LinkedIn"
+          label={m.profile_linkedin()}
           value={field.state.value}
           disabled={disabled}
           errors={[
@@ -363,7 +364,7 @@ export const ProfileStackContactFields = ({
       {(field) => (
         <ProfileTextInput
           id="profile-github"
-          label="GitHub"
+          label={m.profile_github()}
           value={field.state.value}
           disabled={disabled}
           errors={[

@@ -58,11 +58,11 @@ export const ProjectAdminList = () => {
       try {
         const response = await fetch('/api/admin/projects', { cache: 'no-store' })
         const parsedProjects = parseAdminProjectList(await response.json())
-        if (!response.ok || !parsedProjects) throw new Error('Daftar proyek tidak dapat dimuat.')
+        if (!response.ok || !parsedProjects) throw new Error(m.admin_project_list_error())
         if (active) setProjects(parsedProjects)
       } catch (error) {
         if (active)
-          setMessage(error instanceof Error ? error.message : 'Daftar proyek tidak dapat dimuat.')
+          setMessage(error instanceof Error ? error.message : m.admin_project_list_error())
       }
     }
     void load()
@@ -75,10 +75,13 @@ export const ProjectAdminList = () => {
     <section className="admin-project-list">
       <header className="editor-heading">
         <div>
-          <p className="section-kicker">Portfolio CMS</p>
+          <p className="section-kicker mb-4 mt-0">{m.admin_area()}</p>
           <h2>{m.admin_projects()}</h2>
         </div>
-        <Link className="button-link" to="/admin/projects/new">
+        <Link
+          className="inline-flex min-h-10 items-center gap-3 rounded bg-editorial-ink px-4 py-2 text-editorial-paper no-underline hover:bg-editorial-ink-soft"
+          to="/admin/projects/new"
+        >
           {m.admin_new_project()}
         </Link>
       </header>
@@ -93,7 +96,7 @@ export const ProjectAdminList = () => {
             <li key={project.id}>
               <Link to="/admin/projects/$projectId" params={{ projectId: project.id }}>
                 {project.translations.find((item) => item.locale === 'id')?.title ||
-                  'Untitled project'}
+                  m.project_untitled()}
               </Link>
               <span>{project.published ? m.admin_published() : m.admin_draft()}</span>
             </li>

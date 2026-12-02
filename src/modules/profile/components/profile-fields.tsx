@@ -1,3 +1,7 @@
+import { Input } from '../../../components/ui/input'
+import { Label } from '../../../components/ui/label'
+import { Textarea } from '../../../components/ui/textarea'
+
 const getErrorMessage = (error: unknown): string | null => {
   if (typeof error === 'string') return error
   if (typeof error !== 'object' || error === null || !('message' in error)) return null
@@ -36,22 +40,24 @@ export const ProfileTextInput = ({
   const invalid = errors.some((error) => getErrorMessage(error) !== null)
   return (
     <div className="profile-field">
-      <label htmlFor={id}>{label}</label>
+      <Label htmlFor={id}>{label}</Label>
       {multiline ? (
-        <textarea
+        <Textarea
           id={id}
           value={value}
           disabled={disabled}
           rows={4}
+          className="min-h-24 rounded-sm border-editorial-rule bg-editorial-paper-raised px-3 py-2 text-editorial-ink"
           aria-invalid={invalid}
           aria-describedby={invalid ? errorsId : undefined}
           onChange={(event) => onChange(event.target.value)}
         />
       ) : (
-        <input
+        <Input
           id={id}
           value={value}
           disabled={disabled}
+          className="h-11 rounded-sm border-editorial-rule bg-editorial-paper-raised px-3 py-2 text-editorial-ink"
           aria-invalid={invalid}
           aria-describedby={invalid ? errorsId : undefined}
           onChange={(event) => onChange(event.target.value)}

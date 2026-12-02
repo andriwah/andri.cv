@@ -1,7 +1,10 @@
-import { createFileRoute, Link, notFound } from '@tanstack/react-router'
+import { createFileRoute, notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { setResponseStatus } from '@tanstack/react-start/server'
 import { ProjectContent } from '../modules/projects/components/project-content'
+import { hasPublicContact } from '../modules/profile/components/public-profile'
+import { PublicNavigation } from '../modules/profile/components/public-navigation'
+import { readPublishedProfile } from '../modules/profile/server/profile.server'
 import {
   getAlternatePublishedSlug,
   getPublishedProject,
@@ -32,11 +35,13 @@ const loadPublishedProject = createServerFn({ method: 'GET' })
     }
     const body = parseEditorDocument(project.body)
     if (!body) throw notFound()
+    const profileResult = await readPublicDataSafely(readPublishedProfile)
     return {
       state: 'ready' as const,
       locale,
       otherLocale,
       alternateSlug: alternateResult.data,
+      hasContact: profileResult.status === 'ready' && hasPublicContact(profileResult.data),
       project: { ...project, body },
     }
   })
@@ -45,47 +50,61 @@ const PublicProjectPage = () => {
   const data = Route.useLoaderData()
   if (data.state === 'unavailable')
     return (
-      <main className="site-shell">
-        <p role="alert">{m.projects_unavailable()}</p>
-      </main>
+      <div className="editorial-shell mx-auto w-full max-w-[1512px] px-[clamp(1.25rem,5.1vw,5rem)] max-[420px]:px-4">
+        <PublicNavigation
+          locale={data.locale}
+          activePage="project"
+          hasContact={false}
+          contactHref={`/${data.locale}/about#contact`}
+        />
+        <main className="py-16">
+          <p role="alert">{m.project_server_error({}, { locale: data.locale })}</p>
+        </main>
+      </div>
     )
-  const { project, locale, otherLocale, alternateSlug } = data
+  const { project, locale, alternateSlug, hasContact } = data
+  const languageHrefs = {
+    id:
+      locale === 'id'
+        ? `/id/projects/${project.slug}`
+        : alternateSlug
+          ? `/id/projects/${alternateSlug}`
+          : '/id/projects',
+    en:
+      locale === 'en'
+        ? `/en/projects/${project.slug}`
+        : alternateSlug
+          ? `/en/projects/${alternateSlug}`
+          : '/en/projects',
+  }
   return (
-    <main className="site-shell">
-      <header className="public-header">
-        <Link to="/projects" className="wordmark">
-          Andri <span>Software Engineer</span>
-        </Link>
-        <nav aria-label="Language selection">
-          <a
-            href={`/id/projects/${locale === 'id' ? project.slug : (alternateSlug ?? project.slug)}`}
-            aria-current={locale === 'id' ? 'page' : undefined}
-          >
-            ID
+    <div className="editorial-shell mx-auto w-full max-w-[1512px] px-[clamp(1.25rem,5.1vw,5rem)] max-[420px]:px-4">
+      <PublicNavigation
+        locale={locale}
+        activePage="project"
+        hasContact={hasContact}
+        contactHref={`/${locale}/about#contact`}
+        languageHrefs={languageHrefs}
+      />
+      <main className="mx-auto max-w-4xl pb-24 pt-20">
+        <article className="public-article mx-auto max-w-[800px]">
+          <a href={`/${locale}/projects`} className="back-link no-underline">
+            ← {m.project_back({}, { locale })}
           </a>
-          <a
-            href={`/en/projects/${locale === 'en' ? project.slug : (alternateSlug ?? project.slug)}`}
-            aria-current={locale === 'en' ? 'page' : undefined}
-          >
-            EN
-          </a>
-        </nav>
-      </header>
-      <article className="public-article">
-        <Link to="/projects" className="back-link">
-          ← {m.project_back()}
-        </Link>
-        <p className="section-kicker">
-          {m.project_label()} · {locale.toUpperCase()}
-        </p>
-        <h1>{project.title}</h1>
-        <p className="project-summary">{project.summary}</p>
-        <ProjectContent document={project.body} />
-        <footer>
-          <Link to="/projects">{otherLocale === 'id' ? 'Semua proyek' : 'All projects'}</Link>
-        </footer>
-      </article>
-    </main>
+          <p className="section-kicker mb-4 mt-0 flex justify-between">
+            {m.project_label({}, { locale })} · {locale.toUpperCase()}
+          </p>
+          <h1>{project.title}</h1>
+          <p className="project-summary mb-16 mt-0 max-w-[65ch] text-xl leading-[1.6] text-editorial-body">
+            {project.summary}
+          </p>
+          <ProjectContent document={project.body} />
+          <footer>
+            <a href={`/${locale}/projects`}>{m.all_projects({}, { locale })}</a>
+          </footer>
+        </article>
+      </main>
+    </div>
   )
 }
 

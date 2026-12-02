@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 
+import { Button } from '../../../components/ui/button'
+import { m } from '../../../paraglide/messages.js'
 import { authClient } from '../client'
 
 export const LogoutButton = () => {
@@ -11,24 +13,24 @@ export const LogoutButton = () => {
     try {
       const result = await authClient.signOut()
       if (result.error) {
-        setError('Could not sign out. Try again.')
+        setError(m.admin_sign_out_error())
         return
       }
       await navigate({ to: '/login' })
     } catch {
-      setError('Could not sign out. Try again.')
+      setError(m.admin_sign_out_error())
     }
   }
 
   return (
     <div>
-      <button
-        className="rounded border px-3 py-2"
+      <Button
+        className="rounded border border-editorial-rule bg-transparent px-3 py-2 text-editorial-ink hover:bg-editorial-hover"
         onClick={() => void handleLogout()}
         type="button"
       >
-        Sign out
-      </button>
+        {m.admin_sign_out()}
+      </Button>
       {error ? <p role="alert">{error}</p> : null}
     </div>
   )

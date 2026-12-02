@@ -6,25 +6,28 @@ import {
   listPublishedProjects,
   readPublicDataSafely,
 } from '../modules/projects/server/projects.server'
+import { hasPublicContact } from '../modules/profile/components/public-profile'
+import { readPublishedProfile } from '../modules/profile/server/profile.server'
 import { m } from '../paraglide/messages.js'
 import { getLocale } from '../paraglide/runtime'
 
 const loadPublicProjects = createServerFn({ method: 'GET' }).handler(async () => {
   const locale = getLocale()
-  const result = await readPublicDataSafely(() => listPublishedProjects(locale))
+  const [result, profileResult] = await Promise.all([
+    readPublicDataSafely(() => listPublishedProjects(locale)),
+    readPublicDataSafely(readPublishedProfile),
+  ])
   if (result.status === 'unavailable') setResponseStatus(503)
-  return { locale, projects: result.status === 'ready' ? result.data : null }
+  return {
+    locale,
+    projects: result.status === 'ready' ? result.data : null,
+    hasContact: profileResult.status === 'ready' && hasPublicContact(profileResult.data),
+  }
 })
 
 const PublicProjectsPage = () => {
   const data = Route.useLoaderData()
-  if (!data.projects)
-    return (
-      <main className="site-shell">
-        <p role="alert">{m.projects_unavailable()}</p>
-      </main>
-    )
-  return <ProjectList locale={data.locale} projects={data.projects} />
+  return <ProjectList locale={data.locale} projects={data.projects} hasContact={data.hasContact} />
 }
 
 export const Route = createFileRoute('/projects/')({

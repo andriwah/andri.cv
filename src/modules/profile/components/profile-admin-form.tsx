@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import type { FormEvent } from 'react'
 
+import { Button } from '../../../components/ui/button'
+import { m } from '../../../paraglide/messages.js'
 import { FieldErrors, ProfileTextInput } from './profile-fields'
 import {
   ProfileEducationFields,
@@ -32,7 +34,7 @@ export const ProfileAdminForm = ({
 }) => {
   const submitForm = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    void form.handleSubmit().catch(() => onMessage('Periksa field yang ditandai.'))
+    void form.handleSubmit().catch(() => onMessage(m.profile_validation_error()))
   }
   const controlProps = {
     form,
@@ -45,8 +47,8 @@ export const ProfileAdminForm = ({
     <section className="admin-profile-editor" aria-busy={isSaving}>
       <header className="editor-heading">
         <div>
-          <p className="section-kicker">Konten publik · ID / EN</p>
-          <h2>Edit profil</h2>
+          <p className="section-kicker mb-4 mt-0">{m.profile_form_section()}</p>
+          <h2>{m.profile_form_heading()}</h2>
         </div>
       </header>
       <form onSubmit={submitForm}>
@@ -55,7 +57,7 @@ export const ProfileAdminForm = ({
             {(field) => (
               <ProfileTextInput
                 id="profile-name"
-                label="Nama"
+                label={m.profile_name()}
                 value={field.state.value}
                 disabled={isSaving}
                 errors={[...field.state.meta.errors, ...getServerFieldErrors(serverErrors, 'name')]}
@@ -70,7 +72,7 @@ export const ProfileAdminForm = ({
             {(field) => (
               <ProfileTextInput
                 id="profile-location"
-                label="Lokasi"
+                label={m.profile_location_label()}
                 value={field.state.value}
                 disabled={isSaving}
                 errors={[
@@ -90,28 +92,37 @@ export const ProfileAdminForm = ({
         <ProfileEducationFields {...controlProps} />
         <ProfileStackContactFields {...controlProps} />
         <div className="editor-actions">
-          <button type="submit" disabled={isSaving}>
-            {isSaving ? 'Menyimpan…' : 'Simpan draft'}
-          </button>
+          <Button
+            className="rounded bg-editorial-ink text-editorial-paper hover:bg-editorial-ink-soft"
+            type="submit"
+            disabled={isSaving}
+          >
+            {isSaving ? m.profile_saving() : m.profile_save()}
+          </Button>
           <Link
             to="/admin/profile/preview"
             aria-disabled={isSaving || hasUnsavedChanges}
             onClick={(event) => {
               if (isSaving || hasUnsavedChanges) {
                 event.preventDefault()
-                onMessage('Simpan perubahan sebelum membuka preview.')
+                onMessage(m.profile_save_first_preview())
               }
             }}
           >
-            Preview privat
+            {m.profile_preview()}
           </Link>
-          <button type="button" disabled={isSaving || hasUnsavedChanges} onClick={onPublish}>
-            Publish
-          </button>
+          <Button
+            className="rounded bg-editorial-ink text-editorial-paper hover:bg-editorial-ink-soft"
+            type="button"
+            disabled={isSaving || hasUnsavedChanges}
+            onClick={onPublish}
+          >
+            {m.profile_publish()}
+          </Button>
         </div>
         {hasUnsavedChanges && !isSaving && (
           <p className="form-status" role="status">
-            Perubahan belum disimpan.
+            {m.profile_unsaved()}
           </p>
         )}
         <p className="form-status" aria-live="polite" role="status">

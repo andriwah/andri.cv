@@ -45,9 +45,9 @@ test('anonymous visitors cannot enter admin, invoke private operations, or sign 
 
 test('owner can sign in, use a direct private endpoint, and sign out', async ({ page }) => {
   await page.goto('http://127.0.0.1:3000/login')
-  await page.getByLabel('Email').fill(testOwner.email)
-  await page.getByLabel('Password').fill(testOwner.password)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel(/Email/).fill(testOwner.email)
+  await page.getByLabel(/Password|Kata sandi/).fill(testOwner.password)
+  await page.getByRole('button', { name: /Sign in|Masuk/ }).click()
 
   await expect(page).toHaveURL('http://127.0.0.1:3000/admin')
   await expect(page.getByRole('heading', { name: 'Portfolio admin' })).toBeVisible()
@@ -86,11 +86,13 @@ test('a valid non-owner session is denied by the route and direct endpoint', asy
 
 test('invalid credentials return a generic message', async ({ page }) => {
   await page.goto('http://127.0.0.1:3000/login')
-  await page.getByLabel('Email').fill(testOwner.email)
-  await page.getByLabel('Password').fill('incorrect-test-password-123!')
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel(/Email/).fill(testOwner.email)
+  await page.getByLabel(/Password|Kata sandi/).fill('incorrect-test-password-123!')
+  await page.getByRole('button', { name: /Sign in|Masuk/ }).click()
 
-  await expect(page.getByRole('alert')).toHaveText('Email or password is incorrect.')
+  await expect(page.getByRole('alert')).toHaveText(
+    /Email or password is incorrect\.|Email atau kata sandi salah\./,
+  )
 })
 
 test('local recovery preserves portfolio data, changes password, and revokes old sessions', async ({

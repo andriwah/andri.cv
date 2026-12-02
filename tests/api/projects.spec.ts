@@ -198,9 +198,35 @@ test('project lifecycle isolates private drafts from bilingual published snapsho
   await expect(page.locator('html')).toHaveAttribute('lang', 'id')
   await expect(page.getByRole('heading', { name: initial })).toBeVisible()
   await expect(page.getByText('Isi sintetis versi Indonesia.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Beranda', exact: true })).toHaveAttribute(
+    'href',
+    '/id',
+  )
+  await expect(page.getByRole('link', { name: 'Proyek', exact: true })).toHaveAttribute(
+    'href',
+    '/id/projects',
+  )
+  await expect(page.getByRole('link', { name: 'Tentang', exact: true })).toHaveAttribute(
+    'href',
+    '/id/about',
+  )
+  await expect(page.getByRole('link', { name: '← Kembali ke proyek' })).toBeVisible()
+  await expect(page.locator('.public-article footer a')).toHaveText('Semua proyek')
+  await page.getByRole('link', { name: 'EN', exact: true }).click()
+  await expect(page).toHaveURL(`${appUrl}/en/projects/${enSlug}`)
+  await expect(page.locator('.public-article footer a')).toHaveText('All projects')
+  await expect(page.getByRole('link', { name: '← Back to projects' })).toBeVisible()
   await page.goto(`${appUrl}/en/projects/${enSlug}`)
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByText('Synthetic English project body.')).toBeVisible()
+  await page.getByRole('link', { name: 'Home', exact: true }).click()
+  await expect(page).toHaveURL(`${appUrl}/en`)
+  await page
+    .locator('.editorial-header nav')
+    .getByRole('link', { name: 'About', exact: true })
+    .click()
+  await expect(page).toHaveURL(`${appUrl}/en/about`)
+  await page.goto(`${appUrl}/id/projects/${idSlug}`)
 
   const changedTitle = `Unpublished edit ${marker}`
   const changedDraft = await owner.put(`/api/admin/projects/${projectId}`, {
@@ -320,6 +346,15 @@ test('localized public routes render explicit language URLs and do not expose dr
   await expect(page).toHaveURL(`${appUrl}/en/projects`)
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByRole('heading', { name: /Projects|Proyek/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/en')
+  await expect(page.getByRole('link', { name: 'About', exact: true })).toHaveAttribute(
+    'href',
+    '/en/about',
+  )
+  await page.getByRole('link', { name: 'About', exact: true }).click()
+  await expect(page).toHaveURL(`${appUrl}/en/about`)
+  await page.getByRole('link', { name: 'ID', exact: true }).click()
+  await expect(page).toHaveURL(`${appUrl}/id/about`)
   const missingProjectUrl = `${appUrl}/id/projects/missing-${randomUUID()}`
   const missingProjectResponse = await request.get(missingProjectUrl)
   expect(missingProjectResponse.status()).toBe(404)
@@ -330,17 +365,17 @@ test('localized public routes render explicit language URLs and do not expose dr
 test('owner can create, save, preview, and publish a project in the admin editor', async ({
   page,
   request,
-}) => {
+}, testInfo) => {
   const marker = randomUUID()
   const idTitle = `UI test ${marker}`
   const enTitle = `UI test English ${marker}`
   await page.goto(`${appUrl}/login`)
-  await page.getByLabel('Email').fill(testOwner.email)
-  await page.getByLabel('Password').fill(testOwner.password)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel(/Email/).fill(testOwner.email)
+  await page.getByLabel(/Password|Kata sandi/).fill(testOwner.password)
+  await page.getByRole('button', { name: /Sign in|Masuk/ }).click()
   await expect(page).toHaveURL(`${appUrl}/admin`)
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
-  await page.getByRole('link', { name: 'Projects', exact: true }).click()
+  await page.getByRole('link', { name: /^(Projects|Proyek)$/ }).click()
   await expect(page).toHaveURL(`${appUrl}/admin/projects`)
   await expect(page.getByRole('heading', { name: /Projects|Proyek/ })).toBeVisible()
   await page.getByRole('link', { name: /Create project|Buat proyek/ }).click()
@@ -354,8 +389,19 @@ test('owner can create, save, preview, and publish a project in the admin editor
   if (!createdProjectId) throw new Error('The project create endpoint returned no identifier.')
   cleanupIds.push(createdProjectId)
   await expect(page.getByRole('heading', { name: /Edit project|Edit proyek/ })).toBeVisible()
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.screenshot({
+    path: testInfo.outputPath('brief-gap-admin-desktop.png'),
+    fullPage: true,
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.screenshot({
+    path: testInfo.outputPath('brief-gap-admin-mobile.png'),
+    fullPage: true,
+  })
+  await page.setViewportSize({ width: 1440, height: 1000 })
   const publishButton = page.getByRole('button', { name: /^(Publish|Publikasikan)$/ })
-  const titles = page.getByLabel(/Title|Judul/)
+  const titles = page.getByLabel(/^(Title|Judul)$/)
   const saveDraft = async (expectedIdTitle?: string) => {
     const saved = page.waitForResponse(
       (response) =>
@@ -456,10 +502,45 @@ test('owner can create, save, preview, and publish a project in the admin editor
   await expect(page.locator('#en-summary-error')).toContainText('Complete the English summary')
   await expect(page.locator('#en-slug-error')).toContainText('Complete the English slug')
   await expect(page.locator('#en-body-error')).toContainText('Complete the English content')
+  await expect(page.locator('#project-en-body')).toHaveAttribute('aria-invalid', 'true')
+  await expect(page.locator('#project-en-body')).toHaveAttribute(
+    'aria-describedby',
+    'en-body-error',
+  )
+  await expect(page.locator('#en-body-error')).toBeVisible()
 
   await summaries.nth(1).fill('Synthetic interface test summary.')
   await slugs.nth(1).fill(`ui-en-${marker}`)
   await page.locator('[contenteditable="true"]').nth(1).fill('Synthetic content for preview.')
+  const draftEndpoint = '**/api/admin/projects/' + createdProjectId
+  await page.route(draftEndpoint, async (route) => {
+    if (route.request().method() !== 'PUT') {
+      await route.continue()
+      return
+    }
+    await route.fulfill({
+      status: 422,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        fields: [{ locale: 'en', field: 'body', message: 'Server rejected English content.' }],
+      }),
+    })
+  })
+  const rejectedSave = page.waitForResponse(
+    (response) =>
+      response.url().endsWith('/api/admin/projects/' + createdProjectId) &&
+      response.request().method() === 'PUT',
+  )
+  await page.getByRole('button', { name: /Save draft|Simpan draft/ }).click()
+  expect((await rejectedSave).status()).toBe(422)
+  await expect(page.locator('#project-en-body')).toHaveAttribute('aria-invalid', 'true')
+  await expect(page.locator('#project-en-body')).toHaveAttribute(
+    'aria-describedby',
+    'en-body-error',
+  )
+  await expect(page.locator('#en-body-error')).toContainText('Server rejected English content.')
+  await page.unroute(draftEndpoint)
+
   await saveDraftWithDelayedResponse()
   await page.reload()
   await expect(titles.nth(0)).toHaveValue(idTitle)
@@ -470,8 +551,17 @@ test('owner can create, save, preview, and publish a project in the admin editor
   await page.getByRole('link', { name: /Private preview · ID|Preview privat · ID/ }).click()
   await expect(page.getByRole('heading', { name: idTitle })).toBeVisible()
   await expect(page.getByText('Isi sintetis untuk preview.')).toBeVisible()
+  await expect(page.locator('.public-article')).toHaveAttribute('lang', 'id')
+  await expect(page).toHaveTitle('Preview proyek privat')
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
   await page.goBack()
+  await expect(page.getByRole('heading', { name: /Edit project|Edit proyek/ })).toBeVisible()
+  await page.getByRole('link', { name: /Private preview · EN|Preview privat · EN/ }).click()
+  await expect(page.locator('.public-article')).toHaveAttribute('lang', 'en')
+  await expect(page.locator('.public-article')).toContainText('Synthetic content for preview.')
+  await expect(page).toHaveTitle('Private project preview')
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: /Edit project|Edit proyek/ })).toBeVisible()
   await publishButton.click()
   await expect(
     page.locator('.form-status').filter({ hasText: /Project published\.|Proyek dipublikasikan\./ }),

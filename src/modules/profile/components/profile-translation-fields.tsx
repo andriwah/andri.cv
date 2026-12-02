@@ -1,3 +1,4 @@
+import { m } from '../../../paraglide/messages.js'
 import { ProfileTextInput } from './profile-fields'
 import { getServerFieldErrors } from './profile-form'
 import type { ProfileEditorForm, ProfileServerFieldError } from './profile-form'
@@ -15,12 +16,12 @@ export const ProfileTranslationFields = ({
 }) => (
   <div className="translation-grid profile-translation-grid">
     <fieldset className="translation-panel">
-      <legend>Bahasa Indonesia</legend>
+      <legend>{m.profile_language_id()}</legend>
       <form.Field name="headline.id">
         {(field) => (
           <ProfileTextInput
             id="profile-headline-id"
-            label="Headline · ID"
+            label={m.profile_headline_id()}
             value={field.state.value}
             disabled={disabled}
             errors={[
@@ -38,7 +39,7 @@ export const ProfileTranslationFields = ({
         {(field) => (
           <ProfileTextInput
             id="profile-intro-id"
-            label="Intro · ID"
+            label={m.profile_intro_id()}
             value={field.state.value}
             disabled={disabled}
             multiline
@@ -57,7 +58,7 @@ export const ProfileTranslationFields = ({
         {(field) => (
           <ProfileTextInput
             id="profile-role-id"
-            label="Jabatan saat ini · ID"
+            label={m.profile_role_id()}
             value={field.state.value}
             disabled={disabled}
             errors={[
@@ -75,7 +76,7 @@ export const ProfileTranslationFields = ({
         {(field) => (
           <ProfileTextInput
             id="profile-contribution-id"
-            label="Contribution · ID"
+            label={m.profile_contribution_id()}
             value={field.state.value}
             disabled={disabled}
             multiline
@@ -92,12 +93,12 @@ export const ProfileTranslationFields = ({
       </form.Field>
     </fieldset>
     <fieldset className="translation-panel">
-      <legend>English</legend>
+      <legend>{m.profile_language_en()}</legend>
       <form.Field name="headline.en">
         {(field) => (
           <ProfileTextInput
             id="profile-headline-en"
-            label="Headline · EN"
+            label={m.profile_headline_en()}
             value={field.state.value}
             disabled={disabled}
             errors={[
@@ -115,7 +116,7 @@ export const ProfileTranslationFields = ({
         {(field) => (
           <ProfileTextInput
             id="profile-intro-en"
-            label="Intro · EN"
+            label={m.profile_intro_en()}
             value={field.state.value}
             disabled={disabled}
             multiline
@@ -134,7 +135,7 @@ export const ProfileTranslationFields = ({
         {(field) => (
           <ProfileTextInput
             id="profile-role-en"
-            label="Current role · EN"
+            label={m.profile_role_en()}
             value={field.state.value}
             disabled={disabled}
             errors={[
@@ -152,7 +153,7 @@ export const ProfileTranslationFields = ({
         {(field) => (
           <ProfileTextInput
             id="profile-contribution-en"
-            label="Contribution · EN"
+            label={m.profile_contribution_en()}
             value={field.state.value}
             disabled={disabled}
             multiline

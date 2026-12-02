@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 
+import { Button } from '../../../components/ui/button'
+import { Input } from '../../../components/ui/input'
+import { Label } from '../../../components/ui/label'
+import { m } from '../../../paraglide/messages.js'
 import { authClient } from '../client'
 import { loginSchema } from '../schemas'
 
@@ -22,64 +26,52 @@ export const LoginForm = () => {
       password: formData.get('password'),
     })
     if (!parsed.success) {
-      setSubmissionError('Check your email and password, then try again.')
+      setSubmissionError(m.login_validation_error())
       return
     }
 
     try {
       const result = await authClient.signIn.email(parsed.data)
       if (result.error) {
-        setSubmissionError('Email or password is incorrect.')
+        setSubmissionError(m.login_credentials_error())
         return
       }
       await navigate({ to: '/admin' })
     } catch {
-      setSubmissionError('Sign in is unavailable. Try again shortly.')
+      setSubmissionError(m.login_unavailable_error())
     }
   }
 
   return (
     <main className="mx-auto mt-20 w-full max-w-sm px-6">
-      <h1 className="mb-2 text-3xl font-semibold">Owner sign in</h1>
-      <p className="mb-8 text-sm text-gray-600">Sign in to manage this portfolio.</p>
+      <h1 className="mb-2 text-3xl font-semibold">{m.login_heading()}</h1>
+      <p className="mb-8 text-sm text-gray-600">{m.login_description()}</p>
       <form
         action="/login"
         className="grid gap-5"
         method="post"
         onSubmit={(event) => void handleSubmit(event)}
       >
-        <label className="grid gap-1" htmlFor="email">
-          <span>Email</span>
-          <input
-            autoComplete="username"
-            className="rounded border border-gray-400 px-3 py-2"
-            id="email"
-            name="email"
-            type="email"
-          />
-        </label>
-        <label className="grid gap-1" htmlFor="password">
-          <span>Password</span>
-          <input
-            autoComplete="current-password"
-            className="rounded border border-gray-400 px-3 py-2"
-            id="password"
-            name="password"
-            type="password"
-          />
-        </label>
+        <div className="grid gap-1">
+          <Label htmlFor="email">{m.login_email()}</Label>
+          <Input autoComplete="username" id="email" name="email" type="email" />
+        </div>
+        <div className="grid gap-1">
+          <Label htmlFor="password">{m.login_password()}</Label>
+          <Input autoComplete="current-password" id="password" name="password" type="password" />
+        </div>
         {submissionError ? (
           <p role="alert" className="text-sm text-red-700">
             {submissionError}
           </p>
         ) : null}
-        <button
-          className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
+        <Button
+          className="h-10 rounded bg-editorial-ink px-4 text-editorial-paper hover:bg-editorial-ink-soft"
           disabled={!isReady}
           type="submit"
         >
-          Sign in
-        </button>
+          {m.login_submit()}
+        </Button>
       </form>
     </main>
   )

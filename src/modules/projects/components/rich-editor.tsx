@@ -1,7 +1,8 @@
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 
+import { Button } from '../../../components/ui/button'
 import { m } from '../../../paraglide/messages.js'
 import { parseEditorDocument } from '../schemas'
 import type { EditorDocument } from '../schemas'
@@ -11,18 +12,33 @@ type Locale = 'id' | 'en'
 const emptyDocument: EditorDocument = { type: 'doc', content: [{ type: 'paragraph' }] }
 
 export const RichEditor = ({
+  id,
   locale,
   value,
   disabled,
+  invalid,
+  describedBy,
   onChange,
 }: {
+  id: string
   locale: Locale
   value: unknown
   disabled: boolean
+  invalid: boolean
+  describedBy: string
   onChange: (body: unknown) => void
 }) => {
   const currentValue = useRef(parseEditorDocument(value) ?? emptyDocument)
   currentValue.current = parseEditorDocument(value) ?? emptyDocument
+  const attributes = useMemo(
+    () => ({
+      id,
+      'aria-label': `${m.admin_content({}, { locale })} ${locale.toUpperCase()}`,
+      class: 'editor-surface',
+      ...(invalid ? { 'aria-invalid': 'true', 'aria-describedby': describedBy } : {}),
+    }),
+    [describedBy, id, invalid, locale],
+  )
   const editor = useEditor({
     extensions: [StarterKit.configure({ heading: { levels: [2, 3] } })],
     content: parseEditorDocument(value) ?? emptyDocument,
@@ -32,12 +48,13 @@ export const RichEditor = ({
       if (JSON.stringify(content) !== JSON.stringify(currentValue.current)) onChange(content)
     },
     editorProps: {
-      attributes: {
-        'aria-label': `${m.admin_content()} ${locale.toUpperCase()}`,
-        class: 'editor-surface',
-      },
+      attributes,
     },
   })
+
+  useEffect(() => {
+    editor?.setOptions({ editorProps: { attributes } })
+  }, [attributes, editor])
 
   useEffect(() => {
     const content = parseEditorDocument(value) ?? emptyDocument
@@ -51,37 +68,50 @@ export const RichEditor = ({
 
   return (
     <div className="editor-wrap">
-      <div className="editor-toolbar" aria-label="Formatting">
-        <button
+      <div
+        className="editor-toolbar"
+        role="group"
+        aria-label={m.formatting_toolbar({}, { locale })}
+      >
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           disabled={disabled}
           onClick={() => editor?.chain().focus().toggleBold().run()}
           aria-pressed={editor?.isActive('bold') ?? false}
         >
-          Bold
-        </button>
-        <button
+          {m.format_bold({}, { locale })}
+        </Button>
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           disabled={disabled}
           onClick={() => editor?.chain().focus().toggleItalic().run()}
           aria-pressed={editor?.isActive('italic') ?? false}
         >
-          Italic
-        </button>
-        <button
+          {m.format_italic({}, { locale })}
+        </Button>
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           disabled={disabled}
           onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}
+          aria-label={m.format_heading_2({}, { locale })}
         >
           H2
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           disabled={disabled}
           onClick={() => editor?.chain().focus().toggleBulletList().run()}
         >
-          List
-        </button>
+          {m.format_list({}, { locale })}
+        </Button>
       </div>
       <EditorContent editor={editor} />
     </div>

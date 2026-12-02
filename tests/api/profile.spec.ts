@@ -9,9 +9,9 @@ const profileUrl = `${appUrl}/api/admin/profile`
 const previewUrl = `${profileUrl}/preview`
 const ownerLogin = async (page: Page) => {
   await page.goto(`${appUrl}/login`)
-  await page.getByLabel('Email').fill(testOwner.email)
-  await page.getByLabel('Password').fill(testOwner.password)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel(/Email/).fill(testOwner.email)
+  await page.getByLabel(/Password|Kata sandi/).fill(testOwner.password)
+  await page.getByRole('button', { name: /Sign in|Masuk/ }).click()
   await expect(page).toHaveURL(`${appUrl}/admin`)
 }
 
@@ -103,6 +103,49 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     const beforePublish = await request.get(`${appUrl}/id`)
     expect(beforePublish.status()).toBe(200)
     expect(await beforePublish.text()).toContain(syntheticProfile.name)
+    await page.goto(`${appUrl}/id`)
+    await expect(page.getByRole('link', { name: 'Beranda', exact: true })).toHaveAttribute(
+      'href',
+      '/id',
+    )
+    await expect(page.getByRole('link', { name: 'Proyek', exact: true })).toHaveAttribute(
+      'href',
+      '/id/projects',
+    )
+    await expect(
+      page.locator('.editorial-header nav').getByRole('link', { name: 'Tentang', exact: true }),
+    ).toHaveAttribute('href', '/id/about')
+    await expect(page.getByRole('link', { name: 'Kontak', exact: true })).toHaveAttribute(
+      'href',
+      '#contact',
+    )
+    await expect(page.locator('#contact')).toHaveCount(1)
+    await page.goto(`${appUrl}/id/projects`)
+    await expect(page.getByRole('link', { name: 'Kontak', exact: true })).toHaveAttribute(
+      'href',
+      '/id/about#contact',
+    )
+    await page.getByRole('link', { name: 'Kontak', exact: true }).click()
+    await expect(page).toHaveURL(`${appUrl}/id/about#contact`)
+    await expect(page.locator('#contact')).toHaveCount(1)
+    await page.goto(`${appUrl}/admin/profile`)
+    await expect(page.getByLabel(/^(Nama|Name)$/)).toBeVisible()
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await page.screenshot({
+      path: testInfo.outputPath('brief-gap-profile-admin-desktop.png'),
+      fullPage: true,
+    })
+    await page.setViewportSize({ width: 390, height: 844 })
+    const mobileEducationColumns = await page
+      .locator('.profile-education-entry')
+      .first()
+      .evaluate((entry) => getComputedStyle(entry).gridTemplateColumns.split(' ').length)
+    expect(mobileEducationColumns).toBe(1)
+    await page.screenshot({
+      path: testInfo.outputPath('brief-gap-profile-admin-mobile.png'),
+      fullPage: true,
+    })
+    await page.setViewportSize({ width: 1440, height: 1000 })
     const incompleteDraft = { ...syntheticProfile, intro: { id: '', en: '' } }
     expect((await page.request.put(profileUrl, { data: incompleteDraft })).status()).toBe(200)
     const incompletePublish = await page.request.post(`${profileUrl}/publish`)
@@ -114,7 +157,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
       ],
     })
 
-    await page.getByRole('link', { name: 'Profile' }).click()
+    await page.getByRole('link', { name: /Profile|Profil/ }).click()
     await expect(page).toHaveURL(`${appUrl}/admin/profile`)
     const draftGet = await page.request.get(profileUrl)
     expect(draftGet.status()).toBe(200)
@@ -129,17 +172,19 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     await expect(page.locator('#profile-intro-id-errors')).toContainText('Lengkapi')
     await expect(page.locator('#profile-intro-en')).toHaveAttribute('aria-invalid', 'true')
     await expect(page.locator('#profile-intro-en-errors')).toContainText('Complete')
-    await page.getByLabel('Nama').fill(syntheticProfile.name)
-    await page.getByLabel(/Lokasi/).fill(syntheticProfile.location)
+    await page.getByLabel(/^(Nama|Name)$/).fill(syntheticProfile.name)
+    await page.getByLabel(/^(Lokasi|Location)$/).fill(syntheticProfile.location)
     await page.getByLabel(/Headline · ID/).fill(syntheticProfile.headline.id)
     await page.getByLabel(/Headline · EN/).fill(syntheticProfile.headline.en)
     const draftMarker = `draft-private-marker-${crypto.randomUUID()}`
     await page.getByLabel(/Intro · ID/).fill(draftMarker)
     await page.getByLabel(/Intro · EN/).fill(syntheticProfile.intro.en)
     await page.getByLabel(/Employer/).fill(syntheticProfile.employer)
-    await page.getByLabel(/Jabatan saat ini · ID/).fill(syntheticProfile.role.id)
+    await page.getByLabel(/^(Jabatan saat ini|Current role) · ID$/).fill(syntheticProfile.role.id)
     await page.getByLabel(/Current role · EN/).fill(syntheticProfile.role.en)
-    await page.getByLabel(/Masa kerja perusahaan · ID/).fill(syntheticProfile.companyPeriod.id)
+    await page
+      .getByLabel(/^(Masa kerja perusahaan|Company period) · ID$/)
+      .fill(syntheticProfile.companyPeriod.id)
     await page.getByLabel(/Company period · EN/).fill(syntheticProfile.companyPeriod.en)
     await page.getByLabel(/Full stack since/).fill(syntheticProfile.fullStackSince)
     await page.getByLabel(/Contribution · ID/).fill(syntheticProfile.contribution.id)
@@ -194,7 +239,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     try {
       await page.getByRole('button', { name: /Save draft|Simpan draft/ }).click()
       await saveIsHeld
-      await expect(page.getByLabel('Nama')).toBeDisabled()
+      await expect(page.getByLabel(/^(Nama|Name)$/)).toBeDisabled()
       await expect(page.getByLabel(/Intro · EN/)).toBeDisabled()
       await expect(page.getByRole('button', { name: /Publish|Terbitkan/ })).toBeDisabled()
     } finally {
@@ -213,9 +258,56 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     await expect(page.getByLabel(/Intro · EN/)).toHaveValue(syntheticProfile.intro.en)
     await expect(page.getByLabel(/Intro · ID/)).toHaveValue(draftMarker)
 
-    await page.getByRole('link', { name: /Preview|Pratinjau/ }).click()
+    await page.getByRole('link', { name: /Private preview|Preview privat/ }).click()
     await expect(page).toHaveURL(`${appUrl}/admin/profile/preview`)
     await expect(page.getByText(draftMarker)).toBeVisible()
+    const previewRegion = page.locator('.profile-preview-region')
+    const adminDocumentLanguage = await page.locator('html').getAttribute('lang')
+    await expect(previewRegion).toHaveAttribute('lang', 'id')
+    await expect(previewRegion.locator('.skip-link')).toHaveAttribute('href', '#main-content')
+    await expect(previewRegion.locator('.editorial-header')).toHaveCount(1)
+    await expect(previewRegion.locator('.editorial-about-page')).toHaveCount(1)
+    await expect(previewRegion.locator('.editorial-footer')).toHaveCount(1)
+    await expect(page).toHaveTitle('Preview profil privat')
+    await expect(page.getByRole('button', { name: 'EN', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    const indonesianSkipLink = page.getByRole('link', { name: 'Langsung ke konten' })
+    await expect(indonesianSkipLink).toHaveAttribute('href', '#main-content')
+    await expect(page.locator('#main-content')).toHaveCount(1)
+    await expect(page.getByRole('link', { name: 'Kontak', exact: true })).toHaveAttribute(
+      'href',
+      '#contact',
+    )
+    await expect(page.locator('#contact')).toHaveCount(1)
+    const previewIds = await page
+      .locator('[id]')
+      .evaluateAll((elements) => elements.map((element) => element.id))
+    expect(new Set(previewIds).size).toBe(previewIds.length)
+    await page.getByRole('button', { name: 'EN', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'About Andri' })).toBeVisible()
+    await expect(previewRegion).toHaveAttribute('lang', 'en')
+    expect(await page.locator('html').getAttribute('lang')).toBe(adminDocumentLanguage)
+    await expect(page).toHaveTitle('Private profile preview')
+    await expect(page.locator('.editorial-about-page')).toContainText('Current role')
+    const englishSkipLink = page.getByRole('link', { name: 'Skip to content' })
+    await expect(englishSkipLink).toHaveAttribute('href', '#main-content')
+    await expect(page.locator('#main-content')).toHaveCount(1)
+    await expect(page.getByRole('link', { name: 'Contact', exact: true })).toHaveAttribute(
+      'href',
+      '#contact',
+    )
+    await expect(page.locator('#contact')).toHaveCount(1)
+    const englishPreviewIds = await page
+      .locator('[id]')
+      .evaluateAll((elements) => elements.map((element) => element.id))
+    expect(new Set(englishPreviewIds).size).toBe(englishPreviewIds.length)
+    await page.getByRole('button', { name: 'ID', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Tentang Andri' })).toBeVisible()
+    const skipLink = page.getByRole('link', { name: 'Langsung ke konten' })
+    await expect(skipLink).toHaveAttribute('href', '#main-content')
+    await expect(page.locator('#main-content')).toHaveCount(1)
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       'content',
       'noindex, nofollow',
@@ -230,7 +322,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     )
     await page.getByRole('button', { name: /Save draft|Simpan draft/ }).click()
     expect((await restoreDraft).status()).toBe(200)
-    await expect(page.getByText('Draft profil tersimpan.')).toBeVisible()
+    await expect(page.getByText(/Draft profil tersimpan\.|Profile draft saved\./)).toBeVisible()
     const published = page.waitForResponse(
       (response) =>
         response.url() === `${profileUrl}/publish` && response.request().method() === 'POST',
@@ -258,7 +350,11 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     await expect(page.locator('.editorial-facts-content')).toContainText(
       'August 2022–February 2023',
     )
-    await expect(page.locator('.editorial-facts-content')).not.toContainText(
+    await page.goto(`${appUrl}/id/about`)
+    await page.getByRole('link', { name: 'EN', exact: true }).click()
+    await expect(page).toHaveURL(`${appUrl}/en/about`)
+    await expect(page.getByRole('heading', { name: 'About Andri' })).toBeVisible()
+    await expect(page.locator('.editorial-about-page')).not.toContainText(
       'Agustus 2022–Februari 2023',
     )
     await page.goto(`${appUrl}/admin/profile`)
@@ -266,7 +362,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     await page.getByLabel(/Intro · ID/).fill(changedIntro)
     await expect(page.getByRole('button', { name: /Publish|Terbitkan/ })).toBeDisabled()
     await page.getByRole('button', { name: /Save draft|Simpan draft/ }).click()
-    await expect(page.getByText('Draft profil tersimpan.')).toBeVisible()
+    await expect(page.getByText(/Draft profil tersimpan\.|Profile draft saved\./)).toBeVisible()
     const privateDraft = await page.request.get(profileUrl)
     expect((await privateDraft.json()).intro.id).toBe(changedIntro)
     const publicAfterDraftEdit = await request.get(`${appUrl}/id`)
@@ -297,7 +393,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     await expect(page.locator('#profile-linkedin-errors')).toContainText('linkedin.com')
     await page.getByLabel(/LinkedIn/).fill(syntheticProfile.contact.linkedin)
     await page.getByRole('button', { name: /Save draft|Simpan draft/ }).click()
-    await expect(page.getByText('Draft profil tersimpan.')).toBeVisible()
+    await expect(page.getByText(/Draft profil tersimpan\.|Profile draft saved\./)).toBeVisible()
     await page.goto(`${appUrl}/en`)
     await expect(page.locator('body')).toContainText(syntheticProfile.intro.en)
 
@@ -333,7 +429,12 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     )
     const sparseProfile = {
       ...syntheticProfile,
-      education: [syntheticProfile.education[0]],
+      education: [
+        {
+          ...syntheticProfile.education[0],
+          period: { id: '', en: '' },
+        },
+      ],
       contact: { email: '', linkedin: '', github: '' },
     }
     expect((await page.request.put(profileUrl, { data: sparseProfile })).status()).toBe(200)
@@ -347,6 +448,27 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
         if (pagePath === '') {
           expect(sparseHtml).toContain('Example University')
           expect(sparseHtml).not.toContain('Sample Academy')
+          expect(sparseHtml).not.toContain('Example University ·')
+        }
+        await page.goto(`${appUrl}/${locale}${pagePath}`)
+        const expectedProgram = locale === 'id' ? 'Program Contoh' : 'Sample Program'
+        if (pagePath === '') {
+          const educationRow = page
+            .locator('.editorial-facts-content > div')
+            .first()
+            .locator('p')
+            .filter({ hasText: 'Example University' })
+          await expect(educationRow).toContainText('Example University')
+          await expect(educationRow).toContainText(expectedProgram)
+          await expect(educationRow).not.toContainText('·')
+        } else {
+          const educationSection = page
+            .locator('.editorial-about-page section')
+            .filter({ has: page.getByRole('heading', { name: /Education|Pendidikan/ }) })
+          const educationRow = educationSection.locator('p').first()
+          await expect(educationRow).toContainText(expectedProgram)
+          await expect(educationRow).toContainText('Example University')
+          await expect(educationRow).not.toContainText('·')
         }
       }
     }
