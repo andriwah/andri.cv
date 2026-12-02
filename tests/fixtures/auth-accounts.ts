@@ -9,4 +9,3 @@ export const testNonOwner = {
   name: 'Test Non-owner',
   password: 'Visitor-test-password-123!',
 }
-

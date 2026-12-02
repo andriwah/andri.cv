@@ -42,7 +42,9 @@ const verifyLocalDatabaseTarget = (): void => {
     )
   }
 
-  process.stdout.write('Local database target checks passed, including remote provisioning rejection.\n')
+  process.stdout.write(
+    'Local database target checks passed, including remote provisioning rejection.\n',
+  )
 }
 
 verifyLocalDatabaseTarget()

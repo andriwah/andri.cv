@@ -23,8 +23,7 @@ const webServer = [
     timeout: 30_000,
     env: {
       ...process.env,
-      DATABASE_URL_DEV:
-        'postgresql://test:test@127.0.0.1:1/unavailable',
+      DATABASE_URL_DEV: 'postgresql://test:test@127.0.0.1:1/unavailable',
     },
   },
 ]

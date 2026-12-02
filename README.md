@@ -49,3 +49,7 @@ bun run typecheck
 bun run lint
 bun run build
 ```
+
+## Formatting
+
+Prettier formats application source, configuration, tests, and Markdown using `.prettierrc.json`; it keeps the repository's single quotes, no semicolons, and 100-column width. The checked-in Better Auth schema is treated as reviewed TypeScript source and formatted. Drizzle migration SQL, snapshots, and journal files stay in Drizzle Kit's generated format. The TanStack route tree stays generator-owned and is excluded from formatting checks.

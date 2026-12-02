@@ -35,7 +35,9 @@ const provisionOwner = async (): Promise<string> => {
 const main = async (): Promise<void> => {
   try {
     const ownerId = await provisionOwner()
-    process.stdout.write(`Owner account is ready. Set OWNER_USER_ID=${ownerId} in the local environment.\n`)
+    process.stdout.write(
+      `Owner account is ready. Set OWNER_USER_ID=${ownerId} in the local environment.\n`,
+    )
   } catch {
     process.stderr.write('Owner provisioning failed. No password was written to output.\n')
     process.exitCode = 1

@@ -14,7 +14,9 @@ const runCommand = async (
     let output = ''
     if (captureOutput && child.stdout) {
       child.stdout.setEncoding('utf8')
-      child.stdout.on('data', (chunk: string) => { output += chunk })
+      child.stdout.on('data', (chunk: string) => {
+        output += chunk
+      })
     }
     child.once('error', reject)
     child.once('close', (code) => resolve({ exitCode: code ?? 1, output }))
@@ -30,11 +32,12 @@ const main = async (): Promise<void> => {
     DATABASE_URL_DEV: databaseUrlTest,
   }
 
-  const seededAccounts = await runCommand('bun', [
-    '--env-file=../portfolio-wave2.env',
-    'run',
-    'scripts/auth/seed-test-accounts.ts',
-  ], isolatedEnvironment, true)
+  const seededAccounts = await runCommand(
+    'bun',
+    ['--env-file=../portfolio-wave2.env', 'run', 'scripts/auth/seed-test-accounts.ts'],
+    isolatedEnvironment,
+    true,
+  )
   if (seededAccounts.exitCode !== 0) {
     throw new Error('Could not prepare isolated authentication test accounts.')
   }
@@ -51,11 +54,7 @@ const main = async (): Promise<void> => {
     throw new Error('Local database target safety tests failed.')
   }
 
-  const testRun = await runCommand(
-    'bunx',
-    ['--bun', 'playwright', 'test'],
-    testEnvironment,
-  )
+  const testRun = await runCommand('bunx', ['--bun', 'playwright', 'test'], testEnvironment)
   process.exitCode = testRun.exitCode
 }
 

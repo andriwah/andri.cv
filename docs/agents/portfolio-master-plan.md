@@ -8,22 +8,22 @@ Bangun ulang portfolio Andri Wahyudi sebagai Software Engineer. Tampilkan profil
 
 ## Keputusan yang sudah disetujui
 
-| Area | Keputusan |
-| --- | --- |
-| Framework | TanStack Start + React |
-| Inisialisasi dan package manager | Bun, lockfile Bun di repo |
-| Tampilan publik | Tailwind CSS + CSS custom |
-| UI admin | shadcn/ui sesuai kebutuhan |
-| Form dan validasi | TanStack Form + Zod; validasi tetap di server |
-| Editor proyek | Tiptap core + StarterKit |
-| Bahasa UI | Paraglide JS; konten terjemahan dalam database |
-| Database | PostgreSQL + Drizzle ORM + Drizzle Kit |
-| Autentikasi | Better Auth; admin khusus satu pemilik, tanpa registrasi publik |
-| State | Mulai tanpa Redux/Zustand; state lokal, URL, dan server sesuai pemilik data |
-| Tes | Playwright untuk E2E browser dan API; MCP untuk inspeksi interaktif bila tersedia |
-| Pengerjaan | Fokus lokal; target hosting VPS di kemudian hari |
-| Media | Filesystem lokal, kemudian direktori persisten di VPS |
-| Motion | Efek halus, dibahas dan dikerjakan paling akhir |
+| Area                             | Keputusan                                                                         |
+| -------------------------------- | --------------------------------------------------------------------------------- |
+| Framework                        | TanStack Start + React                                                            |
+| Inisialisasi dan package manager | Bun, lockfile Bun di repo                                                         |
+| Tampilan publik                  | Tailwind CSS + CSS custom                                                         |
+| UI admin                         | shadcn/ui sesuai kebutuhan                                                        |
+| Form dan validasi                | TanStack Form + Zod; validasi tetap di server                                     |
+| Editor proyek                    | Tiptap core + StarterKit                                                          |
+| Bahasa UI                        | Paraglide JS; konten terjemahan dalam database                                    |
+| Database                         | PostgreSQL + Drizzle ORM + Drizzle Kit                                            |
+| Autentikasi                      | Better Auth; admin khusus satu pemilik, tanpa registrasi publik                   |
+| State                            | Mulai tanpa Redux/Zustand; state lokal, URL, dan server sesuai pemilik data       |
+| Tes                              | Playwright untuk E2E browser dan API; MCP untuk inspeksi interaktif bila tersedia |
+| Pengerjaan                       | Fokus lokal; target hosting VPS di kemudian hari                                  |
+| Media                            | Filesystem lokal, kemudian direktori persisten di VPS                             |
+| Motion                           | Efek halus, dibahas dan dikerjakan paling akhir                                   |
 
 Portfolio memakai konten terverifikasi. Jabatan saat ini: Officer Software Engineer — Enterprise di PT JAGA / Assist.id. Pekerjaan full stack dengan React, LoopBack, dan MongoDB dimulai November 2026. Copy publik tidak menyebut jumlah klien. Migrasi logika nomor antrean pasien ke backend untuk alur umum, BPJS, dan VClaim menjadi kandidat studi kasus setelah detail kontribusi dan izin publikasi jelas.
 

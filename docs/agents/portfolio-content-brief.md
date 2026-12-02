@@ -63,17 +63,17 @@ Jabatan saat ini: `Officer Software Engineer - Enterprise`. Masa kerja di perusa
 
 ## Inventaris fakta dan penempatan
 
-| Konten | Fakta dari Andri | Penempatan yang disarankan |
-| --- | --- | --- |
-| Nama | Andri Wahyudi | Hero, metadata, footer |
-| Lokasi | Pekanbaru, Riau, Indonesia | Profil atau kontak |
-| Pekerjaan | PT JAGA / Assist.id, Mei 2023–sekarang; jabatan saat ini Officer Software Engineer - Enterprise; full stack sejak November 2026 | Pengalaman; tanggal perubahan jabatan masih perlu dikonfirmasi |
-| Healthcare | Pengembangan fitur sesuai kebutuhan klinik dan rumah sakit; RME dan workflow rumah sakit; kontribusi SIM enterprise, laboratorium, accounting add-on tahap awal | Pengalaman dan calon studi kasus |
-| Kolaborasi | Grooming PRD, pertimbangan teknis, PO/UI/UX/backend, dukungan onboarding | Cerita kontribusi, bukan daftar soft skill generik |
-| Legacy | Upgrade dependency aplikasi legacy yang lambat dengan menjaga fungsi yang ada | Calon studi kasus; belum ada angka hasil performa |
-| KostHub.online | Capstone SYNRGY, Full Stack Developer dalam tim, Januari–Februari 2023 | Detail proyek; bedakan hasil tim dan kontribusi pribadi |
-| Pendidikan | Universitas Islam Riau, S1 Ilmu Pemerintahan, 2021; IPK 3,35/4,00 | Profil; IPK opsional, lebih relevan di CV |
-| Pelatihan | SYNRGY Academy, Full Stack Web Developer, Agustus 2022–Februari 2023 | Pendidikan/pelatihan |
+| Konten         | Fakta dari Andri                                                                                                                                                | Penempatan yang disarankan                                     |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Nama           | Andri Wahyudi                                                                                                                                                   | Hero, metadata, footer                                         |
+| Lokasi         | Pekanbaru, Riau, Indonesia                                                                                                                                      | Profil atau kontak                                             |
+| Pekerjaan      | PT JAGA / Assist.id, Mei 2023–sekarang; jabatan saat ini Officer Software Engineer - Enterprise; full stack sejak November 2026                                 | Pengalaman; tanggal perubahan jabatan masih perlu dikonfirmasi |
+| Healthcare     | Pengembangan fitur sesuai kebutuhan klinik dan rumah sakit; RME dan workflow rumah sakit; kontribusi SIM enterprise, laboratorium, accounting add-on tahap awal | Pengalaman dan calon studi kasus                               |
+| Kolaborasi     | Grooming PRD, pertimbangan teknis, PO/UI/UX/backend, dukungan onboarding                                                                                        | Cerita kontribusi, bukan daftar soft skill generik             |
+| Legacy         | Upgrade dependency aplikasi legacy yang lambat dengan menjaga fungsi yang ada                                                                                   | Calon studi kasus; belum ada angka hasil performa              |
+| KostHub.online | Capstone SYNRGY, Full Stack Developer dalam tim, Januari–Februari 2023                                                                                          | Detail proyek; bedakan hasil tim dan kontribusi pribadi        |
+| Pendidikan     | Universitas Islam Riau, S1 Ilmu Pemerintahan, 2021; IPK 3,35/4,00                                                                                               | Profil; IPK opsional, lebih relevan di CV                      |
+| Pelatihan      | SYNRGY Academy, Full Stack Web Developer, Agustus 2022–Februari 2023                                                                                            | Pendidikan/pelatihan                                           |
 
 ### Teknologi
 
@@ -122,15 +122,16 @@ Domain produksi belum dipilih; jangan menganggap nama repo `andri.cv` sebagai do
 - Minimal satu proyek punya materi dan kontribusi pribadi yang terverifikasi; jumlah proyek mengikuti bahan yang tersedia.
 - Kontak publik dan domain tujuan dipilih.
 
-
 ## Kontribusi untuk CV dan calon studi kasus
 
 ### Pengganti penyebutan jumlah klien
 
 Indonesia:
+
 > Mengembangkan dan memelihara fitur aplikasi klinik dan rumah sakit sesuai kebutuhan operasional, berkolaborasi dengan tim produk, desain, dan engineering.
 
 English:
+
 > Develop and maintain application features tailored to clinic and hospital workflows, collaborating with product, design, and engineering teams.
 
 ### Migrasi logika nomor antrean pasien
@@ -138,15 +139,16 @@ English:
 Fakta dari Andri: penanganan nomor antrean yang sebelumnya dilakukan di frontend telah dipindahkan sepenuhnya ke backend, mencakup alur pasien umum, BPJS, dan VClaim. Konteks current stack adalah React, LoopBack, dan MongoDB; rincian implementasi masing-masing teknologi pada fitur ini belum dijelaskan.
 
 Usulan bullet CV dengan atribusi konservatif:
+
 > Berkontribusi dalam migrasi logika nomor antrean pasien dari frontend ke backend untuk alur pasien umum, BPJS, dan VClaim.
 
 English:
+
 > Contributed to migrating patient queue-number logic from the frontend to the backend across general patient, BPJS, and VClaim workflows.
 
 Usulan judul studi kasus: **Memindahkan logika antrean pasien ke backend**.
 
 Susun cerita berdasarkan kondisi sebelum, kontribusi Andri, keputusan implementasi, dan kondisi sesudah. Hasil yang sudah diketahui adalah lokasi penanganan logika kini di backend. Klaim mengurangi nomor duplikat, meningkatkan performa, menjamin konsistensi, atau menangani concurrency membutuhkan bukti tambahan. Jangan menyebut Andri sebagai pemilik tunggal migrasi atau mengklaim integrasi langsung API BPJS/VClaim sebelum cakupannya dikonfirmasi.
-
 
 ## Keputusan framework — disetujui 1 Desember 2026
 
@@ -155,6 +157,7 @@ Andri memilih **TanStack Start dengan React** untuk rewrite portfolio. Keputusan
 TanStack Start mendukung server routes untuk endpoint HTTP dan server functions untuk operasi backend aplikasi. Backend terpisah tidak wajib untuk scope portfolio, dan admin custom akan memakai backend aplikasi yang sama sesuai keputusan berikutnya di bawah.
 
 Referensi untuk tukang:
+
 - https://tanstack.com/start/latest/docs/framework/react/overview
 - https://tanstack.com/start/latest/docs/framework/react/guide/server-routes
 - https://tanstack.com/start/latest/docs/framework/react/guide/server-functions
@@ -162,7 +165,6 @@ Referensi untuk tukang:
 Rekomendasi yang belum merupakan keputusan pengguna: gunakan TypeScript. Keputusan terbaru Andri adalah admin custom; rekomendasi sebelumnya untuk memakai CMS siap pakai sudah digantikan. MongoDB dan LoopBack adalah current stack pekerjaan Andri, bukan persetujuan untuk menjadikannya database/backend portfolio.
 
 Sebelum instalasi, tukang memverifikasi versi framework, runtime, dan adapter hosting yang kompatibel, lalu mengunci dependency. Jangan menyamakan TanStack Start dengan TanStack Query atau memasang Query tanpa kebutuhan pengelolaan data client yang jelas.
-
 
 ## Keputusan admin — disetujui 1 Desember 2026
 
@@ -200,7 +202,6 @@ Scope berikut merupakan usulan mandor untuk difinalkan sebelum implementasi:
 
 Database telah dipilih: PostgreSQL. Drizzle ORM dan Drizzle Kit dipilih. Provider autentikasi, storage, dan hosting belum dipilih. Jangan menyimpulkan MongoDB telah disetujui hanya karena dipakai Andri di pekerjaan saat ini.
 
-
 ## Keputusan urutan motion dan efek — 1 Desember 2026
 
 Andri menginginkan motion dan efek visual yang halus, tidak berlebihan. Brief rinci dan implementasinya dilakukan paling akhir, setelah pekerjaan utama selesai. Jenis efek dan library animasi belum diputuskan; Motion sebelumnya merupakan rekomendasi, bukan kewajiban instalasi.
@@ -217,7 +218,6 @@ Pada tahap awal, tetap sediakan state hover, focus, active, loading, dan error y
 
 Arahan pengguna ini mengungguli default skill desain yang mewajibkan motion sejak awal. Catat pemeriksaan khusus motion sebagai ditunda secara sengaja sampai tahap akhir, bukan mengklaim pemeriksaan itu sudah lulus. Jangan menambahkan efek scroll, parallax, atau efek lain sebelum brief motion disepakati.
 
-
 ## Keputusan database — disetujui 1 Desember 2026
 
 Andri memilih **PostgreSQL**. Provider dan versi yang kompatibel dengan hosting belum diputuskan. Akses data menggunakan Drizzle ORM, dengan Drizzle Kit untuk migrasi. Database diakses melalui kode server TanStack Start; credential database tidak dikirim ke browser.
@@ -227,7 +227,6 @@ Keputusan disepakati: **Drizzle ORM + Drizzle Kit**. ORM membantu query bertipe 
 Tukang nantinya menyimpan migrasi dalam version control, meninjau SQL sebelum diterapkan, serta memakai alur migrasi terkontrol untuk produksi. Perubahan schema yang menghapus data memerlukan rencana pemulihan. Database dan ORM tidak boleh dipilih ulang hanya karena template framework menggunakan default berbeda.
 
 Referensi rekomendasi: https://orm.drizzle.team/docs/overview dan https://orm.drizzle.team/docs/migrations.
-
 
 ## Keputusan testing — disetujui 1 Desember 2026
 
@@ -256,11 +255,9 @@ Pilih kasus berdasarkan perilaku dan risiko fitur, bukan membuat tes duplikat un
 
 Setiap pekerjaan tukang menyebutkan skenario yang diuji, tes yang lulus/gagal, dan bagian yang belum diverifikasi. Uji jalur utama serta kegagalan penting sebelum menandai fitur selesai. Jalankan suite regresi yang relevan sebelum handoff. Pemeriksaan motion ditambahkan pada tahap terakhir sesuai keputusan sebelumnya; jangan mengklaim pengujian motion selesai sebelum tahap tersebut.
 
-
 ## Struktur proyek — disetujui 1 Desember 2026
 
 Andri menyetujui struktur berbasis modul dengan routes tipis, kode server terpisah, dan folder bersama dibuat sesuai kebutuhan. Aturan lengkap, struktur target, dan kriteria implementasi ada di [arsitektur portfolio](./portfolio-architecture.md). Mulai tanpa Zustand/Redux dan tanpa folder stores. Dokumen arsitektur menjadi sumber utama untuk aturan penempatan kode.
-
 
 ## Keputusan akses CMS/admin — disetujui 1 Desember 2026
 
@@ -289,7 +286,6 @@ CMS/admin privat dan hanya dapat digunakan oleh **Andri**. Ini berarti akses mel
 
 Keputusan ini menggantikan asumsi admin satu pengguna pada scope awal menjadi persyaratan wajib. Pengujian menggunakan akun dan database uji; jangan menaruh credential asli dalam fixture atau laporan.
 
-
 ## Keputusan tooling proyek — Bun, 1 Desember 2026
 
 Andri meminta inisialisasi proyek menggunakan **Bun**. Gunakan Bun secara konsisten untuk instalasi dependency dan menjalankan script pengembangan. Keputusan ini belum menetapkan Bun sebagai runtime server produksi; verifikasi dukungan framework, driver database, autentikasi, Playwright, dan adapter hosting sebelum menetapkan runtime deployment.
@@ -305,22 +301,21 @@ Arahan untuk tukang:
 
 Mandor hanya mendokumentasikan keputusan ini. Belum ada inisialisasi, instalasi dependency, penghapusan lockfile, atau perubahan kode aplikasi pada tahap perencanaan.
 
-
 ## Library yang disetujui — 1 Desember 2026
 
 Andri menyetujui rekomendasi library berikut:
 
-| Area | Keputusan |
-| --- | --- |
-| Styling | Tailwind CSS + CSS custom |
-| Komponen admin | shadcn/ui; komponen dipilih sesuai kebutuhan |
-| Form | TanStack Form |
-| Validasi input | Zod; validasi server tetap wajib |
-| Autentikasi | Better Auth; otorisasi khusus pemilik tetap diterapkan dalam kode server |
-| Editor detail proyek | Tiptap core + StarterKit; hanya fitur open source yang diperlukan |
-| Terjemahan UI | Paraglide JS |
-| Akses data/migrasi | Drizzle ORM + Drizzle Kit, keputusan sebelumnya |
-| Pengujian | Playwright, keputusan sebelumnya |
+| Area                 | Keputusan                                                                |
+| -------------------- | ------------------------------------------------------------------------ |
+| Styling              | Tailwind CSS + CSS custom                                                |
+| Komponen admin       | shadcn/ui; komponen dipilih sesuai kebutuhan                             |
+| Form                 | TanStack Form                                                            |
+| Validasi input       | Zod; validasi server tetap wajib                                         |
+| Autentikasi          | Better Auth; otorisasi khusus pemilik tetap diterapkan dalam kode server |
+| Editor detail proyek | Tiptap core + StarterKit; hanya fitur open source yang diperlukan        |
+| Terjemahan UI        | Paraglide JS                                                             |
+| Akses data/migrasi   | Drizzle ORM + Drizzle Kit, keputusan sebelumnya                          |
+| Pengujian            | Playwright, keputusan sebelumnya                                         |
 
 Teks UI dikelola melalui Paraglide, sedangkan terjemahan konten profil/proyek disimpan di PostgreSQL. Bahasa utama dan pasangan bahasa masih perlu dikonfirmasi. Better Auth sudah dipilih sebagai library; provider/metode login dan pemulihan akun belum dipilih. Tiptap tidak berarti semua extension atau layanan cloud-nya ikut disetujui.
 
@@ -338,7 +333,6 @@ Axios, Express, Redux/Zustand, dan TanStack Query belum diperlukan pada scope aw
 6. **Tetapkan tampilan saat konten tidak lengkap.** Field opsional yang kosong disembunyikan dengan layout yang tetap rapi; konten wajib yang belum lengkap menghalangi publish sesuai aturan. Tentukan kebijakan publikasi per bahasa sebelum mengimplementasikan fallback.
 
 Usulan ini belum merupakan persetujuan untuk fitur baru di luar scope. Prioritaskan alur konten dan kualitas hasil, bukan tambahan dependency atau dashboard analytics yang belum dibutuhkan.
-
 
 ## Keputusan lingkungan dan storage — 1 Desember 2026
 

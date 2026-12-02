@@ -8,7 +8,9 @@ export const AdminShell = ({ name, email }: AdminShellProps) => (
       <div>
         <p className="text-sm text-gray-600">Private owner area</p>
         <h1 className="mt-2 text-3xl font-semibold">Portfolio admin</h1>
-        <p className="mt-2">Signed in as {name} ({email})</p>
+        <p className="mt-2">
+          Signed in as {name} ({email})
+        </p>
       </div>
       <LogoutButton />
     </header>

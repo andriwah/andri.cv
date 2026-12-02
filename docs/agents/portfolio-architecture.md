@@ -108,21 +108,17 @@ Tambahkan global state hanya jika kebutuhan konkret muncul pada beberapa bagian 
 
 Handoff tukang menyebutkan file berubah, perilaku yang tersedia, hasil pemeriksaan, dan keputusan yang belum terselesaikan. Jangan menyatakan struktur atau fitur telah terimplementasi hanya karena dokumen ini tersedia.
 
-
 ## Akses admin khusus pemilik
 
 Admin hanya untuk Andri, tanpa registrasi publik. Modul auth menyediakan pemeriksaan sesi dan identitas pemilik yang digunakan seluruh operasi server privat. Aturan dan kriteria pengujian terperinci berada pada bagian keputusan akses CMS/admin di [brief portfolio](./portfolio-content-brief.md). Proteksi route browser maupun noindex tidak menggantikan pemeriksaan server.
-
 
 ## Tooling package manager
 
 Gunakan Bun untuk scaffold, dependency, dan script pengembangan sesuai keputusan Andri. Simpan lockfile Bun dan samakan versi di CI. Runtime produksi ditetapkan setelah kompatibilitas hosting diverifikasi. Rincian migrasi dari pnpm dan kriteria setup berada pada bagian keputusan tooling Bun di [brief portfolio](./portfolio-content-brief.md).
 
-
 ## Library pendukung
 
 Daftar library yang disetujui berada pada bagian library di [brief portfolio](./portfolio-content-brief.md). Implementasi menggunakan TanStack Form + Zod untuk form/validasi, Better Auth untuk autentikasi, Tiptap untuk narasi proyek, dan Paraglide untuk teks UI. shadcn/ui mendukung admin; halaman publik memakai Tailwind dan CSS custom. Metode login serta bahasa tetap keputusan terpisah.
-
 
 ## Lingkungan dan storage awal
 

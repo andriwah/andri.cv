@@ -22,7 +22,11 @@ export const LogoutButton = () => {
 
   return (
     <div>
-      <button className="rounded border px-3 py-2" onClick={() => void handleLogout()} type="button">
+      <button
+        className="rounded border px-3 py-2"
+        onClick={() => void handleLogout()}
+        type="button"
+      >
         Sign out
       </button>
       {error ? <p role="alert">{error}</p> : null}

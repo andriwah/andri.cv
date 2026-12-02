@@ -20,7 +20,13 @@ export const requireLocalDatabaseUrl = (
   const hasExpectedDatabase = databaseUrl.pathname === `/${databaseName}`
   const hasNoExtraOptions = !databaseUrl.search && !databaseUrl.hash
 
-  if (!hasPostgresProtocol || !hasLocalHost || !hasLocalPort || !hasExpectedDatabase || !hasNoExtraOptions) {
+  if (
+    !hasPostgresProtocol ||
+    !hasLocalHost ||
+    !hasLocalPort ||
+    !hasExpectedDatabase ||
+    !hasNoExtraOptions
+  ) {
     throw new Error(`Database target must be local ${databaseName} on port 5432.`)
   }
 

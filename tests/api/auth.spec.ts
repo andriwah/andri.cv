@@ -15,7 +15,10 @@ if (!ownerUserId) throw new Error('OWNER_USER_ID is required for authentication 
 
 test.afterAll(async () => closeDatabase())
 
-test('anonymous visitors cannot enter admin, invoke private operations, or sign up', async ({ page, request }) => {
+test('anonymous visitors cannot enter admin, invoke private operations, or sign up', async ({
+  page,
+  request,
+}) => {
   const privateResponse = await request.get(privateOperationUrl)
   expect(privateResponse.status()).toBe(401)
   expect(await privateResponse.json()).toEqual({ error: 'unauthorized' })
@@ -27,7 +30,11 @@ test('anonymous visitors cannot enter admin, invoke private operations, or sign 
   expect(await invalidSessionResponse.json()).toEqual({ error: 'unauthorized' })
 
   const signUpResponse = await request.post(`${authUrl}/sign-up/email`, {
-    data: { email: 'blocked-signup@example.test', name: 'Blocked', password: 'blocked-test-password-123!' },
+    data: {
+      email: 'blocked-signup@example.test',
+      name: 'Blocked',
+      password: 'blocked-test-password-123!',
+    },
   })
   expect(signUpResponse.status()).toBeGreaterThanOrEqual(400)
 
@@ -59,7 +66,9 @@ test('owner can sign in, use a direct private endpoint, and sign out', async ({ 
   expect(revokedStatus).toBe(401)
 })
 
-test('a valid non-owner session is denied by the route and direct endpoint', async ({ playwright }) => {
+test('a valid non-owner session is denied by the route and direct endpoint', async ({
+  playwright,
+}) => {
   const visitor = await playwright.request.newContext()
   const signInResponse = await visitor.post(`${authUrl}/sign-in/email`, {
     data: { email: testNonOwner.email, password: testNonOwner.password },
@@ -84,7 +93,9 @@ test('invalid credentials return a generic message', async ({ page }) => {
   await expect(page.getByRole('alert')).toHaveText('Email or password is incorrect.')
 })
 
-test('local recovery preserves portfolio data, changes password, and revokes old sessions', async ({ request }) => {
+test('local recovery preserves portfolio data, changes password, and revokes old sessions', async ({
+  request,
+}) => {
   const markerKey = `auth-recovery-${crypto.randomUUID()}`
   const markerValue = 'portfolio-data-survives-password-recovery'
   const recoveryPassword = `Recovery-${crypto.randomUUID()}-A1!`

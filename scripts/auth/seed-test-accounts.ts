@@ -17,11 +17,9 @@ const requireTestDatabase = (): void => {
 }
 
 const ensureTestAccount = async (account: typeof testOwner): Promise<string> => {
-  const existingId = (await db
-    .select({ id: user.id })
-    .from(user)
-    .where(eq(user.email, account.email))
-    .limit(1))[0]?.id
+  const existingId = (
+    await db.select({ id: user.id }).from(user).where(eq(user.email, account.email)).limit(1)
+  )[0]?.id
   if (existingId) return existingId
 
   const auth = createAuth({ allowSignUp: true })

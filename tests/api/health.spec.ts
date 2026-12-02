@@ -10,7 +10,9 @@ test('health route connects to the test database', async ({ request }) => {
   })
 })
 
-test('health route returns a safe error when its isolated test server cannot connect', async ({ request }) => {
+test('health route returns a safe error when its isolated test server cannot connect', async ({
+  request,
+}) => {
   const response = await request.get('http://127.0.0.1:3001/api/health')
 
   expect(response.status()).toBe(503)
