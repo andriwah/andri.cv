@@ -1,7 +1,7 @@
 import { and, asc, eq, ne } from 'drizzle-orm'
 
 import { db } from '../../../database/db.server'
-import { projectDrafts, projectPublications, projects } from '../../../database/schema'
+import { mediaAssets, projectDrafts, projectPublications, projects } from '../../../database/schema'
 import { parseEditorDocument, validateDraftTranslations } from '../schemas'
 import type { EditorDocument } from '../schemas'
 
@@ -31,6 +31,7 @@ export const listDraftProjects = async () => {
           locale: projectDrafts.locale,
           title: projectDrafts.title,
           slug: projectDrafts.slug,
+          coverAlt: projectDrafts.coverAlt,
         })
         .from(projectDrafts)
         .where(eq(projectDrafts.projectId, project.id))
@@ -44,6 +45,13 @@ export const getProjectDraft = async (projectId: string) => {
   const projectRows = await db.select().from(projects).where(eq(projects.id, projectId)).limit(1)
   const project = projectRows.at(0)
   if (!project) return null
+  const coverRows = project.draftCoverMediaId
+    ? await db
+        .select({ id: mediaAssets.id, width: mediaAssets.width, height: mediaAssets.height })
+        .from(mediaAssets)
+        .where(eq(mediaAssets.id, project.draftCoverMediaId))
+        .limit(1)
+    : []
   const drafts = await db.select().from(projectDrafts).where(eq(projectDrafts.projectId, projectId))
   const publications = await db
     .select({ locale: projectPublications.locale, slug: projectPublications.slug })
@@ -57,12 +65,18 @@ export const getProjectDraft = async (projectId: string) => {
         title: '',
         summary: '',
         slug: '',
+        coverAlt: '',
         body: { type: 'doc', content: [{ type: 'paragraph' }] },
         publishedSlug: publications.find((entry) => entry.locale === locale)?.slug ?? null,
       }
     )
   })
-  return { ...project, translations, published: project.published }
+  return {
+    ...project,
+    draftCover: coverRows.at(0) ?? null,
+    translations,
+    published: project.published,
+  }
 }
 
 export const saveProjectDraft = async (projectId: string, input: unknown) => {
@@ -76,6 +90,29 @@ export const saveProjectDraft = async (projectId: string, input: unknown) => {
       .limit(1)
     const project = projectRows.at(0)
     if (!project) return { success: false as const, status: 404 as const, errors: [] as const }
+    const draftCoverMediaId =
+      validated.data.coverMediaId === undefined
+        ? project.draftCoverMediaId
+        : validated.data.coverMediaId
+    if (draftCoverMediaId) {
+      const mediaRows = await transaction
+        .select({ kind: mediaAssets.kind })
+        .from(mediaAssets)
+        .where(eq(mediaAssets.id, draftCoverMediaId))
+        .limit(1)
+      if (mediaRows.at(0)?.kind !== 'project_image')
+        return {
+          success: false as const,
+          status: 400 as const,
+          errors: [
+            {
+              locale: 'id' as const,
+              field: 'coverAlt' as const,
+              message: 'Pilih file gambar sampul yang valid.',
+            },
+          ],
+        }
+    }
     const existingPublications = await transaction
       .select()
       .from(projectPublications)
@@ -153,6 +190,7 @@ export const saveProjectDraft = async (projectId: string, input: unknown) => {
           summary: translation.summary,
           slug: translation.slug,
           body,
+          coverAlt: translation.coverAlt,
         })
         .onConflictDoUpdate({
           target: [projectDrafts.projectId, projectDrafts.locale],
@@ -161,13 +199,18 @@ export const saveProjectDraft = async (projectId: string, input: unknown) => {
             summary: translation.summary,
             slug: translation.slug,
             body,
+            coverAlt: translation.coverAlt,
             updatedAt: new Date(),
           },
         })
     }
     await transaction
       .update(projects)
-      .set({ featured: validated.data.featured, updatedAt: new Date() })
+      .set({
+        featured: validated.data.featured,
+        draftCoverMediaId,
+        updatedAt: new Date(),
+      })
       .where(eq(projects.id, projectId))
     return { success: true as const }
   })
@@ -194,11 +237,42 @@ export const publishProject = async (projectId: string) =>
       .select()
       .from(projectDrafts)
       .where(eq(projectDrafts.projectId, projectId))
+    if (project.draftCoverMediaId) {
+      const mediaRows = await transaction
+        .select({ kind: mediaAssets.kind })
+        .from(mediaAssets)
+        .where(eq(mediaAssets.id, project.draftCoverMediaId))
+        .limit(1)
+      if (mediaRows.at(0)?.kind !== 'project_image')
+        return {
+          success: false as const,
+          status: 400 as const,
+          errors: [
+            {
+              locale: 'id' as const,
+              field: 'coverAlt' as const,
+              message: 'Pilih file gambar sampul yang valid.',
+            },
+          ],
+        }
+    }
     const fieldNames = {
-      id: { title: 'judul', summary: 'ringkasan', slug: 'slug', body: 'isi' },
-      en: { title: 'title', summary: 'summary', slug: 'slug', body: 'content' },
+      id: {
+        title: 'judul',
+        summary: 'ringkasan',
+        slug: 'slug',
+        body: 'isi',
+        coverAlt: 'alt text sampul',
+      },
+      en: {
+        title: 'title',
+        summary: 'summary',
+        slug: 'slug',
+        body: 'content',
+        coverAlt: 'cover alt text',
+      },
     } as const
-    const requiredFields = ['title', 'summary', 'slug', 'body'] as const
+    const requiredFields = ['title', 'summary', 'slug', 'body', 'coverAlt'] as const
     const errors: Array<{
       locale: 'id' | 'en'
       field: (typeof requiredFields)[number]
@@ -211,6 +285,7 @@ export const publishProject = async (projectId: string) =>
       const missingFields = requiredFields.filter((field) => {
         if (!draft) return true
         if (field === 'body') return !body || !hasWrittenContent(body.content)
+        if (field === 'coverAlt' && !project.draftCoverMediaId) return false
         return !draft[field].trim()
       })
       errors.push(
@@ -289,6 +364,7 @@ export const publishProject = async (projectId: string) =>
           summary: draft.summary,
           slug: draft.slug,
           body,
+          coverAlt: draft.coverAlt,
         })
         .onConflictDoUpdate({
           target: [projectPublications.projectId, projectPublications.locale],
@@ -297,6 +373,7 @@ export const publishProject = async (projectId: string) =>
             summary: draft.summary,
             slug: draft.slug,
             body,
+            coverAlt: draft.coverAlt,
             updatedAt: new Date(),
           },
         })
@@ -305,6 +382,7 @@ export const publishProject = async (projectId: string) =>
       .update(projects)
       .set({
         published: true,
+        publishedCoverMediaId: project.draftCoverMediaId,
         publishedFeatured: project.featured,
         publishedAt: new Date(),
         updatedAt: new Date(),
@@ -316,7 +394,7 @@ export const publishProject = async (projectId: string) =>
 export const unpublishProject = async (projectId: string) => {
   const projectRows = await db
     .update(projects)
-    .set({ published: false, updatedAt: new Date() })
+    .set({ published: false, publishedCoverMediaId: null, updatedAt: new Date() })
     .where(eq(projects.id, projectId))
     .returning({ id: projects.id })
   const project = projectRows.at(0)
@@ -328,6 +406,10 @@ export const listPublishedProjects = async (locale: 'id' | 'en') =>
     .select({
       id: projects.id,
       featured: projects.publishedFeatured,
+      coverMediaId: projects.publishedCoverMediaId,
+      coverWidth: mediaAssets.width,
+      coverHeight: mediaAssets.height,
+      coverAlt: projectPublications.coverAlt,
       title: projectPublications.title,
       summary: projectPublications.summary,
       slug: projectPublications.slug,
@@ -337,6 +419,7 @@ export const listPublishedProjects = async (locale: 'id' | 'en') =>
       projects,
       and(eq(projects.id, projectPublications.projectId), eq(projects.published, true)),
     )
+    .leftJoin(mediaAssets, eq(projects.publishedCoverMediaId, mediaAssets.id))
     .where(eq(projectPublications.locale, locale))
     .orderBy(asc(projects.sortOrder), asc(projectPublications.title))
 
@@ -345,6 +428,10 @@ export const getPublishedProject = async (locale: 'id' | 'en', slug: string) => 
     .select({
       id: projects.id,
       featured: projects.publishedFeatured,
+      coverMediaId: projects.publishedCoverMediaId,
+      coverWidth: mediaAssets.width,
+      coverHeight: mediaAssets.height,
+      coverAlt: projectPublications.coverAlt,
       title: projectPublications.title,
       summary: projectPublications.summary,
       slug: projectPublications.slug,
@@ -355,6 +442,7 @@ export const getPublishedProject = async (locale: 'id' | 'en', slug: string) => 
       projects,
       and(eq(projects.id, projectPublications.projectId), eq(projects.published, true)),
     )
+    .leftJoin(mediaAssets, eq(projects.publishedCoverMediaId, mediaAssets.id))
     .where(and(eq(projectPublications.locale, locale), eq(projectPublications.slug, slug)))
     .limit(1)
   return rows.at(0) ?? null

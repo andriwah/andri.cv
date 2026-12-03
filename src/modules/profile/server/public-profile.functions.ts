@@ -3,19 +3,20 @@ import { setResponseStatus } from '@tanstack/react-start/server'
 
 import { getLocale } from '../../../paraglide/runtime'
 import { listPublishedProjects, readPublicDataSafely } from '../../projects/server/projects.server'
-import { readPublishedProfile } from './profile.server'
+import { readPublishedProfileState } from './profile.server'
 
 export const loadPublicProfileData = createServerFn({ method: 'GET' }).handler(async () => {
   const locale = getLocale()
   const [profileResult, projectResult] = await Promise.all([
-    readPublicDataSafely(readPublishedProfile),
+    readPublicDataSafely(readPublishedProfileState),
     readPublicDataSafely(() => listPublishedProjects(locale)),
   ])
   if (profileResult.status === 'unavailable' || projectResult.status === 'unavailable')
     setResponseStatus(503)
   return {
     locale,
-    profile: profileResult.status === 'ready' ? profileResult.data : null,
+    profile: profileResult.status === 'ready' ? (profileResult.data?.profile ?? null) : null,
+    cvMediaId: profileResult.status === 'ready' ? (profileResult.data?.cvMediaId ?? null) : null,
     projects: projectResult.status === 'ready' ? projectResult.data : null,
   }
 })

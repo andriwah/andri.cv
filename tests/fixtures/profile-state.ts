@@ -1,6 +1,6 @@
 import { Pool } from 'pg'
 
-type ProfileRow = { content: unknown; updated_at: Date }
+type ProfileRow = { content: unknown; cv_media_id: string | null; updated_at: Date }
 type ProfileState = { draft: ProfileRow | null; publication: ProfileRow | null }
 
 const createTestDatabasePool = () => {
@@ -15,12 +15,14 @@ const createTestDatabasePool = () => {
 
 const readProfileState = async (pool: Pool): Promise<ProfileState> => {
   const [drafts, publications] = await Promise.all([
-    pool.query<ProfileRow>('SELECT content, updated_at FROM profile_drafts WHERE id = $1', [
-      'main',
-    ]),
-    pool.query<ProfileRow>('SELECT content, updated_at FROM profile_publications WHERE id = $1', [
-      'main',
-    ]),
+    pool.query<ProfileRow>(
+      'SELECT content, cv_media_id, updated_at FROM profile_drafts WHERE id = $1',
+      ['main'],
+    ),
+    pool.query<ProfileRow>(
+      'SELECT content, cv_media_id, updated_at FROM profile_publications WHERE id = $1',
+      ['main'],
+    ),
   ])
   return {
     draft: drafts.rows.at(0) ?? null,
@@ -38,9 +40,9 @@ const restoreProfileRow = async (
     return
   }
   await pool.query(
-    `INSERT INTO ${table} (id, content, updated_at) VALUES ($1, $2, $3)
-     ON CONFLICT (id) DO UPDATE SET content = EXCLUDED.content, updated_at = EXCLUDED.updated_at`,
-    ['main', row.content, row.updated_at],
+    `INSERT INTO ${table} (id, content, cv_media_id, updated_at) VALUES ($1, $2, $3, $4)
+     ON CONFLICT (id) DO UPDATE SET content = EXCLUDED.content, cv_media_id = EXCLUDED.cv_media_id, updated_at = EXCLUDED.updated_at`,
+    ['main', row.content, row.cv_media_id, row.updated_at],
   )
 }
 

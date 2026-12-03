@@ -1,13 +1,15 @@
 export type ProjectLocale = 'id' | 'en'
-export type TranslationField = 'title' | 'summary' | 'slug' | 'body'
+export type TranslationField = 'title' | 'summary' | 'slug' | 'body' | 'coverAlt'
 export type TranslationDraft = {
   title: string
   summary: string
   slug: string
+  coverAlt: string
   body: unknown
 }
 export type ProjectFormValues = {
   featured: boolean
+  coverMediaId: string | null
   id: TranslationDraft
   en: TranslationDraft
 }

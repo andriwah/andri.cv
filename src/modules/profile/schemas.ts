@@ -46,6 +46,14 @@ export const profileDraftSchema = z.object({
   }),
 })
 
+export const profileAdminDraftSchema = profileDraftSchema.extend({
+  cvMediaId: z.string().uuid().nullable(),
+})
+
+export const profileDraftInputSchema = profileDraftSchema.extend({
+  cvMediaId: z.string().uuid().nullable().optional(),
+})
+
 export type ProfileContent = z.infer<typeof profileDraftSchema>
 export type ProfileLocale = 'id' | 'en'
 

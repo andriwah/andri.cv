@@ -1,9 +1,10 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '../../../components/ui/button'
 import { Label } from '../../../components/ui/label'
+import { MediaPicker } from '../../media/components/media-picker'
 import { m } from '../../../paraglide/messages.js'
 import { projectDraftFormSchema } from '../schemas'
 import { RichEditor } from './rich-editor'
@@ -28,8 +29,20 @@ import {
 } from './project-translation-field'
 
 const localeFieldNames = {
-  id: { title: 'id.title', summary: 'id.summary', slug: 'id.slug', body: 'id.body' },
-  en: { title: 'en.title', summary: 'en.summary', slug: 'en.slug', body: 'en.body' },
+  id: {
+    title: 'id.title',
+    summary: 'id.summary',
+    slug: 'id.slug',
+    coverAlt: 'id.coverAlt',
+    body: 'id.body',
+  },
+  en: {
+    title: 'en.title',
+    summary: 'en.summary',
+    slug: 'en.slug',
+    coverAlt: 'en.coverAlt',
+    body: 'en.body',
+  },
 } as const
 
 type Locale = ProjectLocale
@@ -44,12 +57,21 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
   const [published, setPublished] = useState(false)
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const [isMediaUploading, setIsMediaUploading] = useState(false)
+  const isSavingRef = useRef(false)
+  const isMediaUploadingRef = useRef(false)
   const [defaultValues, setDefaultValues] = useState<FormValues>(() => emptyProjectFormValues())
   const form = useForm({
     defaultValues,
     validators: { onSubmit: projectDraftFormSchema },
     onSubmit: async ({ value }) => {
+      if (isMediaUploadingRef.current) {
+        setMessage(m.media_wait_for_upload())
+        return
+      }
+      if (isSavingRef.current) return
       if (!projectId) return
+      isSavingRef.current = true
       setIsSaving(true)
       setMessage('')
       setServerFieldErrors([])
@@ -67,6 +89,7 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
       } catch (error) {
         setMessage(error instanceof Error ? error.message : m.project_save_error())
       } finally {
+        isSavingRef.current = false
         setIsSaving(false)
       }
     },
@@ -95,7 +118,11 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
 
   const changePublication = async (action: 'publish' | 'unpublish') => {
     if (!projectId) return
-    if (isSaving || (action === 'publish' && hasUnsavedChanges)) {
+    if (isMediaUploadingRef.current) {
+      setMessage(m.media_wait_for_upload())
+      return
+    }
+    if (isSavingRef.current || (action === 'publish' && hasUnsavedChanges)) {
       setMessage(m.admin_unsaved_changes())
       return
     }
@@ -133,6 +160,10 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
     setHasUnsavedChanges(true)
     setServerFieldErrors([])
   }
+  const updateMediaUploadState = (uploading: boolean) => {
+    isMediaUploadingRef.current = uploading
+    setIsMediaUploading(uploading)
+  }
 
   return (
     <section className="admin-project-editor">
@@ -153,9 +184,14 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
         </Button>
       ) : (
         <form
-          aria-busy={isSaving}
+          aria-busy={isSaving || isMediaUploading}
           onSubmit={(event) => {
             event.preventDefault()
+            if (isMediaUploadingRef.current) {
+              setMessage(m.media_wait_for_upload())
+              return
+            }
+            if (isSavingRef.current) return
             void form.handleSubmit().catch(() => setMessage(m.project_check_fields()))
           }}
         >
@@ -174,6 +210,20 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
                 />
                 {m.admin_featured()}
               </Label>
+            )}
+          </form.Field>
+          <form.Field name="coverMediaId">
+            {(field) => (
+              <MediaPicker
+                kind="project_image"
+                value={field.state.value}
+                disabled={isSaving || isMediaUploading}
+                onUploadStateChange={updateMediaUploadState}
+                onChange={(value) => {
+                  field.handleChange(value)
+                  markChanged()
+                }}
+              />
             )}
           </form.Field>
           <div className="translation-grid">
@@ -234,6 +284,22 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
                     />
                   )}
                 </form.Field>
+                <form.Field name={localeFieldNames[locale].coverAlt}>
+                  {(field) => (
+                    <ProjectTranslationField
+                      id={`${locale}-cover-alt`}
+                      label={locale === 'id' ? m.media_alt_id() : m.media_alt_en()}
+                      value={field.state.value}
+                      disabled={isSaving}
+                      errors={field.state.meta.errors}
+                      serverError={serverError(locale, 'coverAlt')}
+                      onChange={(value) => {
+                        field.handleChange(value)
+                        markChanged()
+                      }}
+                    />
+                  )}
+                </form.Field>
                 <form.Field name={localeFieldNames[locale].body}>
                   {(field) => {
                     const bodyErrorId = `${locale}-body-error`
@@ -272,7 +338,7 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
             <Button
               className="rounded bg-editorial-ink text-editorial-paper hover:bg-editorial-ink-soft"
               type="submit"
-              disabled={isSaving}
+              disabled={isSaving || isMediaUploading}
             >
               {isSaving ? m.admin_saving() : m.admin_save()}
             </Button>
@@ -280,11 +346,14 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
               to="/admin/projects/$projectId/preview/$locale"
               className="inline-flex min-h-9 items-center px-2 underline underline-offset-4"
               params={{ projectId, locale: 'id' }}
-              aria-disabled={hasUnsavedChanges || isSaving}
+              aria-disabled={hasUnsavedChanges || isSaving || isMediaUploading}
               onClick={(event) => {
-                if (hasUnsavedChanges || isSaving) {
+                if (isMediaUploadingRef.current) {
                   event.preventDefault()
-                  setMessage(isSaving ? m.admin_saving() : m.admin_save_before_preview())
+                  setMessage(m.media_wait_for_upload())
+                } else if (hasUnsavedChanges || isSavingRef.current) {
+                  event.preventDefault()
+                  setMessage(isSavingRef.current ? m.admin_saving() : m.admin_save_before_preview())
                 }
               }}
             >
@@ -294,11 +363,14 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
               to="/admin/projects/$projectId/preview/$locale"
               className="inline-flex min-h-9 items-center px-2 underline underline-offset-4"
               params={{ projectId, locale: 'en' }}
-              aria-disabled={hasUnsavedChanges || isSaving}
+              aria-disabled={hasUnsavedChanges || isSaving || isMediaUploading}
               onClick={(event) => {
-                if (hasUnsavedChanges || isSaving) {
+                if (isMediaUploadingRef.current) {
                   event.preventDefault()
-                  setMessage(isSaving ? m.admin_saving() : m.admin_save_before_preview())
+                  setMessage(m.media_wait_for_upload())
+                } else if (hasUnsavedChanges || isSavingRef.current) {
+                  event.preventDefault()
+                  setMessage(isSavingRef.current ? m.admin_saving() : m.admin_save_before_preview())
                 }
               }}
             >
@@ -307,7 +379,7 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
             <Button
               className="rounded bg-editorial-ink text-editorial-paper hover:bg-editorial-ink-soft"
               type="button"
-              disabled={hasUnsavedChanges || isSaving}
+              disabled={hasUnsavedChanges || isSaving || isMediaUploading}
               onClick={() => void changePublication('publish')}
             >
               {m.admin_publish()}
@@ -316,7 +388,7 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
               <Button
                 className="rounded border border-editorial-rule bg-transparent text-editorial-ink hover:bg-editorial-hover"
                 type="button"
-                disabled={isSaving}
+                disabled={isSaving || isMediaUploading}
                 onClick={() => void changePublication('unpublish')}
               >
                 {m.admin_unpublish()}

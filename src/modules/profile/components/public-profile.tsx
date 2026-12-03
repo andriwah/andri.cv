@@ -4,19 +4,37 @@ import { m } from '../../../paraglide/messages.js'
 import type { ProfileContent, ProfileLocale } from '../schemas'
 import { PublicNavigation } from './public-navigation'
 
-type PublicProject = { id: string; title: string; summary: string; slug: string }
+type PublicProject = {
+  id: string
+  title: string
+  summary: string
+  slug: string
+  coverMediaId: string | null
+  coverWidth: number | null
+  coverHeight: number | null
+  coverAlt: string
+}
 
-export const hasPublicContact = (profile: ProfileContent | null) =>
-  Boolean(profile?.contact.email || profile?.contact.linkedin || profile?.contact.github)
+export const hasPublicContact = (profile: ProfileContent | null, cvMediaId: string | null = null) =>
+  Boolean(
+    profile?.contact.email || profile?.contact.linkedin || profile?.contact.github || cvMediaId,
+  )
 
 const ProfileContact = ({
   profile,
   locale,
+  cvMediaId,
+  isPreview = false,
 }: {
   profile: ProfileContent | null
   locale: ProfileLocale
+  cvMediaId: string | null
+  isPreview?: boolean
 }) => {
-  if (!profile || (!profile.contact.email && !profile.contact.linkedin && !profile.contact.github))
+  if (
+    !profile ||
+    (!profile.contact.email && !profile.contact.linkedin && !profile.contact.github && !cvMediaId)
+  )
     return null
   return (
     <section
@@ -58,6 +76,14 @@ const ProfileContact = ({
             rel="noreferrer"
           >
             GitHub <span aria-hidden="true">↗</span>
+          </a>
+        )}
+        {cvMediaId && (
+          <a
+            className="flex min-h-16 items-center justify-between border-b border-editorial-rule font-semibold no-underline"
+            href={isPreview ? `/api/admin/media/${cvMediaId}` : `/api/media/${cvMediaId}`}
+          >
+            {m.media_download_file()} <span aria-hidden="true">↓</span>
           </a>
         )}
       </div>
@@ -105,6 +131,16 @@ const ProjectSection = ({
             >
               <span className="editorial-project-number">{String(index + 1).padStart(2, '0')}</span>
               <span className="editorial-project-copy grid gap-2">
+                {project.coverMediaId && project.coverWidth && project.coverHeight && (
+                  <img
+                    className="mb-3 aspect-[16/9] h-auto max-h-[22rem] w-full rounded-sm object-cover"
+                    src={`/api/media/${project.coverMediaId}`}
+                    width={project.coverWidth}
+                    height={project.coverHeight}
+                    alt={project.coverAlt}
+                    loading="lazy"
+                  />
+                )}
                 <strong>{project.title}</strong>
                 <span>{project.summary}</span>
               </span>
@@ -121,12 +157,14 @@ export const PublicHome = ({
   profile,
   projects,
   locale,
+  cvMediaId = null,
 }: {
   profile: ProfileContent | null
   projects: PublicProject[] | null
   locale: ProfileLocale
+  cvMediaId?: string | null
 }) => {
-  const showContact = hasPublicContact(profile)
+  const showContact = hasPublicContact(profile, cvMediaId)
   return (
     <>
       <a className="skip-link" href="#main-content">
@@ -259,7 +297,7 @@ export const PublicHome = ({
               </div>
             </section>
           )}
-          <ProfileContact profile={profile} locale={locale} />
+          <ProfileContact profile={profile} locale={locale} cvMediaId={cvMediaId} />
         </main>
         <footer className="editorial-footer flex min-h-20 items-center justify-between">
           <span>Andri Wahyudi</span>
@@ -273,13 +311,15 @@ export const PublicHome = ({
 export const PublicAbout = ({
   profile,
   locale,
+  cvMediaId = null,
   isPreview = false,
 }: {
   profile: ProfileContent | null
   locale: ProfileLocale
+  cvMediaId?: string | null
   isPreview?: boolean
 }) => {
-  const showContact = hasPublicContact(profile)
+  const showContact = hasPublicContact(profile, cvMediaId)
   return (
     <div
       className={isPreview ? 'profile-preview-region' : undefined}
@@ -351,7 +391,12 @@ export const PublicAbout = ({
                   ))}
                 </ul>
               </section>
-              <ProfileContact profile={profile} locale={locale} />
+              <ProfileContact
+                profile={profile}
+                locale={locale}
+                cvMediaId={cvMediaId}
+                isPreview={isPreview}
+              />
             </>
           ) : (
             <p className="editorial-empty m-0 border-t border-editorial-rule pt-8 text-editorial-body">

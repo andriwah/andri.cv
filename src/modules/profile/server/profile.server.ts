@@ -1,8 +1,13 @@
 import { eq } from 'drizzle-orm'
 
 import { db } from '../../../database/db.server'
-import { profileDrafts, profilePublications } from '../../../database/schema'
-import { emptyProfileDraft, getProfilePublishErrors, profileDraftSchema } from '../schemas'
+import { mediaAssets, profileDrafts, profilePublications } from '../../../database/schema'
+import {
+  emptyProfileDraft,
+  getProfilePublishErrors,
+  profileDraftInputSchema,
+  profileDraftSchema,
+} from '../schemas'
 import type { ProfileContent } from '../schemas'
 
 const mainProfileId = 'main'
@@ -23,8 +28,21 @@ export const readProfileDraft = async (): Promise<ProfileContent> => {
   return row ? parseStoredProfile(row.content) : emptyProfileDraft()
 }
 
+export const readProfileDraftState = async () => {
+  const rows = await db
+    .select({ content: profileDrafts.content, cvMediaId: profileDrafts.cvMediaId })
+    .from(profileDrafts)
+    .where(eq(profileDrafts.id, mainProfileId))
+    .limit(1)
+  const row = rows.at(0)
+  return {
+    profile: row ? parseStoredProfile(row.content) : emptyProfileDraft(),
+    cvMediaId: row?.cvMediaId ?? null,
+  }
+}
+
 export const saveProfileDraft = async (input: unknown) => {
-  const parsed = profileDraftSchema.safeParse(input)
+  const parsed = profileDraftInputSchema.safeParse(input)
   if (!parsed.success) {
     return {
       success: false as const,
@@ -36,20 +54,47 @@ export const saveProfileDraft = async (input: unknown) => {
       })),
     }
   }
-  await db
-    .insert(profileDrafts)
-    .values({ id: mainProfileId, content: parsed.data, updatedAt: new Date() })
-    .onConflictDoUpdate({
-      target: profileDrafts.id,
-      set: { content: parsed.data, updatedAt: new Date() },
-    })
-  return { success: true as const }
+  const { cvMediaId: submittedCvMediaId, ...content } = parsed.data
+  return db.transaction(async (transaction) => {
+    const existingRows = await transaction
+      .select({ cvMediaId: profileDrafts.cvMediaId })
+      .from(profileDrafts)
+      .where(eq(profileDrafts.id, mainProfileId))
+      .limit(1)
+    const cvMediaId =
+      submittedCvMediaId === undefined
+        ? (existingRows.at(0)?.cvMediaId ?? null)
+        : submittedCvMediaId
+    if (cvMediaId) {
+      const mediaRows = await transaction
+        .select({ kind: mediaAssets.kind })
+        .from(mediaAssets)
+        .where(eq(mediaAssets.id, cvMediaId))
+        .limit(1)
+      if (mediaRows.at(0)?.kind !== 'cv_pdf')
+        return {
+          success: false as const,
+          status: 400 as const,
+          errors: [
+            { locale: 'id' as const, field: 'cvMediaId', message: 'Pilih file PDF yang valid.' },
+          ],
+        }
+    }
+    await transaction
+      .insert(profileDrafts)
+      .values({ id: mainProfileId, content, cvMediaId, updatedAt: new Date() })
+      .onConflictDoUpdate({
+        target: profileDrafts.id,
+        set: { content, cvMediaId, updatedAt: new Date() },
+      })
+    return { success: true as const }
+  })
 }
 
 export const publishProfile = async () =>
   db.transaction(async (transaction) => {
     const rows = await transaction
-      .select({ content: profileDrafts.content })
+      .select({ content: profileDrafts.content, cvMediaId: profileDrafts.cvMediaId })
       .from(profileDrafts)
       .where(eq(profileDrafts.id, mainProfileId))
       .limit(1)
@@ -65,23 +110,37 @@ export const publishProfile = async () =>
     }
     const content = parseStoredProfile(row.content)
     const errors = getProfilePublishErrors(content)
+    if (row.cvMediaId) {
+      const mediaRows = await transaction
+        .select({ kind: mediaAssets.kind })
+        .from(mediaAssets)
+        .where(eq(mediaAssets.id, row.cvMediaId))
+        .limit(1)
+      if (mediaRows.at(0)?.kind !== 'cv_pdf')
+        errors.push({ locale: 'id', field: 'cvMediaId', message: 'Pilih file PDF yang valid.' })
+    }
     if (errors.length > 0) return { success: false as const, status: 400 as const, errors }
     await transaction
       .insert(profilePublications)
-      .values({ id: mainProfileId, content, updatedAt: new Date() })
+      .values({ id: mainProfileId, content, cvMediaId: row.cvMediaId, updatedAt: new Date() })
       .onConflictDoUpdate({
         target: profilePublications.id,
-        set: { content, updatedAt: new Date() },
+        set: { content, cvMediaId: row.cvMediaId, updatedAt: new Date() },
       })
     return { success: true as const }
   })
 
-export const readPublishedProfile = async (): Promise<ProfileContent | null> => {
+export const readPublishedProfileState = async () => {
   const rows = await db
-    .select({ content: profilePublications.content })
+    .select({ content: profilePublications.content, cvMediaId: profilePublications.cvMediaId })
     .from(profilePublications)
     .where(eq(profilePublications.id, mainProfileId))
     .limit(1)
   const row = rows.at(0)
-  return row ? parseStoredProfile(row.content) : null
+  return row ? { profile: parseStoredProfile(row.content), cvMediaId: row.cvMediaId } : null
+}
+
+export const readPublishedProfile = async (): Promise<ProfileContent | null> => {
+  const state = await readPublishedProfileState()
+  return state?.profile ?? null
 }

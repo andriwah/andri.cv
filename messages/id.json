@@ -134,5 +134,22 @@
   "admin_preview": "Preview privat",
   "admin_unsaved_changes": "Ada perubahan yang belum disimpan. Simpan draft sebelum publish atau preview.",
   "admin_save_before_preview": "Simpan draft sebelum membuka preview.",
-  "admin_publish_validation": "Perbaiki field yang ditandai sebelum publish."
+  "admin_publish_validation": "Perbaiki field yang ditandai sebelum publish.",
+  "media_cover_heading": "Sampul proyek",
+  "media_cover_upload": "Unggah sampul",
+  "media_cover_select": "Pilih sampul",
+  "media_cover_none": "Tanpa sampul",
+  "media_cv_heading": "CV PDF",
+  "media_cv_upload": "Unggah CV",
+  "media_cv_none": "Tanpa CV",
+  "media_uploading": "Mengunggah…",
+  "media_wait_for_upload": "Tunggu unggahan selesai sebelum menyimpan, melihat preview, atau menerbitkan.",
+  "media_upload_error": "File tidak dapat diunggah. Periksa format dan ukuran file.",
+  "media_library_error": "Daftar file tidak dapat dimuat.",
+  "media_alt_id": "Alt text sampul · Bahasa Indonesia",
+  "media_alt_en": "Alt text sampul · Bahasa Inggris",
+  "media_preview_file": "Pratinjau file",
+  "media_download_file": "Unduh file",
+  "media_selected_file": "File terpilih: {name} · {size}",
+  "media_preview_image": "Pratinjau sampul proyek"
 }

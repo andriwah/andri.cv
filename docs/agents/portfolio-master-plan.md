@@ -68,6 +68,8 @@ Portfolio memakai konten terverifikasi. Jabatan saat ini: Officer Software Engin
 - [Audit Wave 4](./wave-4-audit.md): lulus setelah revisi; hasil pemeriksaan alur publikasi proyek.
 - [Handoff Wave 5](./wave-5-handoff.md): profil terstruktur dua bahasa, admin privat, dan beranda editorial responsif.
 - [Audit Wave 5](./wave-5-audit.md): lulus setelah revisi konten, lokalisasi, isolasi tes, dan validasi admin.
+- [Audit kesesuaian brief](./brief-gap-recheck-audit.md): perapian navigasi, bahasa, Tailwind, shadcn/ui, dan aksesibilitas lulus pada commit `dd2aeff`.
+- [Handoff Wave 6](./wave-6-handoff.md): media lokal untuk sampul proyek dan CV PDF dengan akses draft/terbit yang terpisah.
 
 ## Batas peran dan status
 

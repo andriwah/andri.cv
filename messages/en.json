@@ -134,5 +134,22 @@
   "admin_preview": "Private preview",
   "admin_unsaved_changes": "You have unsaved changes. Save the draft before publishing or previewing.",
   "admin_save_before_preview": "Save the draft before opening its preview.",
-  "admin_publish_validation": "Fix the marked fields before publishing."
+  "admin_publish_validation": "Fix the marked fields before publishing.",
+  "media_cover_heading": "Project cover",
+  "media_cover_upload": "Upload cover",
+  "media_cover_select": "Choose cover",
+  "media_cover_none": "No cover",
+  "media_cv_heading": "CV PDF",
+  "media_cv_upload": "Upload CV",
+  "media_cv_none": "No CV",
+  "media_uploading": "Uploading…",
+  "media_wait_for_upload": "Wait for the upload to finish before saving, previewing, or publishing.",
+  "media_upload_error": "The file could not be uploaded. Check its format and size.",
+  "media_library_error": "The file list could not be loaded.",
+  "media_alt_id": "Cover alt text · Indonesian",
+  "media_alt_en": "Cover alt text · English",
+  "media_preview_file": "Preview file",
+  "media_download_file": "Download file",
+  "media_selected_file": "Selected file: {name} · {size}",
+  "media_preview_image": "Project cover preview"
 }

@@ -6,7 +6,13 @@ import { getLocale } from '../paraglide/runtime.js'
 import { localeParamSchema, parseEditorDocument } from '../modules/projects/schemas'
 import type { EditorDocument } from '../modules/projects/schemas'
 
-type Preview = { title: string; summary: string; body: EditorDocument }
+type Preview = {
+  title: string
+  summary: string
+  body: EditorDocument
+  coverMedia: { id: string; width: number; height: number } | null
+  coverAlt: string
+}
 const parsePreview = (value: unknown): Preview | null => {
   if (
     typeof value !== 'object' ||
@@ -18,9 +24,35 @@ const parsePreview = (value: unknown): Preview | null => {
     return null
   const translation = value.translation as Record<string, unknown>
   const body = parseEditorDocument(translation.body)
-  if (typeof translation.title !== 'string' || typeof translation.summary !== 'string' || !body)
+  const coverValue = 'coverMedia' in value ? value.coverMedia : null
+  let coverMedia: Preview['coverMedia'] = null
+  if (coverValue !== null) {
+    if (
+      typeof coverValue !== 'object' ||
+      !('id' in coverValue) ||
+      typeof coverValue.id !== 'string' ||
+      !('width' in coverValue) ||
+      typeof coverValue.width !== 'number' ||
+      !('height' in coverValue) ||
+      typeof coverValue.height !== 'number'
+    )
+      return null
+    coverMedia = { id: coverValue.id, width: coverValue.width, height: coverValue.height }
+  }
+  if (
+    typeof translation.title !== 'string' ||
+    typeof translation.summary !== 'string' ||
+    typeof translation.coverAlt !== 'string' ||
+    !body
+  )
     return null
-  return { title: translation.title, summary: translation.summary, body }
+  return {
+    title: translation.title,
+    summary: translation.summary,
+    body,
+    coverMedia,
+    coverAlt: translation.coverAlt,
+  }
 }
 
 const ProjectPreviewPage = () => {
@@ -75,6 +107,15 @@ const ProjectPreviewPage = () => {
       {message && <p role="status">{message}</p>}
       {preview && (
         <article className="public-article" lang={previewLocale ?? messageLocale}>
+          {preview.coverMedia && (
+            <img
+              className="mb-10 h-auto w-full rounded-sm object-cover"
+              src={`/api/admin/media/${preview.coverMedia.id}`}
+              width={preview.coverMedia.width}
+              height={preview.coverMedia.height}
+              alt={preview.coverAlt}
+            />
+          )}
           <h1>{preview.title}</h1>
           <p className="project-summary mb-16 mt-0 max-w-[65ch] text-xl leading-[1.6] text-editorial-body">
             {preview.summary}

@@ -13,11 +13,13 @@ const emptyTranslation = (): TranslationDraft => ({
   title: '',
   summary: '',
   slug: '',
+  coverAlt: '',
   body: emptyDocument,
 })
 
 export const emptyProjectFormValues = (): ProjectFormValues => ({
   featured: false,
+  coverMediaId: null,
   id: emptyTranslation(),
   en: emptyTranslation(),
 })
@@ -36,7 +38,8 @@ const parseServerFieldErrors = (value: unknown): ProjectServerFieldError[] => {
       (field.field !== 'title' &&
         field.field !== 'summary' &&
         field.field !== 'slug' &&
-        field.field !== 'body') ||
+        field.field !== 'body' &&
+        field.field !== 'coverAlt') ||
       !('message' in field) ||
       typeof field.message !== 'string'
     )
@@ -55,6 +58,8 @@ const parseProjectDraft = (value: unknown, expectedId: string) => {
     typeof value.featured !== 'boolean' ||
     !('published' in value) ||
     typeof value.published !== 'boolean' ||
+    !('draftCoverMediaId' in value) ||
+    !(typeof value.draftCoverMediaId === 'string' || value.draftCoverMediaId === null) ||
     !('translations' in value) ||
     !Array.isArray(value.translations)
   )
@@ -72,6 +77,8 @@ const parseProjectDraft = (value: unknown, expectedId: string) => {
       typeof translation.summary !== 'string' ||
       !('slug' in translation) ||
       typeof translation.slug !== 'string' ||
+      !('coverAlt' in translation) ||
+      typeof translation.coverAlt !== 'string' ||
       !('body' in translation)
     )
       return null
@@ -80,10 +87,16 @@ const parseProjectDraft = (value: unknown, expectedId: string) => {
       title: translation.title,
       summary: translation.summary,
       slug: translation.slug,
+      coverAlt: translation.coverAlt,
       body: translation.body,
     })
   }
-  return { featured: value.featured, published: value.published, translations }
+  return {
+    featured: value.featured,
+    published: value.published,
+    draftCoverMediaId: value.draftCoverMediaId,
+    translations,
+  }
 }
 
 export const loadProjectDraft = async (projectId: string) => {
@@ -94,6 +107,7 @@ export const loadProjectDraft = async (projectId: string) => {
     return {
       values: {
         featured: draft.featured,
+        coverMediaId: draft.draftCoverMediaId,
         id: { ...emptyTranslation(), ...draft.translations.find((item) => item.locale === 'id') },
         en: { ...emptyTranslation(), ...draft.translations.find((item) => item.locale === 'en') },
       } satisfies ProjectFormValues,
@@ -113,6 +127,7 @@ export const saveProjectDraft = async (projectId: string, values: ProjectFormVal
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         featured: values.featured,
+        coverMediaId: values.coverMediaId,
         translations: [
           { locale: 'id', ...values.id },
           { locale: 'en', ...values.en },

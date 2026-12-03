@@ -4,7 +4,7 @@ import { setResponseStatus } from '@tanstack/react-start/server'
 import { ProjectContent } from '../modules/projects/components/project-content'
 import { hasPublicContact } from '../modules/profile/components/public-profile'
 import { PublicNavigation } from '../modules/profile/components/public-navigation'
-import { readPublishedProfile } from '../modules/profile/server/profile.server'
+import { readPublishedProfileState } from '../modules/profile/server/profile.server'
 import {
   getAlternatePublishedSlug,
   getPublishedProject,
@@ -35,13 +35,18 @@ const loadPublishedProject = createServerFn({ method: 'GET' })
     }
     const body = parseEditorDocument(project.body)
     if (!body) throw notFound()
-    const profileResult = await readPublicDataSafely(readPublishedProfile)
+    const profileResult = await readPublicDataSafely(readPublishedProfileState)
     return {
       state: 'ready' as const,
       locale,
       otherLocale,
       alternateSlug: alternateResult.data,
-      hasContact: profileResult.status === 'ready' && hasPublicContact(profileResult.data),
+      hasContact:
+        profileResult.status === 'ready' &&
+        hasPublicContact(
+          profileResult.data?.profile ?? null,
+          profileResult.data?.cvMediaId ?? null,
+        ),
       project: { ...project, body },
     }
   })
@@ -94,6 +99,15 @@ const PublicProjectPage = () => {
           <p className="section-kicker mb-4 mt-0 flex justify-between">
             {m.project_label({}, { locale })} · {locale.toUpperCase()}
           </p>
+          {project.coverMediaId && project.coverWidth && project.coverHeight && (
+            <img
+              className="mb-10 h-auto w-full rounded-sm object-cover"
+              src={`/api/media/${project.coverMediaId}`}
+              width={project.coverWidth}
+              height={project.coverHeight}
+              alt={project.coverAlt}
+            />
+          )}
           <h1>{project.title}</h1>
           <p className="project-summary mb-16 mt-0 max-w-[65ch] text-xl leading-[1.6] text-editorial-body">
             {project.summary}

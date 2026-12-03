@@ -11,6 +11,7 @@ type ProfileLocale = profileSchemas.ProfileLocale
 
 const AdminProfilePreview = () => {
   const [profile, setProfile] = useState<ProfileContent | null>(null)
+  const [cvMediaId, setCvMediaId] = useState<string | null>(null)
   const [locale, setLocale] = useState<ProfileLocale>('id')
   const [status, setStatus] = useState<'loading' | 'failed' | null>('loading')
   useEffect(() => {
@@ -19,7 +20,7 @@ const AdminProfilePreview = () => {
       try {
         const response = await fetch('/api/admin/profile/preview', { cache: 'no-store' })
         const result: unknown = await response.json()
-        const parsed = profileSchemas.profileDraftSchema.safeParse(result)
+        const parsed = profileSchemas.profileAdminDraftSchema.safeParse(result)
         if (!response.ok || !parsed.success) {
           if (active) {
             setProfile(null)
@@ -28,7 +29,9 @@ const AdminProfilePreview = () => {
           return
         }
         if (active) {
-          setProfile(parsed.data)
+          const { cvMediaId: previewCvMediaId, ...content } = parsed.data
+          setProfile(content)
+          setCvMediaId(previewCvMediaId)
           setStatus(null)
         }
       } catch {
@@ -75,7 +78,7 @@ const AdminProfilePreview = () => {
             : m.profile_preview_unavailable({}, { locale })}
         </p>
       )}
-      {profile && <PublicAbout profile={profile} locale={locale} isPreview />}
+      {profile && <PublicAbout profile={profile} locale={locale} cvMediaId={cvMediaId} isPreview />}
     </>
   )
 }

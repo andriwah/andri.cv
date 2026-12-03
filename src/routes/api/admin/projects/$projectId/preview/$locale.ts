@@ -22,7 +22,12 @@ const getPreview = async ({
     if (!project) return safeOperationError('Proyek tidak ditemukan.', 404)
     const translation = project.translations.find((item) => item.locale === locale.data)
     return Response.json(
-      { projectId: project.id, featured: project.featured, translation },
+      {
+        projectId: project.id,
+        featured: project.featured,
+        coverMedia: project.draftCover,
+        translation,
+      },
       { headers: { 'cache-control': 'private, no-store' } },
     )
   } catch {

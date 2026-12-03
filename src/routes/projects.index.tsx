@@ -7,7 +7,7 @@ import {
   readPublicDataSafely,
 } from '../modules/projects/server/projects.server'
 import { hasPublicContact } from '../modules/profile/components/public-profile'
-import { readPublishedProfile } from '../modules/profile/server/profile.server'
+import { readPublishedProfileState } from '../modules/profile/server/profile.server'
 import { m } from '../paraglide/messages.js'
 import { getLocale } from '../paraglide/runtime'
 
@@ -15,13 +15,15 @@ const loadPublicProjects = createServerFn({ method: 'GET' }).handler(async () =>
   const locale = getLocale()
   const [result, profileResult] = await Promise.all([
     readPublicDataSafely(() => listPublishedProjects(locale)),
-    readPublicDataSafely(readPublishedProfile),
+    readPublicDataSafely(readPublishedProfileState),
   ])
   if (result.status === 'unavailable') setResponseStatus(503)
   return {
     locale,
     projects: result.status === 'ready' ? result.data : null,
-    hasContact: profileResult.status === 'ready' && hasPublicContact(profileResult.data),
+    hasContact:
+      profileResult.status === 'ready' &&
+      hasPublicContact(profileResult.data?.profile ?? null, profileResult.data?.cvMediaId ?? null),
   }
 })
 

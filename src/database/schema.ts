@@ -1,5 +1,6 @@
 import {
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -14,6 +15,29 @@ import {
 import { sql } from 'drizzle-orm'
 
 export const projectLocale = pgEnum('project_locale', ['id', 'en'])
+export const mediaKind = pgEnum('media_kind', ['project_image', 'cv_pdf'])
+
+export const mediaAssets = pgTable(
+  'media_assets',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    kind: mediaKind('kind').notNull(),
+    storageKey: text('storage_key').notNull().unique(),
+    originalName: text('original_name').notNull(),
+    mimeType: text('mime_type').notNull(),
+    byteSize: integer('byte_size').notNull(),
+    width: integer('width'),
+    height: integer('height'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check('media_assets_size_positive', sql`${table.byteSize} > 0`),
+    check(
+      'media_assets_image_dimensions',
+      sql`(${table.kind} = 'cv_pdf' AND ${table.width} IS NULL AND ${table.height} IS NULL) OR (${table.kind} = 'project_image' AND ${table.width} > 0 AND ${table.height} > 0)`,
+    ),
+  ],
+)
 
 export const siteSettings = pgTable('site_settings', {
   key: text('key').primaryKey(),
@@ -24,12 +48,14 @@ export const siteSettings = pgTable('site_settings', {
 export const profileDrafts = pgTable('profile_drafts', {
   id: text('id').primaryKey().default('main'),
   content: jsonb('content').notNull(),
+  cvMediaId: uuid('cv_media_id').references(() => mediaAssets.id, { onDelete: 'restrict' }),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
 export const profilePublications = pgTable('profile_publications', {
   id: text('id').primaryKey().default('main'),
   content: jsonb('content').notNull(),
+  cvMediaId: uuid('cv_media_id').references(() => mediaAssets.id, { onDelete: 'restrict' }),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
@@ -37,6 +63,12 @@ export const projects = pgTable('projects', {
   id: uuid('id').primaryKey().defaultRandom(),
   featured: boolean('featured').notNull().default(false),
   publishedFeatured: boolean('published_featured').notNull().default(false),
+  draftCoverMediaId: uuid('draft_cover_media_id').references(() => mediaAssets.id, {
+    onDelete: 'restrict',
+  }),
+  publishedCoverMediaId: uuid('published_cover_media_id').references(() => mediaAssets.id, {
+    onDelete: 'restrict',
+  }),
   sortOrder: integer('sort_order').notNull().default(0),
   published: boolean('published').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -58,6 +90,7 @@ export const projectDrafts = pgTable(
     body: jsonb('body')
       .notNull()
       .default({ type: 'doc', content: [{ type: 'paragraph' }] }),
+    coverAlt: text('cover_alt').notNull().default(''),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
@@ -80,6 +113,7 @@ export const projectPublications = pgTable(
     summary: text('summary').notNull(),
     slug: text('slug').notNull(),
     body: jsonb('body').notNull(),
+    coverAlt: text('cover_alt').notNull().default(''),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [

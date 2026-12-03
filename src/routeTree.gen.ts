@@ -21,11 +21,14 @@ import { Route as AdminProfilePreviewRouteImport } from './routes/admin.profile_
 import { Route as AdminProjectsIndexRouteImport } from './routes/admin.projects.index'
 import { Route as AdminProjectsProjectIdRouteImport } from './routes/admin.projects.$projectId'
 import { Route as AdminProjectsNewRouteImport } from './routes/admin.projects.new'
+import { Route as ApiAdminMediaRouteImport } from './routes/api/admin/media'
 import { Route as ApiAdminPrivateCheckRouteImport } from './routes/api/admin/private-check'
 import { Route as ApiAdminProfileRouteImport } from './routes/api/admin/profile'
 import { Route as ApiAdminProjectsRouteImport } from './routes/api/admin/projects'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiMediaMediaIdRouteImport } from './routes/api/media/$mediaId'
 import { Route as ApiProjectsLocaleRouteImport } from './routes/api/projects/$locale'
+import { Route as ApiAdminMediaMediaIdRouteImport } from './routes/api/admin/media/$mediaId'
 import { Route as ApiAdminProfilePreviewRouteImport } from './routes/api/admin/profile/preview'
 import { Route as ApiAdminProfilePublishRouteImport } from './routes/api/admin/profile/publish'
 import { Route as ApiAdminProjectsProjectIdRouteImport } from './routes/api/admin/projects/$projectId'
@@ -95,6 +98,11 @@ const AdminProjectsNewRoute = AdminProjectsNewRouteImport.update({
   path: '/projects/new',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiAdminMediaRoute = ApiAdminMediaRouteImport.update({
+  id: '/api/admin/media',
+  path: '/api/admin/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminPrivateCheckRoute = ApiAdminPrivateCheckRouteImport.update({
   id: '/api/admin/private-check',
   path: '/api/admin/private-check',
@@ -115,10 +123,20 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMediaMediaIdRoute = ApiMediaMediaIdRouteImport.update({
+  id: '/api/media/$mediaId',
+  path: '/api/media/$mediaId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiProjectsLocaleRoute = ApiProjectsLocaleRouteImport.update({
   id: '/api/projects/$locale',
   path: '/api/projects/$locale',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminMediaMediaIdRoute = ApiAdminMediaMediaIdRouteImport.update({
+  id: '/$mediaId',
+  path: '/$mediaId',
+  getParentRoute: () => ApiAdminMediaRoute,
 } as any)
 const ApiAdminProfilePreviewRoute = ApiAdminProfilePreviewRouteImport.update({
   id: '/preview',
@@ -178,12 +196,15 @@ export interface FileRoutesByFullPath {
   '/admin/profile/preview': typeof AdminProfilePreviewRoute
   '/admin/projects/$projectId': typeof AdminProjectsProjectIdRoute
   '/admin/projects/new': typeof AdminProjectsNewRoute
+  '/api/admin/media': typeof ApiAdminMediaRouteWithChildren
   '/api/admin/private-check': typeof ApiAdminPrivateCheckRoute
   '/api/admin/profile': typeof ApiAdminProfileRouteWithChildren
   '/api/admin/projects': typeof ApiAdminProjectsRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/media/$mediaId': typeof ApiMediaMediaIdRoute
   '/api/projects/$locale': typeof ApiProjectsLocaleRouteWithChildren
   '/admin/projects/': typeof AdminProjectsIndexRoute
+  '/api/admin/media/$mediaId': typeof ApiAdminMediaMediaIdRoute
   '/api/admin/profile/preview': typeof ApiAdminProfilePreviewRoute
   '/api/admin/profile/publish': typeof ApiAdminProfilePublishRoute
   '/api/admin/projects/$projectId': typeof ApiAdminProjectsProjectIdRouteWithChildren
@@ -205,12 +226,15 @@ export interface FileRoutesByTo {
   '/admin/profile/preview': typeof AdminProfilePreviewRoute
   '/admin/projects/$projectId': typeof AdminProjectsProjectIdRoute
   '/admin/projects/new': typeof AdminProjectsNewRoute
+  '/api/admin/media': typeof ApiAdminMediaRouteWithChildren
   '/api/admin/private-check': typeof ApiAdminPrivateCheckRoute
   '/api/admin/profile': typeof ApiAdminProfileRouteWithChildren
   '/api/admin/projects': typeof ApiAdminProjectsRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/media/$mediaId': typeof ApiMediaMediaIdRoute
   '/api/projects/$locale': typeof ApiProjectsLocaleRouteWithChildren
   '/admin/projects': typeof AdminProjectsIndexRoute
+  '/api/admin/media/$mediaId': typeof ApiAdminMediaMediaIdRoute
   '/api/admin/profile/preview': typeof ApiAdminProfilePreviewRoute
   '/api/admin/profile/publish': typeof ApiAdminProfilePublishRoute
   '/api/admin/projects/$projectId': typeof ApiAdminProjectsProjectIdRouteWithChildren
@@ -233,12 +257,15 @@ export interface FileRoutesById {
   '/admin/profile_/preview': typeof AdminProfilePreviewRoute
   '/admin/projects/$projectId': typeof AdminProjectsProjectIdRoute
   '/admin/projects/new': typeof AdminProjectsNewRoute
+  '/api/admin/media': typeof ApiAdminMediaRouteWithChildren
   '/api/admin/private-check': typeof ApiAdminPrivateCheckRoute
   '/api/admin/profile': typeof ApiAdminProfileRouteWithChildren
   '/api/admin/projects': typeof ApiAdminProjectsRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/media/$mediaId': typeof ApiMediaMediaIdRoute
   '/api/projects/$locale': typeof ApiProjectsLocaleRouteWithChildren
   '/admin/projects/': typeof AdminProjectsIndexRoute
+  '/api/admin/media/$mediaId': typeof ApiAdminMediaMediaIdRoute
   '/api/admin/profile/preview': typeof ApiAdminProfilePreviewRoute
   '/api/admin/profile/publish': typeof ApiAdminProfilePublishRoute
   '/api/admin/projects/$projectId': typeof ApiAdminProjectsProjectIdRouteWithChildren
@@ -262,12 +289,15 @@ export interface FileRouteTypes {
     | '/admin/profile/preview'
     | '/admin/projects/$projectId'
     | '/admin/projects/new'
+    | '/api/admin/media'
     | '/api/admin/private-check'
     | '/api/admin/profile'
     | '/api/admin/projects'
     | '/api/auth/$'
+    | '/api/media/$mediaId'
     | '/api/projects/$locale'
     | '/admin/projects/'
+    | '/api/admin/media/$mediaId'
     | '/api/admin/profile/preview'
     | '/api/admin/profile/publish'
     | '/api/admin/projects/$projectId'
@@ -289,12 +319,15 @@ export interface FileRouteTypes {
     | '/admin/profile/preview'
     | '/admin/projects/$projectId'
     | '/admin/projects/new'
+    | '/api/admin/media'
     | '/api/admin/private-check'
     | '/api/admin/profile'
     | '/api/admin/projects'
     | '/api/auth/$'
+    | '/api/media/$mediaId'
     | '/api/projects/$locale'
     | '/admin/projects'
+    | '/api/admin/media/$mediaId'
     | '/api/admin/profile/preview'
     | '/api/admin/profile/publish'
     | '/api/admin/projects/$projectId'
@@ -316,12 +349,15 @@ export interface FileRouteTypes {
     | '/admin/profile_/preview'
     | '/admin/projects/$projectId'
     | '/admin/projects/new'
+    | '/api/admin/media'
     | '/api/admin/private-check'
     | '/api/admin/profile'
     | '/api/admin/projects'
     | '/api/auth/$'
+    | '/api/media/$mediaId'
     | '/api/projects/$locale'
     | '/admin/projects/'
+    | '/api/admin/media/$mediaId'
     | '/api/admin/profile/preview'
     | '/api/admin/profile/publish'
     | '/api/admin/projects/$projectId'
@@ -340,10 +376,12 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   ProjectsSlugRoute: typeof ProjectsSlugRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
+  ApiAdminMediaRoute: typeof ApiAdminMediaRouteWithChildren
   ApiAdminPrivateCheckRoute: typeof ApiAdminPrivateCheckRoute
   ApiAdminProfileRoute: typeof ApiAdminProfileRouteWithChildren
   ApiAdminProjectsRoute: typeof ApiAdminProjectsRouteWithChildren
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiMediaMediaIdRoute: typeof ApiMediaMediaIdRoute
   ApiProjectsLocaleRoute: typeof ApiProjectsLocaleRouteWithChildren
 }
 
@@ -433,6 +471,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminProjectsNewRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/admin/media': {
+      id: '/api/admin/media'
+      path: '/api/admin/media'
+      fullPath: '/api/admin/media'
+      preLoaderRoute: typeof ApiAdminMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/private-check': {
       id: '/api/admin/private-check'
       path: '/api/admin/private-check'
@@ -461,12 +506,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/media/$mediaId': {
+      id: '/api/media/$mediaId'
+      path: '/api/media/$mediaId'
+      fullPath: '/api/media/$mediaId'
+      preLoaderRoute: typeof ApiMediaMediaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/projects/$locale': {
       id: '/api/projects/$locale'
       path: '/api/projects/$locale'
       fullPath: '/api/projects/$locale'
       preLoaderRoute: typeof ApiProjectsLocaleRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/media/$mediaId': {
+      id: '/api/admin/media/$mediaId'
+      path: '/$mediaId'
+      fullPath: '/api/admin/media/$mediaId'
+      preLoaderRoute: typeof ApiAdminMediaMediaIdRouteImport
+      parentRoute: typeof ApiAdminMediaRoute
     }
     '/api/admin/profile/preview': {
       id: '/api/admin/profile/preview'
@@ -548,6 +607,18 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface ApiAdminMediaRouteChildren {
+  ApiAdminMediaMediaIdRoute: typeof ApiAdminMediaMediaIdRoute
+}
+
+const ApiAdminMediaRouteChildren: ApiAdminMediaRouteChildren = {
+  ApiAdminMediaMediaIdRoute: ApiAdminMediaMediaIdRoute,
+}
+
+const ApiAdminMediaRouteWithChildren = ApiAdminMediaRoute._addFileChildren(
+  ApiAdminMediaRouteChildren,
+)
+
 interface ApiAdminProfileRouteChildren {
   ApiAdminProfilePreviewRoute: typeof ApiAdminProfilePreviewRoute
   ApiAdminProfilePublishRoute: typeof ApiAdminProfilePublishRoute
@@ -613,10 +684,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   ProjectsSlugRoute: ProjectsSlugRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
+  ApiAdminMediaRoute: ApiAdminMediaRouteWithChildren,
   ApiAdminPrivateCheckRoute: ApiAdminPrivateCheckRoute,
   ApiAdminProfileRoute: ApiAdminProfileRouteWithChildren,
   ApiAdminProjectsRoute: ApiAdminProjectsRouteWithChildren,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiMediaMediaIdRoute: ApiMediaMediaIdRoute,
   ApiProjectsLocaleRoute: ApiProjectsLocaleRouteWithChildren,
 }
 export const routeTree = rootRouteImport

@@ -33,6 +33,16 @@ const translationSchemaFor = (locale: 'id' | 'en') => {
         (slug) => slug === '' || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug),
         messages.slugFormat,
       ),
+    coverAlt: z
+      .string()
+      .trim()
+      .max(
+        160,
+        locale === 'id'
+          ? 'Alt maksimal 160 karakter.'
+          : 'Alt text must be 160 characters or fewer.',
+      )
+      .default(''),
     body: z.unknown().refine((value) => parseEditorDocument(value) !== null, messages.body),
   })
 }
@@ -44,11 +54,22 @@ export const projectTranslationSchema = z.discriminatedUnion('locale', [
 
 const formTranslationSchema = (locale: 'id' | 'en') => {
   const schema = translationSchemaFor(locale)
-  return schema.omit({ locale: true })
+  return schema.omit({ locale: true }).extend({
+    coverAlt: z
+      .string()
+      .trim()
+      .max(
+        160,
+        locale === 'id'
+          ? 'Alt maksimal 160 karakter.'
+          : 'Alt text must be 160 characters or fewer.',
+      ),
+  })
 }
 
 export const projectDraftFormSchema = z.object({
   featured: z.boolean(),
+  coverMediaId: z.string().uuid().nullable(),
   id: formTranslationSchema('id'),
   en: formTranslationSchema('en'),
 })
@@ -57,6 +78,7 @@ export const createProjectSchema = z.object({ featured: z.boolean().default(fals
 
 export const updateProjectSchema = z.object({
   featured: z.boolean(),
+  coverMediaId: z.string().uuid().nullable().optional(),
   translations: z.array(projectTranslationSchema).length(2),
 })
 
@@ -211,7 +233,8 @@ export const validateDraftTranslations = (value: unknown) => {
           fieldValue === 'title' ||
           fieldValue === 'summary' ||
           fieldValue === 'slug' ||
-          fieldValue === 'body'
+          fieldValue === 'body' ||
+          fieldValue === 'coverAlt'
             ? fieldValue
             : 'title'
         return { locale, field, message: issue.message }

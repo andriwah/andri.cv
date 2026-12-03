@@ -2,7 +2,17 @@ import { m } from '../../../paraglide/messages.js'
 import { PublicNavigation } from '../../profile/components/public-navigation'
 import type { ProfileLocale } from '../../profile/schemas'
 
-type ProjectCard = { id: string; featured: boolean; title: string; summary: string; slug: string }
+type ProjectCard = {
+  id: string
+  featured: boolean
+  title: string
+  summary: string
+  slug: string
+  coverMediaId: string | null
+  coverWidth: number | null
+  coverHeight: number | null
+  coverAlt: string
+}
 
 export const ProjectList = ({
   locale,
@@ -49,6 +59,16 @@ export const ProjectList = ({
                 {String(index + 1).padStart(2, '0')}
               </span>
               <div className="project-card-copy min-w-0">
+                {project.coverMediaId && project.coverWidth && project.coverHeight && (
+                  <img
+                    className="mb-5 aspect-[16/9] h-auto max-h-[28rem] w-full rounded-sm object-cover"
+                    src={`/api/media/${project.coverMediaId}`}
+                    width={project.coverWidth}
+                    height={project.coverHeight}
+                    alt={project.coverAlt}
+                    loading="lazy"
+                  />
+                )}
                 <h2>{project.title}</h2>
                 <p className="my-0 max-w-[65ch] leading-[1.6] text-editorial-body">
                   {project.summary}

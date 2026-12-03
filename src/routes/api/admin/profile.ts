@@ -5,15 +5,22 @@ import {
   readJson,
   safeOperationError,
 } from '../../../modules/projects/server/http.server'
-import { readProfileDraft, saveProfileDraft } from '../../../modules/profile/server/profile.server'
+import {
+  readProfileDraftState,
+  saveProfileDraft,
+} from '../../../modules/profile/server/profile.server'
 
 const getProfileDraft = async ({ request }: { request: Request }) => {
   const denied = await ownerFailureResponse(request)
   if (denied) return denied
   try {
-    return Response.json(await readProfileDraft(), {
-      headers: { 'cache-control': 'private, no-store' },
-    })
+    const state = await readProfileDraftState()
+    return Response.json(
+      { ...state.profile, cvMediaId: state.cvMediaId },
+      {
+        headers: { 'cache-control': 'private, no-store' },
+      },
+    )
   } catch {
     return safeOperationError('Profil draft tidak dapat dimuat.')
   }

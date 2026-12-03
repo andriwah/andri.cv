@@ -5,7 +5,14 @@ import { loadPublicProfileData } from '../modules/profile/server/public-profile.
 
 const HomePage = () => {
   const data = Route.useLoaderData()
-  return <PublicHome profile={data.profile} projects={data.projects} locale={data.locale} />
+  return (
+    <PublicHome
+      profile={data.profile}
+      projects={data.projects}
+      locale={data.locale}
+      cvMediaId={data.cvMediaId}
+    />
+  )
 }
 
 export const Route = createFileRoute('/')({

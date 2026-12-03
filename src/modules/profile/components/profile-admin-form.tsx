@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 
 import { Button } from '../../../components/ui/button'
 import { m } from '../../../paraglide/messages.js'
+import { MediaPicker } from '../../media/components/media-picker'
 import { FieldErrors, ProfileTextInput } from './profile-fields'
 import {
   ProfileEducationFields,
@@ -17,18 +18,26 @@ export const ProfileAdminForm = ({
   form,
   message,
   isSaving,
+  isMediaUploading,
   hasUnsavedChanges,
   serverErrors,
+  cvMediaId,
   onEdit,
+  onCvChange,
+  onMediaUploadStateChange,
   onMessage,
   onPublish,
 }: {
   form: ProfileEditorForm
   message: string
   isSaving: boolean
+  isMediaUploading: boolean
   hasUnsavedChanges: boolean
   serverErrors: ProfileServerFieldError[]
+  cvMediaId: string | null
   onEdit: () => void
+  onCvChange: (value: string | null) => void
+  onMediaUploadStateChange: (uploading: boolean) => void
   onMessage: (value: string) => void
   onPublish: () => void
 }) => {
@@ -38,13 +47,13 @@ export const ProfileAdminForm = ({
   }
   const controlProps = {
     form,
-    disabled: isSaving,
+    disabled: isSaving || isMediaUploading,
     serverErrors,
     onEdit,
   }
 
   return (
-    <section className="admin-profile-editor" aria-busy={isSaving}>
+    <section className="admin-profile-editor" aria-busy={isSaving || isMediaUploading}>
       <header className="editor-heading">
         <div>
           <p className="section-kicker mb-4 mt-0">{m.profile_form_section()}</p>
@@ -91,19 +100,29 @@ export const ProfileAdminForm = ({
         <ProfileEmploymentFields {...controlProps} />
         <ProfileEducationFields {...controlProps} />
         <ProfileStackContactFields {...controlProps} />
+        <MediaPicker
+          kind="cv_pdf"
+          value={cvMediaId}
+          disabled={isSaving || isMediaUploading}
+          onChange={onCvChange}
+          onUploadStateChange={onMediaUploadStateChange}
+        />
         <div className="editor-actions">
           <Button
             className="rounded bg-editorial-ink text-editorial-paper hover:bg-editorial-ink-soft"
             type="submit"
-            disabled={isSaving}
+            disabled={isSaving || isMediaUploading}
           >
             {isSaving ? m.profile_saving() : m.profile_save()}
           </Button>
           <Link
             to="/admin/profile/preview"
-            aria-disabled={isSaving || hasUnsavedChanges}
+            aria-disabled={isSaving || isMediaUploading || hasUnsavedChanges}
             onClick={(event) => {
-              if (isSaving || hasUnsavedChanges) {
+              if (isMediaUploading) {
+                event.preventDefault()
+                onMessage(m.media_wait_for_upload())
+              } else if (isSaving || hasUnsavedChanges) {
                 event.preventDefault()
                 onMessage(m.profile_save_first_preview())
               }
@@ -114,7 +133,7 @@ export const ProfileAdminForm = ({
           <Button
             className="rounded bg-editorial-ink text-editorial-paper hover:bg-editorial-ink-soft"
             type="button"
-            disabled={isSaving || hasUnsavedChanges}
+            disabled={isSaving || isMediaUploading || hasUnsavedChanges}
             onClick={onPublish}
           >
             {m.profile_publish()}
