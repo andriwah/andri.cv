@@ -48,7 +48,7 @@ const verifyTestMigrations = async () => {
   ) {
     throw new Error('Migration verification is limited to the local andri_test PostgreSQL service.')
   }
-  const databaseName = `wave7_${randomUUID().replaceAll('-', '')}`
+  const databaseName = `wave8_${randomUUID().replaceAll('-', '')}`
   const scratchUrl = new URL(testUrl)
   scratchUrl.pathname = '/postgres'
   const adminPool = new Pool({ connectionString: scratchUrl.toString() })
@@ -58,9 +58,10 @@ const verifyTestMigrations = async () => {
     databaseUrl.pathname = `/${databaseName}`
     await migrateThroughWaveSix(databaseUrl.toString())
     await verifyWave7UpgradeFromPublishedProjects(databaseUrl.toString())
+    await verifyWave8UpgradeFromPublishedProjects(databaseUrl.toString())
     await verifyLocalizedProfileMigration(databaseUrl.toString())
     process.stdout.write(
-      'Scratch migration from empty through 0009: passed. Seeded published-project upgrade through 0010 and repeated migrate: passed. SEO defaults, slug backfill, and publication preservation: passed. Localized education migration: passed.\n',
+      'Scratch migration from empty through 0009: passed. Seeded published-project upgrade through 0010 and repeated migrate: passed. SEO defaults, slug backfill, and publication preservation: passed. Wave 8 upgrade from 0010 backfilled published order and repeated migrate: passed. Localized education migration: passed.\n',
     )
   } finally {
     try {
@@ -71,18 +72,85 @@ const verifyTestMigrations = async () => {
   }
 }
 
-const migrateThroughWaveSix = async (databaseUrl: string) => {
+const verifyWave8UpgradeFromPublishedProjects = async (databaseUrl: string) => {
+  const pool = new Pool({ connectionString: databaseUrl })
+  const projectId = randomUUID()
+  const legacySortOrder = 17
+
+  const assertPublishedOrderWasBackfilled = async () => {
+    const result = await pool.query<{
+      sort_order: number
+      published_sort_order: number
+      published: boolean
+      deleted_at: Date | null
+    }>(
+      'SELECT sort_order, published_sort_order, published, deleted_at FROM projects WHERE id = $1',
+      [projectId],
+    )
+    assert.deepEqual(result.rows[0], {
+      sort_order: legacySortOrder,
+      published_sort_order: legacySortOrder,
+      published: true,
+      deleted_at: null,
+    })
+  }
+
+  try {
+    await pool.query(
+      'INSERT INTO projects (id, published, sort_order, published_at) VALUES ($1, true, $2, now())',
+      [projectId, legacySortOrder],
+    )
+    for (const locale of ['id', 'en'] as const)
+      await pool.query(
+        `INSERT INTO project_publications (project_id, locale, title, summary, slug, body)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [
+          projectId,
+          locale,
+          `Synthetic Wave 8 ${locale}`,
+          `Synthetic ${locale} migration summary`,
+          `wave8-${locale}-${projectId.slice(0, 8)}`,
+          JSON.stringify({ type: 'doc', content: [{ type: 'paragraph' }] }),
+        ],
+      )
+
+    const firstUpgrade = await runMigration(databaseUrl)
+    if (firstUpgrade !== 0)
+      throw new Error('Wave 8 migration failed while upgrading a published project.')
+    await assertPublishedOrderWasBackfilled()
+
+    const repeatedUpgrade = await runMigration(databaseUrl)
+    if (repeatedUpgrade !== 0)
+      throw new Error('Wave 8 migration failed when repeated after the published-project upgrade.')
+    await assertPublishedOrderWasBackfilled()
+  } finally {
+    await pool.query('DELETE FROM projects WHERE id = $1', [projectId])
+    await pool.end()
+  }
+}
+
+const migrateThroughWaveSix = async (databaseUrl: string) =>
+  migrateThroughIndex(databaseUrl, 9, 'wave6')
+
+const migrateThroughWaveSeven = async (databaseUrl: string) =>
+  migrateThroughIndex(databaseUrl, 10, 'wave7')
+
+const migrateThroughIndex = async (
+  databaseUrl: string,
+  lastIndex: number,
+  migrationPrefix: string,
+) => {
   const rawJournal: unknown = JSON.parse(await readFile('drizzle/meta/_journal.json', 'utf8'))
   const journal = migrationJournalSchema.parse(rawJournal)
-  const previousWaveEntries = journal.entries.filter((entry) => entry.idx <= 9)
-  const migrationFolder = await mkdtemp(join(tmpdir(), 'andri-wave7-migrations-'))
+  const migrationEntries = journal.entries.filter((entry) => entry.idx <= lastIndex)
+  const migrationFolder = await mkdtemp(join(tmpdir(), `andri-${migrationPrefix}-migrations-`))
   try {
     const metaFolder = join(migrationFolder, 'meta')
-    const legacyJournal = { ...journal, entries: previousWaveEntries }
+    const legacyJournal = { ...journal, entries: migrationEntries }
     await mkdir(metaFolder, { recursive: true })
     await writeFile(join(metaFolder, '_journal.json'), JSON.stringify(legacyJournal))
     await Promise.all(
-      previousWaveEntries.map((entry) =>
+      migrationEntries.map((entry) =>
         copyFile(`drizzle/${entry.tag}.sql`, join(migrationFolder, `${entry.tag}.sql`)),
       ),
     )
@@ -167,14 +235,10 @@ const verifyWave7UpgradeFromPublishedProjects = async (databaseUrl: string) => {
         ],
       )
     }
-    const firstUpgrade = await runMigration(databaseUrl)
-    if (firstUpgrade !== 0)
-      throw new Error('Wave 7 migration failed while upgrading seeded published projects.')
+    await migrateThroughWaveSeven(databaseUrl)
     await assertWave7DataPreserved()
 
-    const repeatedUpgrade = await runMigration(databaseUrl)
-    if (repeatedUpgrade !== 0)
-      throw new Error('Migration failed when repeated after the Wave 7 published-project upgrade.')
+    await migrateThroughWaveSeven(databaseUrl)
     await assertWave7DataPreserved()
   } finally {
     await pool.query('DELETE FROM projects WHERE id = $1', [projectId])

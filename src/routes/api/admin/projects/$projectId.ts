@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import {
+  deleteProject,
   getProjectDraft,
   saveProjectDraft,
 } from '../../../../modules/projects/server/projects.server'
@@ -61,6 +62,28 @@ const putDraft = async ({
   }
 }
 
+const deleteProjectHandler = async ({
+  request,
+  params,
+}: {
+  request: Request
+  params: { projectId: string }
+}) => {
+  const denied = await ownerFailureResponse(request)
+  if (denied) return denied
+  if (!validId(params.projectId)) return safeOperationError('Proyek tidak ditemukan.', 404)
+  try {
+    const result = await deleteProject(params.projectId)
+    if (!result.success) return safeOperationError('Proyek tidak ditemukan.', result.status)
+    return Response.json(
+      { deleted: true, slugHistoryRetained: result.slugHistoryRetained },
+      { headers: { 'cache-control': 'private, no-store' } },
+    )
+  } catch {
+    return safeOperationError('Proyek tidak dapat dihapus.')
+  }
+}
+
 export const Route = createFileRoute('/api/admin/projects/$projectId')({
-  server: { handlers: { GET: getDraft, PUT: putDraft } },
+  server: { handlers: { GET: getDraft, PUT: putDraft, DELETE: deleteProjectHandler } },
 })

@@ -114,6 +114,10 @@ export const projectDraftFormSchema = z.object({
 
 export const createProjectSchema = z.object({ featured: z.boolean().default(false) })
 
+export const projectOrderSchema = z
+  .object({ projectIds: z.array(z.string().uuid()).max(500) })
+  .refine(({ projectIds }) => new Set(projectIds).size === projectIds.length)
+
 export const updateProjectSchema = z.object({
   featured: z.boolean(),
   coverMediaId: z.string().uuid().nullable().optional(),

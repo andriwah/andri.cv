@@ -19,6 +19,7 @@
     "db:migrate": "bun --env-file=../portfolio-wave2.env drizzle-kit migrate",
     "db:migrate:test": "bun --env-file=../portfolio-wave2.env run scripts/database/migrate-test.ts",
     "db:verify:projects": "bun --env-file=../portfolio-wave2.env run scripts/database/verify-project-migrations.ts",
+    "db:verify:restore": "bun --env-file=../portfolio-wave2.env run scripts/database/verify-local-restore.ts",
     "format": "prettier --write . && eslint --fix",
     "check": "prettier --check .",
     "test:api": "bun --env-file=../portfolio-wave2.env run scripts/auth/run-playwright.ts",

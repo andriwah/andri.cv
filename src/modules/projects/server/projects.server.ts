@@ -1,4 +1,4 @@
-import { and, asc, eq, ne, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, isNull, ne, sql } from 'drizzle-orm'
 
 import { db } from '../../../database/db.server'
 import {
@@ -8,10 +8,12 @@ import {
   projectSlugHistory,
   projects,
 } from '../../../database/schema'
-import { parseEditorDocument, validateDraftTranslations } from '../schemas'
+import { parseEditorDocument, projectOrderSchema, validateDraftTranslations } from '../schemas'
 import type { EditorDocument } from '../schemas'
 
 const locales = ['id', 'en'] as const
+const projectOrderLockId = 719403113
+const projectSlugLockId = 719403112
 
 export const readPublicDataSafely = async <T>(read: () => Promise<T>) => {
   try {
@@ -21,15 +23,31 @@ export const readPublicDataSafely = async <T>(read: () => Promise<T>) => {
   }
 }
 
-export const createProject = async (featured: boolean) => {
-  const projectRows = await db.insert(projects).values({ featured }).returning({ id: projects.id })
-  const project = projectRows.at(0)
-  if (!project) throw new Error('Could not create project')
-  return project
-}
+export const createProject = async (featured: boolean) =>
+  db.transaction(async (transaction) => {
+    await transaction.execute(sql`select pg_advisory_xact_lock(${projectOrderLockId})`)
+    const lastProjectRows = await transaction
+      .select({ sortOrder: projects.sortOrder })
+      .from(projects)
+      .where(isNull(projects.deletedAt))
+      .orderBy(desc(projects.sortOrder), asc(projects.id))
+      .limit(1)
+    const sortOrder = (lastProjectRows.at(0)?.sortOrder ?? -1) + 1
+    const projectRows = await transaction
+      .insert(projects)
+      .values({ featured, sortOrder, publishedSortOrder: sortOrder })
+      .returning({ id: projects.id })
+    const project = projectRows.at(0)
+    if (!project) throw new Error('Could not create project')
+    return project
+  })
 
 export const listDraftProjects = async () => {
-  const rows = await db.select().from(projects).orderBy(asc(projects.updatedAt))
+  const rows = await db
+    .select()
+    .from(projects)
+    .where(isNull(projects.deletedAt))
+    .orderBy(asc(projects.sortOrder), asc(projects.id))
   const result = await Promise.all(
     rows.map(async (project) => {
       const translations = await db
@@ -48,7 +66,11 @@ export const listDraftProjects = async () => {
 }
 
 export const getProjectDraft = async (projectId: string) => {
-  const projectRows = await db.select().from(projects).where(eq(projects.id, projectId)).limit(1)
+  const projectRows = await db
+    .select()
+    .from(projects)
+    .where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
+    .limit(1)
   const project = projectRows.at(0)
   if (!project) return null
   const coverRows = project.draftCoverMediaId
@@ -92,11 +114,11 @@ export const saveProjectDraft = async (projectId: string, input: unknown) => {
   if (!validated.success) return validated
   return db.transaction(async (transaction) => {
     // Serialize slug ownership checks with drafts and publication writes.
-    await transaction.execute(sql`select pg_advisory_xact_lock(719403112)`)
+    await transaction.execute(sql`select pg_advisory_xact_lock(${projectSlugLockId})`)
     const projectRows = await transaction
       .select()
       .from(projects)
-      .where(eq(projects.id, projectId))
+      .where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
       .limit(1)
     const project = projectRows.at(0)
     if (!project) return { success: false as const, status: 404 as const, errors: [] as const }
@@ -248,11 +270,12 @@ const hasWrittenContent = (nodes: EditorDocument['content']): boolean =>
 export const publishProject = async (projectId: string) =>
   db.transaction(async (transaction) => {
     // Keep history and current-slug ownership checks atomic across publishers.
-    await transaction.execute(sql`select pg_advisory_xact_lock(719403112)`)
+    await transaction.execute(sql`select pg_advisory_xact_lock(${projectSlugLockId})`)
+    await transaction.execute(sql`select pg_advisory_xact_lock(${projectOrderLockId})`)
     const projectRows = await transaction
       .select()
       .from(projects)
-      .where(eq(projects.id, projectId))
+      .where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
       .limit(1)
     const project = projectRows.at(0)
     if (!project)
@@ -419,6 +442,8 @@ export const publishProject = async (projectId: string) =>
         published: true,
         publishedCoverMediaId: project.draftCoverMediaId,
         publishedFeatured: project.featured,
+        publishedSortOrder:
+          project.publishedAt === null ? project.sortOrder : project.publishedSortOrder,
         publishedAt: new Date(),
         updatedAt: new Date(),
       })
@@ -430,11 +455,123 @@ export const unpublishProject = async (projectId: string) => {
   const projectRows = await db
     .update(projects)
     .set({ published: false, publishedCoverMediaId: null, updatedAt: new Date() })
-    .where(eq(projects.id, projectId))
+    .where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
     .returning({ id: projects.id })
   const project = projectRows.at(0)
   return project ? { success: true as const } : { success: false as const }
 }
+
+export const saveProjectOrder = async (input: unknown) => {
+  const validated = projectOrderSchema.safeParse(input)
+  if (!validated.success) return { success: false as const, status: 400 as const }
+  return db.transaction(async (transaction) => {
+    await transaction.execute(sql`select pg_advisory_xact_lock(${projectOrderLockId})`)
+    const activeProjects = await transaction
+      .select({ id: projects.id })
+      .from(projects)
+      .where(isNull(projects.deletedAt))
+      .orderBy(asc(projects.sortOrder), asc(projects.id))
+      .for('update')
+    const submittedIds = new Set(validated.data.projectIds)
+    if (
+      submittedIds.size !== activeProjects.length ||
+      activeProjects.some((project) => !submittedIds.has(project.id))
+    )
+      return { success: false as const, status: 409 as const }
+
+    for (const [sortOrder, projectId] of validated.data.projectIds.entries())
+      await transaction.update(projects).set({ sortOrder }).where(eq(projects.id, projectId))
+    return { success: true as const }
+  })
+}
+
+export const applyProjectOrder = async () =>
+  db.transaction(async (transaction) => {
+    await transaction.execute(sql`select pg_advisory_xact_lock(${projectOrderLockId})`)
+    const publishedProjects = await transaction
+      .select({ id: projects.id })
+      .from(projects)
+      .where(and(eq(projects.published, true), isNull(projects.deletedAt)))
+      .orderBy(asc(projects.sortOrder), asc(projects.id))
+      .for('update')
+    for (const [publishedSortOrder, project] of publishedProjects.entries())
+      await transaction
+        .update(projects)
+        .set({ publishedSortOrder })
+        .where(eq(projects.id, project.id))
+    return { publishedProjectCount: publishedProjects.length }
+  })
+
+export const deleteProject = async (projectId: string) =>
+  db.transaction(async (transaction) => {
+    // Share lock order with publish to keep slug reservations and tombstoning atomic.
+    await transaction.execute(sql`select pg_advisory_xact_lock(${projectSlugLockId})`)
+    await transaction.execute(sql`select pg_advisory_xact_lock(${projectOrderLockId})`)
+    const projectRows = await transaction
+      .select()
+      .from(projects)
+      .where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
+      .for('update')
+      .limit(1)
+    const project = projectRows.at(0)
+    if (!project) return { success: false as const, status: 404 as const }
+
+    const historicalSlugs = await transaction
+      .select({ locale: projectSlugHistory.locale, slug: projectSlugHistory.slug })
+      .from(projectSlugHistory)
+      .where(eq(projectSlugHistory.projectId, projectId))
+    const publications = await transaction
+      .select({ locale: projectPublications.locale, slug: projectPublications.slug })
+      .from(projectPublications)
+      .where(eq(projectPublications.projectId, projectId))
+    const wasEverPublished =
+      project.publishedAt !== null || historicalSlugs.length > 0 || publications.length > 0
+
+    if (!wasEverPublished) {
+      await transaction.delete(projects).where(eq(projects.id, projectId))
+      return { success: true as const, slugHistoryRetained: false as const }
+    }
+
+    for (const publication of publications) {
+      const reservationRows = await transaction
+        .select({ projectId: projectSlugHistory.projectId })
+        .from(projectSlugHistory)
+        .where(
+          and(
+            eq(projectSlugHistory.locale, publication.locale),
+            eq(projectSlugHistory.slug, publication.slug),
+          ),
+        )
+        .limit(1)
+      const reservation = reservationRows.at(0)
+      if (reservation && reservation.projectId !== projectId)
+        throw new Error('Published project slug is reserved by another project.')
+      if (!reservation)
+        await transaction.insert(projectSlugHistory).values({
+          projectId,
+          locale: publication.locale,
+          slug: publication.slug,
+        })
+    }
+
+    await transaction.delete(projectDrafts).where(eq(projectDrafts.projectId, projectId))
+    await transaction
+      .delete(projectPublications)
+      .where(eq(projectPublications.projectId, projectId))
+    await transaction
+      .update(projects)
+      .set({
+        featured: false,
+        publishedFeatured: false,
+        draftCoverMediaId: null,
+        publishedCoverMediaId: null,
+        published: false,
+        deletedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(projects.id, projectId))
+    return { success: true as const, slugHistoryRetained: true as const }
+  })
 
 export const listPublishedProjects = async (locale: 'id' | 'en') =>
   db
@@ -454,11 +591,15 @@ export const listPublishedProjects = async (locale: 'id' | 'en') =>
     .from(projectPublications)
     .innerJoin(
       projects,
-      and(eq(projects.id, projectPublications.projectId), eq(projects.published, true)),
+      and(
+        eq(projects.id, projectPublications.projectId),
+        eq(projects.published, true),
+        isNull(projects.deletedAt),
+      ),
     )
     .leftJoin(mediaAssets, eq(projects.publishedCoverMediaId, mediaAssets.id))
     .where(eq(projectPublications.locale, locale))
-    .orderBy(asc(projects.sortOrder), asc(projectPublications.title))
+    .orderBy(asc(projects.publishedSortOrder), asc(projects.id))
 
 export const getPublishedProject = async (locale: 'id' | 'en', slug: string) => {
   const rows = await db
@@ -479,7 +620,11 @@ export const getPublishedProject = async (locale: 'id' | 'en', slug: string) => 
     .from(projectPublications)
     .innerJoin(
       projects,
-      and(eq(projects.id, projectPublications.projectId), eq(projects.published, true)),
+      and(
+        eq(projects.id, projectPublications.projectId),
+        eq(projects.published, true),
+        isNull(projects.deletedAt),
+      ),
     )
     .leftJoin(mediaAssets, eq(projects.publishedCoverMediaId, mediaAssets.id))
     .where(and(eq(projectPublications.locale, locale), eq(projectPublications.slug, slug)))
@@ -493,7 +638,11 @@ export const getPublishedProjectSlugRedirect = async (locale: 'id' | 'en', slug:
     .from(projectSlugHistory)
     .innerJoin(
       projects,
-      and(eq(projects.id, projectSlugHistory.projectId), eq(projects.published, true)),
+      and(
+        eq(projects.id, projectSlugHistory.projectId),
+        eq(projects.published, true),
+        isNull(projects.deletedAt),
+      ),
     )
     .innerJoin(
       projectPublications,
@@ -519,7 +668,11 @@ export const getAlternatePublishedSlug = async (projectId: string, locale: 'id' 
     .from(projectPublications)
     .innerJoin(
       projects,
-      and(eq(projects.id, projectPublications.projectId), eq(projects.published, true)),
+      and(
+        eq(projects.id, projectPublications.projectId),
+        eq(projects.published, true),
+        isNull(projects.deletedAt),
+      ),
     )
     .where(
       and(eq(projectPublications.projectId, projectId), eq(projectPublications.locale, locale)),
@@ -539,6 +692,10 @@ export const listPublishedSitemapProjects = async () =>
     .from(projectPublications)
     .innerJoin(
       projects,
-      and(eq(projects.id, projectPublications.projectId), eq(projects.published, true)),
+      and(
+        eq(projects.id, projectPublications.projectId),
+        eq(projects.published, true),
+        isNull(projects.deletedAt),
+      ),
     )
     .orderBy(asc(projects.publishedAt), asc(projectPublications.locale))

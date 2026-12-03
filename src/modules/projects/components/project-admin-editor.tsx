@@ -7,6 +7,7 @@ import { Label } from '../../../components/ui/label'
 import { MediaPicker } from '../../media/components/media-picker'
 import { m } from '../../../paraglide/messages.js'
 import { projectDraftFormSchema } from '../schemas'
+import { ProjectDeleteAction } from './project-delete-action'
 import { RichEditor } from './rich-editor'
 import {
   changeProjectPublication,
@@ -56,6 +57,9 @@ type ProjectField = TranslationField
 
 export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) => {
   const navigate = useNavigate()
+  const returnToProjectList = () => {
+    void navigate({ to: '/admin/projects' })
+  }
   const [message, setMessage] = useState('')
   const [serverFieldErrors, setServerFieldErrors] = useState<ServerFieldError[]>([])
   const [published, setPublished] = useState(false)
@@ -176,11 +180,13 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
           <p className="section-kicker mb-4 mt-0">{m.admin_workspace()}</p>
           <h2>{projectId ? m.admin_edit_project() : m.admin_new_project()}</h2>
         </div>
-        <Link to="/admin/projects">{m.admin_projects()}</Link>
+        <Link className="inline-flex min-h-11 items-center" to="/admin/projects">
+          {m.admin_projects()}
+        </Link>
       </header>
       {!projectId ? (
         <Button
-          className="rounded bg-editorial-ink text-editorial-paper hover:bg-editorial-ink-soft"
+          className="min-h-11 rounded bg-editorial-ink text-editorial-paper hover:bg-editorial-ink-soft"
           type="button"
           onClick={() => void createNew()}
         >
@@ -386,7 +392,7 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
             </Button>
             <Link
               to="/admin/projects/$projectId/preview/$locale"
-              className="inline-flex min-h-9 items-center px-2 underline underline-offset-4"
+              className="inline-flex min-h-11 items-center px-2 underline underline-offset-4"
               params={{ projectId, locale: 'id' }}
               aria-disabled={hasUnsavedChanges || isSaving || isMediaUploading}
               onClick={(event) => {
@@ -403,7 +409,7 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
             </Link>
             <Link
               to="/admin/projects/$projectId/preview/$locale"
-              className="inline-flex min-h-9 items-center px-2 underline underline-offset-4"
+              className="inline-flex min-h-11 items-center px-2 underline underline-offset-4"
               params={{ projectId, locale: 'en' }}
               aria-disabled={hasUnsavedChanges || isSaving || isMediaUploading}
               onClick={(event) => {
@@ -451,6 +457,13 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
         <p className="form-status" role="status">
           {message}
         </p>
+      )}
+      {projectId && (
+        <ProjectDeleteAction
+          projectId={projectId}
+          disabled={isSaving || isMediaUploading}
+          onDeleted={returnToProjectList}
+        />
       )}
     </section>
   )

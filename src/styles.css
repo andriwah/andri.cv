@@ -88,8 +88,10 @@ main {
   --color-editorial-error: var(--editorial-error);
   --color-editorial-error-strong: var(--editorial-error-strong);
 }
-a {
-  color: inherit;
+@layer base {
+  a {
+    color: inherit;
+  }
 }
 button,
 input,
@@ -224,6 +226,8 @@ textarea {
   border-bottom: 1px solid var(--editorial-rule);
 }
 .editor-toolbar button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   padding: 0.35rem 0.55rem;
   font-size: 0.8rem;
 }
@@ -243,7 +247,13 @@ textarea {
   margin-top: 1.5rem;
 }
 .editor-actions a {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
   padding: 0.6rem 0.2rem;
+}
+.editor-actions button {
+  min-height: 2.75rem;
 }
 .form-status {
   min-height: 1.5rem;

@@ -73,6 +73,8 @@ Portfolio memakai konten terverifikasi. Jabatan saat ini: Officer Software Engin
 - [Audit Wave 6](./wave-6-audit.md): lulus setelah perbaikan cache media, race upload, dan batas request; commit `94049f5`.
 - [Handoff Wave 7](./wave-7-handoff.md): SEO publik dua bahasa, sitemap/robots, dan riwayat slug proyek dengan redirect aman.
 - [Audit Wave 7](./wave-7-audit.md): lulus setelah verifikasi sitemap, upgrade database berisi publikasi, HTML awal privat, kontrak URL, dan redirect satu origin.
+- [Handoff Wave 8](./wave-8-handoff.md): urutan dan hapus proyek, audit aksesibilitas/responsif/konten, serta verifikasi pemulihan data lokal sebelum motion.
+- [Audit Wave 8](./wave-8-audit.md): lulus setelah isolasi restore transaksi, tes error-save deterministik, audit browser/aksesibilitas, dan verifikasi restore lokal.
 
 ## Batas peran dan status
 

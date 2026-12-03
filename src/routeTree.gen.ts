@@ -34,6 +34,7 @@ import { Route as ApiAdminMediaMediaIdRouteImport } from './routes/api/admin/med
 import { Route as ApiAdminProfilePreviewRouteImport } from './routes/api/admin/profile/preview'
 import { Route as ApiAdminProfilePublishRouteImport } from './routes/api/admin/profile/publish'
 import { Route as ApiAdminProjectsProjectIdRouteImport } from './routes/api/admin/projects/$projectId'
+import { Route as ApiAdminProjectsOrderRouteImport } from './routes/api/admin/projects/order'
 import { Route as ApiProjectsLocaleSlugRouteImport } from './routes/api/projects/$locale/$slug'
 import { Route as AdminProjectsProjectIdPreviewLocaleRouteImport } from './routes/admin.projects.$projectId_.preview.$locale'
 import { Route as ApiAdminProjectsProjectIdPublishRouteImport } from './routes/api/admin/projects/$projectId/publish'
@@ -166,6 +167,11 @@ const ApiAdminProjectsProjectIdRoute =
     path: '/$projectId',
     getParentRoute: () => ApiAdminProjectsRoute,
   } as any)
+const ApiAdminProjectsOrderRoute = ApiAdminProjectsOrderRouteImport.update({
+  id: '/order',
+  path: '/order',
+  getParentRoute: () => ApiAdminProjectsRoute,
+} as any)
 const ApiProjectsLocaleSlugRoute = ApiProjectsLocaleSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -222,6 +228,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/profile/preview': typeof ApiAdminProfilePreviewRoute
   '/api/admin/profile/publish': typeof ApiAdminProfilePublishRoute
   '/api/admin/projects/$projectId': typeof ApiAdminProjectsProjectIdRouteWithChildren
+  '/api/admin/projects/order': typeof ApiAdminProjectsOrderRoute
   '/api/projects/$locale/$slug': typeof ApiProjectsLocaleSlugRoute
   '/admin/projects/$projectId/preview/$locale': typeof AdminProjectsProjectIdPreviewLocaleRoute
   '/api/admin/projects/$projectId/publish': typeof ApiAdminProjectsProjectIdPublishRoute
@@ -254,6 +261,7 @@ export interface FileRoutesByTo {
   '/api/admin/profile/preview': typeof ApiAdminProfilePreviewRoute
   '/api/admin/profile/publish': typeof ApiAdminProfilePublishRoute
   '/api/admin/projects/$projectId': typeof ApiAdminProjectsProjectIdRouteWithChildren
+  '/api/admin/projects/order': typeof ApiAdminProjectsOrderRoute
   '/api/projects/$locale/$slug': typeof ApiProjectsLocaleSlugRoute
   '/admin/projects/$projectId/preview/$locale': typeof AdminProjectsProjectIdPreviewLocaleRoute
   '/api/admin/projects/$projectId/publish': typeof ApiAdminProjectsProjectIdPublishRoute
@@ -287,6 +295,7 @@ export interface FileRoutesById {
   '/api/admin/profile/preview': typeof ApiAdminProfilePreviewRoute
   '/api/admin/profile/publish': typeof ApiAdminProfilePublishRoute
   '/api/admin/projects/$projectId': typeof ApiAdminProjectsProjectIdRouteWithChildren
+  '/api/admin/projects/order': typeof ApiAdminProjectsOrderRoute
   '/api/projects/$locale/$slug': typeof ApiProjectsLocaleSlugRoute
   '/admin/projects/$projectId_/preview/$locale': typeof AdminProjectsProjectIdPreviewLocaleRoute
   '/api/admin/projects/$projectId/publish': typeof ApiAdminProjectsProjectIdPublishRoute
@@ -321,6 +330,7 @@ export interface FileRouteTypes {
     | '/api/admin/profile/preview'
     | '/api/admin/profile/publish'
     | '/api/admin/projects/$projectId'
+    | '/api/admin/projects/order'
     | '/api/projects/$locale/$slug'
     | '/admin/projects/$projectId/preview/$locale'
     | '/api/admin/projects/$projectId/publish'
@@ -353,6 +363,7 @@ export interface FileRouteTypes {
     | '/api/admin/profile/preview'
     | '/api/admin/profile/publish'
     | '/api/admin/projects/$projectId'
+    | '/api/admin/projects/order'
     | '/api/projects/$locale/$slug'
     | '/admin/projects/$projectId/preview/$locale'
     | '/api/admin/projects/$projectId/publish'
@@ -385,6 +396,7 @@ export interface FileRouteTypes {
     | '/api/admin/profile/preview'
     | '/api/admin/profile/publish'
     | '/api/admin/projects/$projectId'
+    | '/api/admin/projects/order'
     | '/api/projects/$locale/$slug'
     | '/admin/projects/$projectId_/preview/$locale'
     | '/api/admin/projects/$projectId/publish'
@@ -588,6 +600,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminProjectsProjectIdRouteImport
       parentRoute: typeof ApiAdminProjectsRoute
     }
+    '/api/admin/projects/order': {
+      id: '/api/admin/projects/order'
+      path: '/order'
+      fullPath: '/api/admin/projects/order'
+      preLoaderRoute: typeof ApiAdminProjectsOrderRouteImport
+      parentRoute: typeof ApiAdminProjectsRoute
+    }
     '/api/projects/$locale/$slug': {
       id: '/api/projects/$locale/$slug'
       path: '/$slug'
@@ -696,10 +715,12 @@ const ApiAdminProjectsProjectIdRouteWithChildren =
 
 interface ApiAdminProjectsRouteChildren {
   ApiAdminProjectsProjectIdRoute: typeof ApiAdminProjectsProjectIdRouteWithChildren
+  ApiAdminProjectsOrderRoute: typeof ApiAdminProjectsOrderRoute
 }
 
 const ApiAdminProjectsRouteChildren: ApiAdminProjectsRouteChildren = {
   ApiAdminProjectsProjectIdRoute: ApiAdminProjectsProjectIdRouteWithChildren,
+  ApiAdminProjectsOrderRoute: ApiAdminProjectsOrderRoute,
 }
 
 const ApiAdminProjectsRouteWithChildren =

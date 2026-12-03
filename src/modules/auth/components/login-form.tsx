@@ -66,7 +66,7 @@ export const LoginForm = () => {
           </p>
         ) : null}
         <Button
-          className="h-10 rounded bg-editorial-ink px-4 text-editorial-paper hover:bg-editorial-ink-soft"
+          className="min-h-11 rounded bg-editorial-ink px-4 text-editorial-paper hover:bg-editorial-ink-soft"
           disabled={!isReady}
           type="submit"
         >

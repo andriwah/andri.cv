@@ -1,19 +1,10 @@
 import { Link } from '@tanstack/react-router'
 import { m } from '../../../paraglide/messages.js'
+import { selectHomeProjects } from '../../projects/home-projects'
+import type { HomeProject } from '../../projects/home-projects'
 
 import type { ProfileContent, ProfileLocale } from '../schemas'
 import { PublicNavigation } from './public-navigation'
-
-type PublicProject = {
-  id: string
-  title: string
-  summary: string
-  slug: string
-  coverMediaId: string | null
-  coverWidth: number | null
-  coverHeight: number | null
-  coverAlt: string
-}
 
 export const hasPublicContact = (profile: ProfileContent | null, cvMediaId: string | null = null) =>
   Boolean(
@@ -95,7 +86,7 @@ const ProjectSection = ({
   projects,
   locale,
 }: {
-  projects: PublicProject[] | null
+  projects: HomeProject[] | null
   locale: ProfileLocale
 }) => {
   return (
@@ -160,10 +151,11 @@ export const PublicHome = ({
   cvMediaId = null,
 }: {
   profile: ProfileContent | null
-  projects: PublicProject[] | null
+  projects: HomeProject[] | null
   locale: ProfileLocale
   cvMediaId?: string | null
 }) => {
+  const selectedProjects = selectHomeProjects(projects)
   const showContact = hasPublicContact(profile, cvMediaId)
   return (
     <>
@@ -213,7 +205,7 @@ export const PublicHome = ({
               </a>
             </div>
           </section>
-          <ProjectSection projects={projects} locale={locale} />
+          <ProjectSection projects={selectedProjects} locale={locale} />
           <section
             className="editorial-about grid grid-cols-[minmax(10rem,0.8fr)_minmax(0,1.2fr)] gap-12 border-b border-editorial-rule py-[clamp(4rem,8vw,7.5rem)] max-[760px]:grid-cols-1 max-[760px]:gap-8"
             id="about"
@@ -301,7 +293,13 @@ export const PublicHome = ({
         </main>
         <footer className="editorial-footer flex min-h-20 items-center justify-between">
           <span>Andri Wahyudi</span>
-          <a href="#main-content">↑</a>
+          <a
+            className="inline-flex min-h-11 min-w-11 items-center justify-center"
+            href="#main-content"
+            aria-label={m.back_to_top({}, { locale })}
+          >
+            ↑
+          </a>
         </footer>
       </div>
     </>
@@ -406,7 +404,13 @@ export const PublicAbout = ({
         </main>
         <footer className="editorial-footer flex min-h-20 items-center justify-between">
           <span>Andri Wahyudi</span>
-          <a href="#main-content">↑</a>
+          <a
+            className="inline-flex min-h-11 min-w-11 items-center justify-center"
+            href="#main-content"
+            aria-label={m.back_to_top({}, { locale })}
+          >
+            ↑
+          </a>
         </footer>
       </div>
     </div>

@@ -25,7 +25,7 @@ export const LogoutButton = () => {
   return (
     <div>
       <Button
-        className="rounded border border-editorial-rule bg-transparent px-3 py-2 text-editorial-ink hover:bg-editorial-hover"
+        className="min-h-11 rounded border border-editorial-rule bg-transparent px-3 py-2 text-editorial-ink hover:bg-editorial-hover"
         onClick={() => void handleLogout()}
         type="button"
       >
