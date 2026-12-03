@@ -43,6 +43,26 @@ const translationSchemaFor = (locale: 'id' | 'en') => {
           : 'Alt text must be 160 characters or fewer.',
       )
       .default(''),
+    seoTitle: z
+      .string()
+      .trim()
+      .max(
+        70,
+        locale === 'id'
+          ? 'Judul SEO maksimal 70 karakter.'
+          : 'SEO title must be 70 characters or fewer.',
+      )
+      .default(''),
+    seoDescription: z
+      .string()
+      .trim()
+      .max(
+        160,
+        locale === 'id'
+          ? 'Deskripsi SEO maksimal 160 karakter.'
+          : 'SEO description must be 160 characters or fewer.',
+      )
+      .default(''),
     body: z.unknown().refine((value) => parseEditorDocument(value) !== null, messages.body),
   })
 }
@@ -63,6 +83,24 @@ const formTranslationSchema = (locale: 'id' | 'en') => {
         locale === 'id'
           ? 'Alt maksimal 160 karakter.'
           : 'Alt text must be 160 characters or fewer.',
+      ),
+    seoTitle: z
+      .string()
+      .trim()
+      .max(
+        70,
+        locale === 'id'
+          ? 'Judul SEO maksimal 70 karakter.'
+          : 'SEO title must be 70 characters or fewer.',
+      ),
+    seoDescription: z
+      .string()
+      .trim()
+      .max(
+        160,
+        locale === 'id'
+          ? 'Deskripsi SEO maksimal 160 karakter.'
+          : 'SEO description must be 160 characters or fewer.',
       ),
   })
 }
@@ -234,7 +272,9 @@ export const validateDraftTranslations = (value: unknown) => {
           fieldValue === 'summary' ||
           fieldValue === 'slug' ||
           fieldValue === 'body' ||
-          fieldValue === 'coverAlt'
+          fieldValue === 'coverAlt' ||
+          fieldValue === 'seoTitle' ||
+          fieldValue === 'seoDescription'
             ? fieldValue
             : 'title'
         return { locale, field, message: issue.message }

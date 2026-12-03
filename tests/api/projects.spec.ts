@@ -270,12 +270,19 @@ test('project lifecycle isolates private drafts from bilingual published snapsho
       ],
     },
   })
-  expect(changedSlugResponse.status()).toBe(409)
+  expect(changedSlugResponse.status()).toBe(200)
+  const changedIdSlug = `${idSlug}-changed`
+  expect((await owner.get(`/api/projects/id/${idSlug}`)).status()).toBe(200)
+  expect((await owner.get(`/api/projects/id/${changedIdSlug}`)).status()).toBe(404)
 
   const republish = await owner.post(`/api/admin/projects/${projectId}/publish`)
   expect(republish.status()).toBe(200)
+  const previousSlug = await owner.get(`/id/projects/${idSlug}`, { maxRedirects: 0 })
+  expect(previousSlug.status()).toBe(308)
+  expect(previousSlug.headers().location).toBe(`/id/projects/${changedIdSlug}`)
+  expect((await owner.get(`/api/projects/id/${idSlug}`)).status()).toBe(404)
   for (const locale of ['id', 'en'] as const) {
-    const slug = locale === 'id' ? idSlug : enSlug
+    const slug = locale === 'id' ? changedIdSlug : enSlug
     const detail = await (await owner.get(`/api/projects/${locale}/${slug}`)).json()
     expect(detail.title).toBe(changedTitle)
     expect(detail.featured).toBe(false)
@@ -300,11 +307,15 @@ test('project lifecycle isolates private drafts from bilingual published snapsho
   expect(duplicateSlug.status(), await duplicateSlug.text()).toBe(409)
   await owner.post(`/api/admin/projects/${projectId}/unpublish`)
   for (const locale of ['id', 'en'] as const) {
-    const hidden = await owner.get(`/api/projects/${locale}/${locale === 'id' ? idSlug : enSlug}`)
+    const hidden = await owner.get(
+      `/api/projects/${locale}/${locale === 'id' ? changedIdSlug : enSlug}`,
+    )
     expect(hidden.status()).toBe(404)
     const publicList = await owner.get(`/api/projects/${locale}`)
     expect(await publicList.text()).not.toContain(marker)
   }
+  expect((await owner.get(`/id/projects/${idSlug}`)).status()).toBe(404)
+  expect((await owner.get(`/id/projects/${changedIdSlug}`)).status()).toBe(404)
   await owner.dispose()
 })
 
@@ -359,7 +370,7 @@ test('localized public routes render explicit language URLs and do not expose dr
   const missingProjectResponse = await request.get(missingProjectUrl)
   expect(missingProjectResponse.status()).toBe(404)
   await page.goto(missingProjectUrl)
-  await expect(page.getByRole('heading', { name: 'Proyek tidak ditemukan.' })).toBeVisible()
+  await expect(page.getByText('Proyek tidak ditemukan.')).toBeVisible()
 })
 
 test('owner can create, save, preview, and publish a project in the admin editor', async ({

@@ -1,7 +1,13 @@
-import { and, asc, eq, ne } from 'drizzle-orm'
+import { and, asc, eq, ne, sql } from 'drizzle-orm'
 
 import { db } from '../../../database/db.server'
-import { mediaAssets, projectDrafts, projectPublications, projects } from '../../../database/schema'
+import {
+  mediaAssets,
+  projectDrafts,
+  projectPublications,
+  projectSlugHistory,
+  projects,
+} from '../../../database/schema'
 import { parseEditorDocument, validateDraftTranslations } from '../schemas'
 import type { EditorDocument } from '../schemas'
 
@@ -66,6 +72,8 @@ export const getProjectDraft = async (projectId: string) => {
         summary: '',
         slug: '',
         coverAlt: '',
+        seoTitle: '',
+        seoDescription: '',
         body: { type: 'doc', content: [{ type: 'paragraph' }] },
         publishedSlug: publications.find((entry) => entry.locale === locale)?.slug ?? null,
       }
@@ -83,6 +91,8 @@ export const saveProjectDraft = async (projectId: string, input: unknown) => {
   const validated = validateDraftTranslations(input)
   if (!validated.success) return validated
   return db.transaction(async (transaction) => {
+    // Serialize slug ownership checks with drafts and publication writes.
+    await transaction.execute(sql`select pg_advisory_xact_lock(719403112)`)
     const projectRows = await transaction
       .select()
       .from(projects)
@@ -113,10 +123,6 @@ export const saveProjectDraft = async (projectId: string, input: unknown) => {
           ],
         }
     }
-    const existingPublications = await transaction
-      .select()
-      .from(projectPublications)
-      .where(eq(projectPublications.projectId, projectId))
     for (const translation of validated.data.translations) {
       const slugConflict = translation.slug
         ? await transaction
@@ -146,8 +152,20 @@ export const saveProjectDraft = async (projectId: string, input: unknown) => {
             },
           ],
         }
-      const published = existingPublications.find((entry) => entry.locale === translation.locale)
-      if (published && published.slug !== translation.slug) {
+      const historyConflict = translation.slug
+        ? await transaction
+            .select({ projectId: projectSlugHistory.projectId })
+            .from(projectSlugHistory)
+            .where(
+              and(
+                eq(projectSlugHistory.locale, translation.locale),
+                eq(projectSlugHistory.slug, translation.slug),
+                ne(projectSlugHistory.projectId, projectId),
+              ),
+            )
+            .limit(1)
+        : []
+      if (historyConflict.length > 0) {
         return {
           success: false as const,
           status: 409 as const,
@@ -157,8 +175,8 @@ export const saveProjectDraft = async (projectId: string, input: unknown) => {
               field: 'slug' as const,
               message:
                 translation.locale === 'id'
-                  ? 'Slug yang sudah terbit tidak dapat diubah.'
-                  : 'A published slug cannot be changed.',
+                  ? 'Slug sudah pernah digunakan.'
+                  : 'This slug is reserved.',
             },
           ],
         }
@@ -191,6 +209,8 @@ export const saveProjectDraft = async (projectId: string, input: unknown) => {
           slug: translation.slug,
           body,
           coverAlt: translation.coverAlt,
+          seoTitle: translation.seoTitle,
+          seoDescription: translation.seoDescription,
         })
         .onConflictDoUpdate({
           target: [projectDrafts.projectId, projectDrafts.locale],
@@ -200,6 +220,8 @@ export const saveProjectDraft = async (projectId: string, input: unknown) => {
             slug: translation.slug,
             body,
             coverAlt: translation.coverAlt,
+            seoTitle: translation.seoTitle,
+            seoDescription: translation.seoDescription,
             updatedAt: new Date(),
           },
         })
@@ -225,6 +247,8 @@ const hasWrittenContent = (nodes: EditorDocument['content']): boolean =>
 
 export const publishProject = async (projectId: string) =>
   db.transaction(async (transaction) => {
+    // Keep history and current-slug ownership checks atomic across publishers.
+    await transaction.execute(sql`select pg_advisory_xact_lock(719403112)`)
     const projectRows = await transaction
       .select()
       .from(projects)
@@ -307,28 +331,7 @@ export const publishProject = async (projectId: string) =>
         errors,
       }
     }
-    const existing = await transaction
-      .select()
-      .from(projectPublications)
-      .where(eq(projectPublications.projectId, projectId))
     for (const { draft } of validatedDrafts) {
-      const oldPublication = existing.find((entry) => entry.locale === draft.locale)
-      if (oldPublication && oldPublication.slug !== draft.slug) {
-        return {
-          success: false as const,
-          status: 409 as const,
-          errors: [
-            {
-              locale: draft.locale,
-              field: 'slug' as const,
-              message:
-                draft.locale === 'id'
-                  ? 'Slug yang sudah terbit tidak dapat diubah.'
-                  : 'A published slug cannot be changed.',
-            },
-          ],
-        }
-      }
       const collision = await transaction
         .select({ projectId: projectPublications.projectId })
         .from(projectPublications)
@@ -353,8 +356,36 @@ export const publishProject = async (projectId: string) =>
             },
           ],
         }
+      const historicalCollision = await transaction
+        .select({ projectId: projectSlugHistory.projectId })
+        .from(projectSlugHistory)
+        .where(
+          and(
+            eq(projectSlugHistory.locale, draft.locale),
+            eq(projectSlugHistory.slug, draft.slug),
+            ne(projectSlugHistory.projectId, projectId),
+          ),
+        )
+        .limit(1)
+      if (historicalCollision.length > 0)
+        return {
+          success: false as const,
+          status: 409 as const,
+          errors: [
+            {
+              locale: draft.locale,
+              field: 'slug' as const,
+              message:
+                draft.locale === 'id' ? 'Slug sudah pernah digunakan.' : 'This slug is reserved.',
+            },
+          ],
+        }
     }
     for (const { draft, body } of validatedDrafts) {
+      await transaction
+        .insert(projectSlugHistory)
+        .values({ projectId, locale: draft.locale, slug: draft.slug })
+        .onConflictDoNothing()
       await transaction
         .insert(projectPublications)
         .values({
@@ -365,6 +396,8 @@ export const publishProject = async (projectId: string) =>
           slug: draft.slug,
           body,
           coverAlt: draft.coverAlt,
+          seoTitle: draft.seoTitle,
+          seoDescription: draft.seoDescription,
         })
         .onConflictDoUpdate({
           target: [projectPublications.projectId, projectPublications.locale],
@@ -374,6 +407,8 @@ export const publishProject = async (projectId: string) =>
             slug: draft.slug,
             body,
             coverAlt: draft.coverAlt,
+            seoTitle: draft.seoTitle,
+            seoDescription: draft.seoDescription,
             updatedAt: new Date(),
           },
         })
@@ -413,6 +448,8 @@ export const listPublishedProjects = async (locale: 'id' | 'en') =>
       title: projectPublications.title,
       summary: projectPublications.summary,
       slug: projectPublications.slug,
+      seoTitle: projectPublications.seoTitle,
+      seoDescription: projectPublications.seoDescription,
     })
     .from(projectPublications)
     .innerJoin(
@@ -435,6 +472,8 @@ export const getPublishedProject = async (locale: 'id' | 'en', slug: string) => 
       title: projectPublications.title,
       summary: projectPublications.summary,
       slug: projectPublications.slug,
+      seoTitle: projectPublications.seoTitle,
+      seoDescription: projectPublications.seoDescription,
       body: projectPublications.body,
     })
     .from(projectPublications)
@@ -446,6 +485,32 @@ export const getPublishedProject = async (locale: 'id' | 'en', slug: string) => 
     .where(and(eq(projectPublications.locale, locale), eq(projectPublications.slug, slug)))
     .limit(1)
   return rows.at(0) ?? null
+}
+
+export const getPublishedProjectSlugRedirect = async (locale: 'id' | 'en', slug: string) => {
+  const rows = await db
+    .select({ currentSlug: projectPublications.slug })
+    .from(projectSlugHistory)
+    .innerJoin(
+      projects,
+      and(eq(projects.id, projectSlugHistory.projectId), eq(projects.published, true)),
+    )
+    .innerJoin(
+      projectPublications,
+      and(
+        eq(projectPublications.projectId, projectSlugHistory.projectId),
+        eq(projectPublications.locale, projectSlugHistory.locale),
+      ),
+    )
+    .where(
+      and(
+        eq(projectSlugHistory.locale, locale),
+        eq(projectSlugHistory.slug, slug),
+        ne(projectPublications.slug, slug),
+      ),
+    )
+    .limit(1)
+  return rows.at(0)?.currentSlug ?? null
 }
 
 export const getAlternatePublishedSlug = async (projectId: string, locale: 'id' | 'en') => {
@@ -462,3 +527,18 @@ export const getAlternatePublishedSlug = async (projectId: string, locale: 'id' 
     .limit(1)
   return results.at(0)?.slug ?? null
 }
+
+export const listPublishedSitemapProjects = async () =>
+  db
+    .select({
+      projectId: projects.id,
+      locale: projectPublications.locale,
+      slug: projectPublications.slug,
+      publishedAt: projects.publishedAt,
+    })
+    .from(projectPublications)
+    .innerJoin(
+      projects,
+      and(eq(projects.id, projectPublications.projectId), eq(projects.published, true)),
+    )
+    .orderBy(asc(projects.publishedAt), asc(projectPublications.locale))

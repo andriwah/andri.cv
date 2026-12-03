@@ -28,6 +28,10 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       {
+        name: 'robots',
+        content: 'noindex, nofollow',
+      },
+      {
         charSet: 'utf-8',
       },
       {

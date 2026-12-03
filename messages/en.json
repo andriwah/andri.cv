@@ -151,5 +151,13 @@
   "media_preview_file": "Preview file",
   "media_download_file": "Download file",
   "media_selected_file": "Selected file: {name} · {size}",
-  "media_preview_image": "Project cover preview"
+  "media_preview_image": "Project cover preview",
+  "admin_seo_heading": "Search engine metadata",
+  "admin_seo_title": "SEO title",
+  "admin_seo_title_help": "Optional, up to 70 characters. Leave blank to use the project title.",
+  "admin_seo_description": "SEO description",
+  "admin_seo_description_help": "Optional, up to 160 characters. Leave blank to use the project summary.",
+  "seo_home_fallback": "The portfolio of Andri Wahyudi, Software Engineer in Pekanbaru, Indonesia.",
+  "seo_projects_fallback": "Selected software engineering projects by Andri Wahyudi.",
+  "seo_about_title": "About"
 }

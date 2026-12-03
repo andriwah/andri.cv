@@ -151,5 +151,13 @@
   "media_preview_file": "Pratinjau file",
   "media_download_file": "Unduh file",
   "media_selected_file": "File terpilih: {name} · {size}",
-  "media_preview_image": "Pratinjau sampul proyek"
+  "media_preview_image": "Pratinjau sampul proyek",
+  "admin_seo_heading": "Metadata mesin pencari",
+  "admin_seo_title": "Judul SEO",
+  "admin_seo_title_help": "Opsional, maksimal 70 karakter. Kosongkan untuk memakai judul proyek.",
+  "admin_seo_description": "Deskripsi SEO",
+  "admin_seo_description_help": "Opsional, maksimal 160 karakter. Kosongkan untuk memakai ringkasan proyek.",
+  "seo_home_fallback": "Portfolio Andri Wahyudi, Software Engineer di Pekanbaru, Indonesia.",
+  "seo_projects_fallback": "Pilihan proyek software engineering oleh Andri Wahyudi.",
+  "seo_about_title": "Tentang"
 }

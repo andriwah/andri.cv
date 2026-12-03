@@ -15,6 +15,7 @@ const AdminRoute = () => {
 export const Route = createFileRoute('/admin')({
   loader: () => requireOwner(),
   component: AdminRoute,
+  headers: () => ({ 'cache-control': 'private, no-store' }),
   head: () => ({
     meta: [{ name: 'robots', content: 'noindex, nofollow' }, { title: 'Portfolio admin' }],
   }),

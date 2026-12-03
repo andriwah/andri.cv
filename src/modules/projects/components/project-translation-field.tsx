@@ -40,8 +40,10 @@ export const ProjectTranslationField = ({
   errors,
   serverError,
   onChange,
+  help,
   multiline = false,
   pattern,
+  maxLength,
 }: {
   id: string
   label: string
@@ -50,10 +52,13 @@ export const ProjectTranslationField = ({
   errors: readonly unknown[]
   serverError?: string
   onChange: (value: string) => void
+  help?: string
   multiline?: boolean
   pattern?: string
+  maxLength?: number
 }) => {
   const errorsId = `${id}-error`
+  const helpId = `${id}-help`
   const invalid = errors.some((error) => errorMessage(error) !== '') || Boolean(serverError)
   const controlClassName =
     'rounded-sm border-editorial-rule bg-editorial-paper-raised px-3 py-2 text-editorial-ink'
@@ -65,10 +70,13 @@ export const ProjectTranslationField = ({
           id={id}
           value={value}
           disabled={disabled}
+          maxLength={maxLength}
           rows={3}
           className={`min-h-20 ${controlClassName}`}
           aria-invalid={invalid}
-          aria-describedby={invalid ? errorsId : undefined}
+          aria-describedby={
+            [help ? helpId : null, invalid ? errorsId : null].filter(Boolean).join(' ') || undefined
+          }
           onChange={(event) => onChange(event.target.value)}
         />
       ) : (
@@ -77,11 +85,19 @@ export const ProjectTranslationField = ({
           value={value}
           disabled={disabled}
           pattern={pattern}
+          maxLength={maxLength}
           className={`h-11 ${controlClassName}`}
           aria-invalid={invalid}
-          aria-describedby={invalid ? errorsId : undefined}
+          aria-describedby={
+            [help ? helpId : null, invalid ? errorsId : null].filter(Boolean).join(' ') || undefined
+          }
           onChange={(event) => onChange(event.target.value)}
         />
+      )}
+      {help && (
+        <span id={helpId} className="text-xs font-normal text-editorial-body">
+          {help}
+        </span>
       )}
       <FieldErrors id={errorsId} errors={errors} serverError={serverError} />
     </div>

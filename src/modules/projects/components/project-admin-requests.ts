@@ -14,6 +14,8 @@ const emptyTranslation = (): TranslationDraft => ({
   summary: '',
   slug: '',
   coverAlt: '',
+  seoTitle: '',
+  seoDescription: '',
   body: emptyDocument,
 })
 
@@ -39,7 +41,9 @@ const parseServerFieldErrors = (value: unknown): ProjectServerFieldError[] => {
         field.field !== 'summary' &&
         field.field !== 'slug' &&
         field.field !== 'body' &&
-        field.field !== 'coverAlt') ||
+        field.field !== 'coverAlt' &&
+        field.field !== 'seoTitle' &&
+        field.field !== 'seoDescription') ||
       !('message' in field) ||
       typeof field.message !== 'string'
     )
@@ -79,6 +83,10 @@ const parseProjectDraft = (value: unknown, expectedId: string) => {
       typeof translation.slug !== 'string' ||
       !('coverAlt' in translation) ||
       typeof translation.coverAlt !== 'string' ||
+      !('seoTitle' in translation) ||
+      typeof translation.seoTitle !== 'string' ||
+      !('seoDescription' in translation) ||
+      typeof translation.seoDescription !== 'string' ||
       !('body' in translation)
     )
       return null
@@ -88,6 +96,8 @@ const parseProjectDraft = (value: unknown, expectedId: string) => {
       summary: translation.summary,
       slug: translation.slug,
       coverAlt: translation.coverAlt,
+      seoTitle: translation.seoTitle,
+      seoDescription: translation.seoDescription,
       body: translation.body,
     })
   }

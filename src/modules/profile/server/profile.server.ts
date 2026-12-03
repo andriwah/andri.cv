@@ -140,6 +140,15 @@ export const readPublishedProfileState = async () => {
   return row ? { profile: parseStoredProfile(row.content), cvMediaId: row.cvMediaId } : null
 }
 
+export const readPublishedProfileSitemapDate = async () => {
+  const rows = await db
+    .select({ updatedAt: profilePublications.updatedAt })
+    .from(profilePublications)
+    .where(eq(profilePublications.id, mainProfileId))
+    .limit(1)
+  return rows.at(0)?.updatedAt ?? null
+}
+
 export const readPublishedProfile = async (): Promise<ProfileContent | null> => {
   const state = await readPublishedProfileState()
   return state?.profile ?? null

@@ -34,6 +34,8 @@ const localeFieldNames = {
     summary: 'id.summary',
     slug: 'id.slug',
     coverAlt: 'id.coverAlt',
+    seoTitle: 'id.seoTitle',
+    seoDescription: 'id.seoDescription',
     body: 'id.body',
   },
   en: {
@@ -41,6 +43,8 @@ const localeFieldNames = {
     summary: 'en.summary',
     slug: 'en.slug',
     coverAlt: 'en.coverAlt',
+    seoTitle: 'en.seoTitle',
+    seoDescription: 'en.seoDescription',
     body: 'en.body',
   },
 } as const
@@ -293,6 +297,44 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
                       disabled={isSaving}
                       errors={field.state.meta.errors}
                       serverError={serverError(locale, 'coverAlt')}
+                      onChange={(value) => {
+                        field.handleChange(value)
+                        markChanged()
+                      }}
+                    />
+                  )}
+                </form.Field>
+                <h3 className="m-0 mt-4 text-base font-semibold">{m.admin_seo_heading()}</h3>
+                <form.Field name={localeFieldNames[locale].seoTitle}>
+                  {(field) => (
+                    <ProjectTranslationField
+                      id={`${locale}-seo-title`}
+                      label={m.admin_seo_title()}
+                      value={field.state.value}
+                      disabled={isSaving}
+                      maxLength={70}
+                      help={m.admin_seo_title_help()}
+                      errors={field.state.meta.errors}
+                      serverError={serverError(locale, 'seoTitle')}
+                      onChange={(value) => {
+                        field.handleChange(value)
+                        markChanged()
+                      }}
+                    />
+                  )}
+                </form.Field>
+                <form.Field name={localeFieldNames[locale].seoDescription}>
+                  {(field) => (
+                    <ProjectTranslationField
+                      id={`${locale}-seo-description`}
+                      label={m.admin_seo_description()}
+                      value={field.state.value}
+                      disabled={isSaving}
+                      maxLength={160}
+                      multiline
+                      help={m.admin_seo_description_help()}
+                      errors={field.state.meta.errors}
+                      serverError={serverError(locale, 'seoDescription')}
                       onChange={(value) => {
                         field.handleChange(value)
                         markChanged()

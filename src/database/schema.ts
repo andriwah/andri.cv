@@ -91,6 +91,8 @@ export const projectDrafts = pgTable(
       .notNull()
       .default({ type: 'doc', content: [{ type: 'paragraph' }] }),
     coverAlt: text('cover_alt').notNull().default(''),
+    seoTitle: text('seo_title').notNull().default(''),
+    seoDescription: text('seo_description').notNull().default(''),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
@@ -114,11 +116,29 @@ export const projectPublications = pgTable(
     slug: text('slug').notNull(),
     body: jsonb('body').notNull(),
     coverAlt: text('cover_alt').notNull().default(''),
+    seoTitle: text('seo_title').notNull().default(''),
+    seoDescription: text('seo_description').notNull().default(''),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     primaryKey({ columns: [table.projectId, table.locale] }),
     uniqueIndex('project_publications_locale_slug_unique').on(table.locale, table.slug),
+  ],
+)
+
+export const projectSlugHistory = pgTable(
+  'project_slug_history',
+  {
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    locale: projectLocale('locale').notNull(),
+    slug: text('slug').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.locale, table.slug] }),
+    index('project_slug_history_project_locale_idx').on(table.projectId, table.locale),
   ],
 )
 
