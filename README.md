@@ -2,9 +2,11 @@
 
 TanStack Start portfolio using React, TypeScript, Tailwind CSS, custom CSS, and Bun. The project workflow supports private bilingual drafts, preview, publishing snapshots, and localized public project pages.
 
+Panduan manual lengkap: [CONTEXT-MAP.md](CONTEXT-MAP.md) → [setup lokal A–Z](docs/guides/local-a-to-z.md) → [development FE/BE](docs/guides/development.md) → [testing](docs/guides/testing.md). [Library](docs/guides/libraries.md) dan [semua folder/config](docs/guides/folders-and-config.md) melengkapi peta tersebut.
+
 ## Requirements
 
-- Bun 1.4.4 (lockfile v1)
+- Bun 1.4.4 (current `bun.lock` format version 2)
 - Node.js 22 or newer, as required by the local tooling
 
 ## Local development
