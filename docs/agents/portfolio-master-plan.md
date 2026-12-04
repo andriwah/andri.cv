@@ -1,6 +1,6 @@
 # Rencana induk rewrite portfolio Andri
 
-Status: keputusan teknis utama tercatat; brief desain dan beberapa aturan produk masih perlu difinalkan bersama Andri. Diperbarui 2 Desember 2026. Dokumen ini adalah titik awal tukang, bukan izin untuk langsung menghapus aplikasi lama.
+Status: keputusan teknis utama tercatat; Wave 8 lulus dan Wave 9 difokuskan pada regresi akhir lokal. Beberapa keputusan konten dan desain tetap menunggu brief Andri. Diperbarui 4 Desember 2026. Dokumen ini adalah titik awal tukang, bukan izin untuk langsung menghapus aplikasi lama.
 
 ## Tujuan
 
@@ -23,7 +23,7 @@ Bangun ulang portfolio Andri Wahyudi sebagai Software Engineer. Tampilkan profil
 | Tes                              | Playwright untuk E2E browser dan API; MCP untuk inspeksi interaktif bila tersedia |
 | Pengerjaan                       | Fokus lokal; target hosting VPS di kemudian hari                                  |
 | Media                            | Filesystem lokal, kemudian direktori persisten di VPS                             |
-| Motion                           | Efek halus, dibahas dan dikerjakan paling akhir                                   |
+| Motion                           | Wave tersendiri setelah brief lanjutan Andri; tidak termasuk Wave 9               |
 
 Portfolio memakai konten terverifikasi. Jabatan saat ini: Officer Software Engineer — Enterprise di PT JAGA / Assist.id. Pekerjaan full stack dengan React, LoopBack, dan MongoDB dimulai November 2026. Copy publik tidak menyebut jumlah klien. Migrasi logika nomor antrean pasien ke backend untuk alur umum, BPJS, dan VClaim menjadi kandidat studi kasus setelah detail kontribusi dan izin publikasi jelas.
 
@@ -41,8 +41,9 @@ Portfolio memakai konten terverifikasi. Jabatan saat ini: Officer Software Engin
 3. Scaffold TanStack Start dengan Bun; siapkan struktur modul yang disetujui, PostgreSQL development/test, Drizzle, dan check build/typecheck/lint.
 4. Buktikan satu alur vertikal: pemilik login → buat proyek → simpan draft → preview → publish → lihat di situs publik. Simpan tes Playwright untuk perilaku penting.
 5. Bangun halaman publik dan admin lengkap dengan konten nyata, terjemahan, media, dan SEO. Lakukan review visual pada desktop dan mobile setelah halaman sampel statis.
-6. Jalankan pemeriksaan Playwright E2E/API, akses privat, responsif, aksesibilitas, SEO, dan pemulihan data lokal. Buat brief motion terpisah bersama Andri, lalu implementasikan efek dan ulangi pemeriksaan terkait.
-7. Rencana VPS, provisioning, dan deployment dilakukan setelah aplikasi lokal siap dan diminta Andri.
+6. Wave 9: regresi akhir aplikasi lokal untuk Playwright E2E/API, akses privat, responsif, aksesibilitas, SEO, build lokal, dan pemulihan data.
+7. Setelah brief lanjutan Andri, rencanakan motion sebagai wave tersendiri lalu uji ulang area yang terpengaruh.
+8. Rencana VPS, provisioning, dan deployment dilakukan setelah aplikasi lokal siap dan diminta Andri.
 
 ## Keputusan yang masih terbuka
 
@@ -75,10 +76,11 @@ Portfolio memakai konten terverifikasi. Jabatan saat ini: Officer Software Engin
 - [Audit Wave 7](./wave-7-audit.md): lulus setelah verifikasi sitemap, upgrade database berisi publikasi, HTML awal privat, kontrak URL, dan redirect satu origin.
 - [Handoff Wave 8](./wave-8-handoff.md): urutan dan hapus proyek, audit aksesibilitas/responsif/konten, serta verifikasi pemulihan data lokal sebelum motion.
 - [Audit Wave 8](./wave-8-audit.md): lulus setelah isolasi restore transaksi, tes error-save deterministik, audit browser/aksesibilitas, dan verifikasi restore lokal.
+- [Handoff Wave 9](./wave-9-handoff.md): regresi akhir aplikasi lokal; motion menunggu brief dan wave tersendiri.
 
 ## Batas peran dan status
 
-Mandor membuat keputusan dan Markdown, lalu mengaudit setiap wave. Tukang mengeksekusi kode dan menguji hasil. Setelah audit suatu wave dinyatakan lulus, Andri menugaskan mandor membuat commit yang rapi untuk hasil wave tersebut. Mandor tidak memperbaiki kode sendiri. Dokumen ini merangkum keputusan yang ada; bagian terbuka tidak boleh dianggap sudah disetujui.
+Mandor membuat keputusan dan Markdown, lalu mengaudit setiap wave. Tukang mengeksekusi kode dan menguji hasil. Andri telah memberi izin tetap kepada mandor untuk membuat commit lokal yang rapi setelah audit wave lulus; lihat [pola kerja mandor](./mandor-workflow.md). Mandor tidak memperbaiki kode sendiri. Dokumen ini merangkum keputusan yang ada; bagian terbuka tidak boleh dianggap sudah disetujui.
 
 ### Aturan commit per wave — disetujui 2 Desember 2026
 
