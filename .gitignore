@@ -30,6 +30,12 @@ package-lock.json
 # Project-local agent installations and runtime state
 .tools/
 .agents/skills/
+# Keep the reusable project execution role in version control.
+!.agents/
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/coder-tukang/
+!.agents/skills/coder-tukang/**
 .codex/hooks.json
 .codex/hooks.json.bak
 .codex/config.toml
