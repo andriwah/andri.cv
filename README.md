@@ -2,7 +2,7 @@
 
 TanStack Start portfolio using React, TypeScript, Tailwind CSS, custom CSS, and Bun. The project workflow supports private bilingual drafts, preview, publishing snapshots, and localized public project pages.
 
-Panduan manual lengkap: [CONTEXT-MAP.md](CONTEXT-MAP.md) → [setup lokal A–Z](docs/guides/local-a-to-z.md) → [development FE/BE](docs/guides/development.md) → [testing](docs/guides/testing.md). [Library](docs/guides/libraries.md) dan [semua folder/config](docs/guides/folders-and-config.md) melengkapi peta tersebut.
+Panduan manual lengkap: [CONTEXT-MAP.md](CONTEXT-MAP.md) → [setup lokal A–Z](docs/guides/local-a-to-z.md) → [cara kerja harian](docs/guides/workflow.md) → [development FE/BE](docs/guides/development.md) → [testing](docs/guides/testing.md). [Library](docs/guides/libraries.md) dan [semua folder/config](docs/guides/folders-and-config.md) melengkapi peta tersebut.
 
 ## Requirements
 
@@ -13,24 +13,20 @@ Panduan manual lengkap: [CONTEXT-MAP.md](CONTEXT-MAP.md) → [setup lokal A–Z]
 
 ```bash
 bun install --frozen-lockfile
-bun run dev
+bun run db:up
+bun run db:migrate
+bun --env-file=../portfolio-wave2.env --bun run dev --host 127.0.0.1
 ```
 
-The app is served at http://localhost:3000. Route files live in `src/routes`; TanStack Router generates `src/routeTree.gen.ts` during development/build.
+Siapkan `../portfolio-wave2.env` dari `.env.example` **sebelum** perintah di atas; lihat [setup lokal A–Z](docs/guides/local-a-to-z.md) untuk penggantian secret, migrasi test, dan provision owner. Aplikasi berjalan di http://127.0.0.1:3000. Route files live in `src/routes`; TanStack Router generates `src/routeTree.gen.ts` during development/build.
 
 ## Local PostgreSQL
 
 The local Docker Compose stack runs PostgreSQL 17 on `127.0.0.1:5432` with separate `andri_dev` and `andri_test` databases. Drizzle uses `pg` (node-postgres), the Node-compatible PostgreSQL driver, and keeps its connection in the server-only `src/database/db.server.ts` module.
 
-Keep credentials outside the checkout. Copy `.env.example` to `../portfolio-wave2.env`, replace the local password, and keep both URLs in sync:
+Keep credentials outside the checkout. The active env is `../portfolio-wave2.env`; its PostgreSQL password must match both database URLs.
 
-```bash
-cp .env.example ../portfolio-wave2.env
-chmod 600 ../portfolio-wave2.env
-bun --env-file=../portfolio-wave2.env run db:up
-bun --env-file=../portfolio-wave2.env run db:migrate
-bun --env-file=../portfolio-wave2.env --bun run dev
-```
+If the external env does not exist yet, create it with `cp .env.example ../portfolio-wave2.env` and `chmod 600 ../portfolio-wave2.env`; replace all placeholder credentials before starting. If it already exists, preserve it and follow the [env checklist](docs/guides/local-a-to-z.md#2-siapkan-env-lokal). Use the local development commands above.
 
 The API health route at `/api/health` runs a minimal query and returns only a generic status. It never returns credentials or database errors. Apply the same migration to the isolated test database with `bun --env-file=../portfolio-wave2.env run db:migrate:test`. Stop the local container with `bun --env-file=../portfolio-wave2.env run db:down`; its named volume remains for the next run.
 
@@ -46,13 +42,13 @@ The test runner seeds synthetic accounts only into `andri_test`; those fixed tes
 
 ## Projects and translations
 
-Project drafts live in `project_drafts`; published snapshots live independently in `project_publications`. Saving a draft never changes the public snapshot. Publishing copies both complete translations in one database transaction. Unpublishing hides the snapshots from public queries while retaining them for a later publish. A published slug cannot be changed in this wave.
+Project drafts live in `project_drafts`; published snapshots live independently in `project_publications`. Saving a draft never changes the public snapshot. Publishing copies both complete translations in one database transaction. Unpublishing hides the snapshots from public queries while retaining them for a later publish. A published slug can change; previous published slugs are reserved and redirect to the current one.
 
 Project detail copy is stored as a bounded Tiptap JSON document. The server validates its node and mark allowlist, and public pages render the validated document as React elements. UI translations are kept in `messages/id.json` and `messages/en.json`; Paraglide compiles generated runtime files into `src/paraglide/` during Vite startup/build and through `bun run i18n:compile` (the generated directory is ignored by Git).
 
 The project schema has one migration per project feature. Migration `0003` drops and restores the default while converting the initial sort-order column to integer with an explicit cast; `0004` replaces Drizzle Kit's generated single-column project key with the required `(project_id, locale)` key, because the generator leaves a manual placeholder for this primary-key change. Migration `0005` makes draft slug uniqueness partial so multiple unfinished drafts can keep an empty slug.
 
-Public routes are `/id/projects`, `/en/projects`, `/id/projects/:slug`, and `/en/projects/:slug`. Create and save both language drafts in the admin editor, use the private preview links, then publish once both translations contain a title, summary, slug, and body.
+Public routes are `/id/projects`, `/en/projects`, `/id/projects/:slug`, and `/en/projects/:slug`. Create and save both language drafts in the admin editor, use the private preview links, then publish once both translations contain the required fields. Current slug changes reserve previous published slugs and redirect them to the new slug; see `src/modules/projects/server/projects.server.ts`.
 
 ## Checks
 

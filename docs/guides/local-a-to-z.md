@@ -5,7 +5,7 @@ Panduan ini mengikuti script yang ada pada 4 Desember 2026. Semua perintah dijal
 ## 0. Yang harus tersedia
 
 1. Git dan checkout repo ini.
-2. Bun **1.4.4** sesuai lockfile saat ini; Node.js **22+** untuk tool lokal. Periksa dengan `bun --version` dan `node --version`.
+2. Bun **1.4.4** adalah versi yang digunakan pada checkout ini; Node.js **22+** untuk tool lokal. Periksa dengan `bun --version` dan `node --version`. `bun.lock` mengunci dependency, bukan versi executable Bun.
 3. Docker Engine/Compose yang dapat dijalankan user. Periksa `docker --version`, `docker compose version`, dan `docker info`.
 4. Port `127.0.0.1:5432` untuk PostgreSQL dan `127.0.0.1:3000` untuk web. Suite Playwright juga memakai `3001`–`3003`.
 5. Browser Chromium untuk tes browser: `bunx playwright install chromium` setelah dependency terpasang. Pada Linux baru mungkin perlu dependency sistem tambahan yang diminta Playwright.
@@ -48,7 +48,7 @@ Jika file itu **sudah ada**, jangan timpa. Buka di editor lokal dan cocokkan kun
 
 Contoh lengkap dengan placeholder ada di [`.env.example`](../../.env.example). Ganti password dan secret sebelum menjalankan. Jika username/password mengandung karakter URL seperti `@`, `:`, `/`, `#`, gunakan percent encoding pada bagian URL. `POSTGRES_PASSWORD` sendiri tetap password aslinya.
 
-**Keadaan checkout saat panduan ini ditulis:** file env eksternal sudah ada dan kredensial/URL/secret terisi; `OWNER_USER_ID`, kedua `UPLOAD_DIR_*`, `SITE_ORIGIN`, dan `SEO_INDEXING_ENABLED` belum ada. Tambahkan tiga nilai default terakhir dari `.env.example` bila diinginkan; upload punya fallback dalam kode, tetapi pemisahan eksplisit lebih mudah diaudit. `OWNER_USER_ID` harus diisi setelah provision. Status ini bisa berubah setelah Anda mengedit env.
+**Keadaan checkout saat panduan ini ditulis:** file env eksternal sudah ada dan kredensial/URL/secret terisi; `OWNER_USER_ID`, kedua `UPLOAD_DIR_*`, `SITE_ORIGIN`, dan `SEO_INDEXING_ENABLED` belum ada. Tambahkan keempat nilai non-owner dari `.env.example` agar konfigurasi eksplisit; upload dan SEO punya fallback lokal dalam kode. `OWNER_USER_ID` harus diisi setelah provision. Status ini bisa berubah setelah Anda mengedit env.
 
 ## 3. Jalankan PostgreSQL dan migrasi
 
@@ -59,7 +59,14 @@ bun run db:migrate
 bun run db:migrate:test
 ```
 
-`db:up` menjalankan PostgreSQL 17 di `127.0.0.1:5432`; pada **volume baru**, `docker/postgres/init-test-db.sh` membuat `andri_test`. `db:migrate` memigrasikan `andri_dev`; `db:migrate:test` memigrasikan `andri_test`. Untuk instalasi lama yang volumenya dibuat sebelum init script ini, `andri_test` mungkin belum ada; buat database itu di container secara manual sebelum migrasi test. Jangan menjalankan `docker compose down -v` untuk masalah biasa karena akan menghapus volume database lokal.
+`db:up` menjalankan PostgreSQL 17 di `127.0.0.1:5432`; pada **volume baru**, `docker/postgres/init-test-db.sh` membuat `andri_test`. `db:migrate` memigrasikan `andri_dev`; `db:migrate:test` memigrasikan `andri_test`. Untuk instalasi lama yang volumenya dibuat sebelum init script ini, `andri_test` mungkin belum ada. Jika migrasi test gagal karena database belum ada, buat **hanya** database test melalui container, lalu ulangi migrasi:
+
+```bash
+docker compose --env-file ../portfolio-wave2.env exec -T postgres sh -ceu 'createdb --username "$POSTGRES_USER" --owner="$POSTGRES_USER" andri_test'
+bun run db:migrate:test
+```
+
+Jangan menjalankan `docker compose down -v` untuk masalah biasa karena akan menghapus volume database lokal.
 
 Jika password env pernah diubah setelah volume PostgreSQL dibuat, variabel Compose baru **tidak mengubah** password role di volume yang sudah ada. Selaraskan password role dan env melalui PostgreSQL, atau pulihkan dari backup ke volume baru sesuai runbook; jangan hapus volume sebelum data aman.
 
@@ -112,9 +119,7 @@ bun run build
 - Untuk skema baru, ubah schema, `bun run db:generate`, review SQL `drizzle/`, kemudian `bun run db:migrate` dan `bun run db:migrate:test`. Jangan memakai schema push sebagai jalur migrasi proyek ini.
 - `bun run media:cleanup-orphans` adalah operasi pemeliharaan media lokal; baca skrip dan ambil backup sebelum menggunakannya pada data yang ingin dipertahankan.
 
-## 9. Jika gagal
-
-### Semua script `package.json`
+## 9. Semua script `package.json`
 
 | Script                                         | Efeknya                                                                                                                |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -132,7 +137,7 @@ bun run build
 
 Script database/auth/media memakai `../portfolio-wave2.env` secara internal sesuai `package.json`; `dev` dan `preview` harus diberi env secara eksplisit. Semua script dijalankan dari root repo.
 
-### Tabel pemecahan masalah
+## 10. Jika gagal
 
 | Gejala                                     | Periksa/tindakan                                                                                                                                         |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -146,6 +151,6 @@ Script database/auth/media memakai `../portfolio-wave2.env` secara internal sesu
 | Halaman publik tidak menampilkan perubahan | Pastikan draft sudah **publish**, bukan hanya save; cek bahasa yang dipublikasikan.                                                                      |
 | Hasil SEO lokal `noindex`                  | Diharapkan bila `SEO_INDEXING_ENABLED=false`; jangan menyalakan indexing untuk pengembangan lokal.                                                       |
 
-## 10. Bacaan lanjutan
+## 11. Bacaan lanjutan
 
-[Peta konteks](../../CONTEXT-MAP.md) · [Development FE/BE](development.md) · [Testing](testing.md) · [Library](libraries.md) · [Folder dan konfigurasi](folders-and-config.md) · [Standar kode](../agents/coding-standards.md)
+[Peta konteks](../../CONTEXT-MAP.md) · [Cara kerja harian](workflow.md) · [Development FE/BE](development.md) · [Testing](testing.md) · [Library](libraries.md) · [Folder dan konfigurasi](folders-and-config.md) · [Standar kode](../agents/coding-standards.md)

@@ -93,6 +93,7 @@ Folder global seperti `stores/`, `providers/`, `middlewares/`, `hooks/`, `utils/
 
 - [Setup dan operasi lokal A–Z](docs/guides/local-a-to-z.md)
 - [Cara development FE dan BE](docs/guides/development.md)
+- [Cara kerja harian dan alur perubahan](docs/guides/workflow.md)
 - [Cara membuat dan menjalankan tes](docs/guides/testing.md)
 - [Semua library dan penerapannya](docs/guides/libraries.md)
 - [Semua folder, artefak ignored, dan konfigurasi](docs/guides/folders-and-config.md)

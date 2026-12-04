@@ -1,6 +1,6 @@
 # Development manual: FE sampai BE
 
-Mulai dari [setup lokal](local-a-to-z.md) dan [peta konteks](../../CONTEXT-MAP.md). Dokumen ini menjelaskan cara mengubah fitur pada **struktur aktual**. Sebelum mengedit, baca [standar kode](../agents/coding-standards.md) dan brief terkait; konten personal harus terverifikasi.
+Mulai dari [setup lokal](local-a-to-z.md), [peta konteks](../../CONTEXT-MAP.md), dan [cara kerja harian](workflow.md). Dokumen ini menjelaskan cara mengubah fitur pada **struktur aktual**. Sebelum mengedit, baca [standar kode](../agents/coding-standards.md) dan brief terkait; konten personal harus terverifikasi.
 
 ## Siklus perubahan satu fitur
 
