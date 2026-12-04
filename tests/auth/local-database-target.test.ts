@@ -13,7 +13,7 @@ const verifyLocalDatabaseTarget = (): void => {
 
   const remoteProvision = spawnSync(
     'bun',
-    ['--env-file=../portfolio-wave2.env', 'run', 'scripts/auth/provision-owner.ts'],
+    ['--env-file=.env.local', 'run', 'scripts/auth/provision-owner.ts'],
     {
       cwd: process.cwd(),
       encoding: 'utf8',
@@ -28,6 +28,25 @@ const verifyLocalDatabaseTarget = (): void => {
   assert.equal(remoteProvision.status, 1)
   assert.match(remoteProvisionOutput, /Owner provisioning failed\./)
   assert.equal(remoteProvisionOutput.includes('db.example.invalid'), false)
+
+  const explicitTestTarget = spawnSync(
+    'bun',
+    [
+      '--env-file=.env.local',
+      '-e',
+      'process.stdout.write(new URL(process.env.DATABASE_URL_DEV ?? "").pathname)',
+    ],
+    {
+      cwd: process.cwd(),
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        DATABASE_URL_DEV: 'postgresql://probe@127.0.0.1:5432/andri_test',
+      },
+    },
+  )
+  assert.equal(explicitTestTarget.status, 0)
+  assert.equal(explicitTestTarget.stdout, '/andri_test')
 
   const invalidTargets = [
     'postgresql://portfolio@remote.example.invalid:5432/andri_dev',

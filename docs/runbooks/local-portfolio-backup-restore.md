@@ -5,7 +5,7 @@ Status: prosedur lokal untuk PostgreSQL serta upload filesystem. Bukan backup VP
 ## Prasyarat dan batasan
 
 - PostgreSQL Docker Compose lokal berjalan dari direktori proyek. Versi pada verifikasi Wave 8 adalah PostgreSQL 17.12 di image `postgres:17-alpine`; gunakan client dengan major version yang sama dengan server.
-- `DATABASE_URL_DEV`, `POSTGRES_USER`, `POSTGRES_DB`, dan `UPLOAD_DIR_DEV` disimpan dalam file env privat `../portfolio-wave2.env` atau environment lokal yang tidak dilacak Git. Jangan mencetak file tersebut atau menaruh nilai credential di argumen command, log, manifest, atau laporan.
+- `DATABASE_URL_DEV`, `POSTGRES_USER`, `POSTGRES_DB`, dan `UPLOAD_DIR_DEV` disimpan dalam `.env.local` privat di root repo atau environment lokal yang tidak dilacak Git. File harus bermode `0600`. Jangan mencetak file tersebut atau menaruh nilai credential di argumen command, log, manifest, atau laporan.
 - Tentukan lokasi backup privat di luar repo, misalnya `/secure/backups/andri-cv/<timestamp>`. Buat direktori dengan mode `0700`, berkas dengan mode `0600`, dan pastikan disk backup terenkripsi serta tidak disinkronkan ke repo.
 - Hentikan dev server, worker, atau proses admin lain selama backup agar perubahan konten dan file tidak berjalan bersamaan. Backup database dan upload sebagai satu pasangan snapshot.
 
@@ -20,7 +20,7 @@ BACKUP_DIR=/secure/backups/andri-cv/$(date -u +%Y%m%dT%H%M%SZ)
 UPLOAD_ROOT=/absolute/path/configured/as/UPLOAD_DIR_DEV
 mkdir -m 700 -p "$BACKUP_DIR"
 
-docker compose --env-file ../portfolio-wave2.env exec -T postgres sh -ceu \
+docker compose --env-file .env.local exec -T postgres sh -ceu \
   'pg_dump --format=custom --no-owner --username "$POSTGRES_USER" --dbname "$POSTGRES_DB"' \
   > "$BACKUP_DIR/database.dump"
 tar --create --gzip --numeric-owner --acls --xattrs \
@@ -31,7 +31,7 @@ chmod 600 "$BACKUP_DIR/database.dump" "$BACKUP_DIR/uploads.tar.gz"
   printf 'git='; git rev-parse HEAD
   printf 'migration_journal_sha256='; sha256sum drizzle/meta/_journal.json
   printf 'bun='; bun --version
-  printf 'postgres_client='; docker compose --env-file ../portfolio-wave2.env exec -T postgres pg_dump --version
+  printf 'postgres_client='; docker compose --env-file .env.local exec -T postgres pg_dump --version
   printf 'backup_utc='; date -u +%Y-%m-%dT%H:%M:%SZ
   sha256sum "$BACKUP_DIR/database.dump" "$BACKUP_DIR/uploads.tar.gz"
 } > "$BACKUP_DIR/manifest.txt"
@@ -46,9 +46,9 @@ Simpan seluruh direktori sebagai satu unit. Periksa manifest dan ukuran berkas t
 2. Buat nama database scratch yang unik melalui sesi `psql` ke service lokal dengan role yang sama. Jangan menyisipkan password pada command line. Contoh nama: `andri_restore_check`.
 
    ```sh
-   docker compose --env-file ../portfolio-wave2.env exec -T postgres sh -ceu \
+   docker compose --env-file .env.local exec -T postgres sh -ceu \
      'createdb --username "$POSTGRES_USER" andri_restore_check'
-   docker compose --env-file ../portfolio-wave2.env exec -T postgres sh -ceu \
+   docker compose --env-file .env.local exec -T postgres sh -ceu \
      'pg_restore --no-owner --exit-on-error --username "$POSTGRES_USER" --dbname andri_restore_check' \
      < "$BACKUP_DIR/database.dump"
    ```

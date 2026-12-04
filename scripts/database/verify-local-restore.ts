@@ -160,7 +160,7 @@ const verifyLocalRestore = async () => {
     throw new Error('POSTGRES_USER is required for the local restore verification.')
   const containerId = execFileSync(
     'docker',
-    ['compose', '--env-file', '../portfolio-wave2.env', 'ps', '-q', 'postgres'],
+    ['compose', '--env-file', '.env.local', 'ps', '-q', 'postgres'],
     { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
   ).trim()
   if (!containerId) throw new Error('The local PostgreSQL Docker Compose service is not running.')

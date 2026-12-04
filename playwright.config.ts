@@ -7,7 +7,7 @@ const databaseUrlTest = process.env.DATABASE_URL_TEST
 
 if (!databaseUrlTest) {
   throw new Error(
-    'DATABASE_URL_TEST is required. Set it in ../portfolio-wave2.env before running Playwright API tests.',
+    'DATABASE_URL_TEST is required. Set it in .env.local before running Playwright API tests.',
   )
 }
 

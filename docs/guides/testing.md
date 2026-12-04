@@ -15,7 +15,7 @@ bun run db:migrate:test
 bunx playwright install chromium
 ```
 
-Pastikan `../portfolio-wave2.env` berisi `DATABASE_URL_TEST` yang menunjuk **andri_test** dan `UPLOAD_DIR_TEST` berbeda dari upload dev; lihat [setup env](local-a-to-z.md). Database test dapat diubah oleh suite. Jangan isi dengan data pribadi. Pastikan port 3000, 3001, 3002, 3003 bebas.
+Pastikan `.env.local` berisi `DATABASE_URL_TEST` yang menunjuk **andri_test** dan `UPLOAD_DIR_TEST` berbeda dari upload dev; lihat [setup env](local-a-to-z.md). Database test dapat diubah oleh suite. Jangan isi dengan data pribadi. Pastikan port 3000, 3001, 3002, 3003 bebas.
 
 ## Jalankan gate lengkap
 
@@ -55,7 +55,7 @@ Plugin MCP dapat membuka halaman dan membantu mengecek layout, jaringan, console
 
 ### Melihat browser otomatisasi
 
-**Playwright MCP:** menurut [dokumentasi resmi MCP](https://playwright.dev/mcp/introduction), browser dibuka dalam mode **headed** secara default. Nyalakan aplikasi lokal dengan `bun --env-file=../portfolio-wave2.env --bun run dev --host 127.0.0.1`, lalu minta agent: “Gunakan Playwright MCP, buka `http://127.0.0.1:3000/id`, klik navigasi proyek, periksa tampilan desktop dan mobile, serta laporkan console/network error.” Agent memakai `browser_navigate`, snapshot, klik, resize, dan screenshot; pada mesin dengan display, jendela browser otomatisasi dapat terlihat. Jangan menambahkan opsi `--headless` pada konfigurasi MCP jika ingin melihat jendela. Bila MCP berjalan pada worker/mesin lain atau tanpa display, jendelanya mungkin tidak muncul pada layar komputer Anda; lihat [opsi server headed terpisah](https://playwright.dev/mcp/configuration/options).
+**Playwright MCP:** menurut [dokumentasi resmi MCP](https://playwright.dev/mcp/introduction), browser dibuka dalam mode **headed** secara default. Nyalakan aplikasi lokal dengan `bun run dev --host 127.0.0.1`, lalu minta agent: “Gunakan Playwright MCP, buka `http://127.0.0.1:3000/id`, klik navigasi proyek, periksa tampilan desktop dan mobile, serta laporkan console/network error.” Agent memakai `browser_navigate`, snapshot, klik, resize, dan screenshot; pada mesin dengan display, jendela browser otomatisasi dapat terlihat. Jangan menambahkan opsi `--headless` pada konfigurasi MCP jika ingin melihat jendela. Bila MCP berjalan pada worker/mesin lain atau tanpa display, jendelanya mungkin tidak muncul pada layar komputer Anda; lihat [opsi server headed terpisah](https://playwright.dev/mcp/configuration/options).
 
 **Playwright Test (`bun run test:api`):** suite tersimpan di `tests/api/` berjalan **headless** secara default; ini berbeda dari MCP. [Playwright Test](https://playwright.dev/docs/running-tests) mendukung `--headed` untuk melihat browser bergerak dan `--ui` untuk menelusuri langkah/trace. Wrapper `scripts/auth/run-playwright.ts` saat ini tidak meneruskan argumen itu ke CLI. Untuk debug satu sesi yang terlihat **tanpa melewati seed dan isolasi database test**, hentikan dev server pribadi lalu jalankan `PWDEBUG=1 bun run test:api`; ini membuka Playwright Inspector dalam mode headed dan dapat berhenti pada langkah debugging, sehingga bukan playback otomatis biasa. Untuk playback headed/`--ui` yang aman dan nyaman di repo ini, tukang perlu menambah penerusan opsi pada wrapper sambil mempertahankan seeding, `OWNER_USER_ID` test, dan pemisahan `andri_test`/upload test. Jangan menjalankan `bunx playwright test --headed` langsung pada repo ini tanpa menyiapkan isolasi yang sama.
 

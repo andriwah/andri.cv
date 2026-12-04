@@ -10,9 +10,7 @@ Panduan ini mengikuti script yang ada pada 4 Desember 2026. Semua perintah dijal
 4. Port `127.0.0.1:5432` untuk PostgreSQL dan `127.0.0.1:3000` untuk web. Suite Playwright juga memakai `3001`–`3003`.
 5. Browser Chromium untuk tes browser: `bunx playwright install chromium` setelah dependency terpasang. Pada Linux baru mungkin perlu dependency sistem tambahan yang diminta Playwright.
 
-Saat ini repo sudah mempunyai `.env.example`. File aktif yang diharapkan script adalah **`../portfolio-wave2.env`**, satu tingkat di atas repo dan tidak dilacak Git. Jangan membuat `.env` dalam repo lalu berharap script yang mengacu ke path eksternal membacanya.
-
-Pada checkout ini path absolutnya `/home/andriwah/craft/portfolio-wave2.env`. Cek dengan `ls -l ../portfolio-wave2.env` dari root repo. Jika file sudah ada, lanjut ke pemeriksaan nilai pada langkah 2; jika tidak ada, buat dari template. Perintah Docker yang benar adalah `bun run db:up` atau bentuk langsung `docker compose --env-file ../portfolio-wave2.env up -d`.
+File aktif adalah **`.env.local` di root repo**, diabaikan Git. Semua command pada panduan ini dijalankan dari root repo agar path relatif konsisten. Di checkout Andri, file env lama di folder induk hanya menjadi sumber salinan satu kali; setelah disalin, script/runtime memakai `.env.local`.
 
 ## 1. Install dependency
 
@@ -24,14 +22,24 @@ bun install --frozen-lockfile
 
 ## 2. Siapkan env lokal
 
-Jika **belum** ada `../portfolio-wave2.env`:
+Pada checkout Andri yang masih memiliki env lama di folder induk, salin satu kali **hanya jika `.env.local` belum ada**:
 
 ```bash
-cp .env.example ../portfolio-wave2.env
-chmod 600 ../portfolio-wave2.env
+if [ ! -e .env.local ]; then
+  (umask 077; set -C; cat ../portfolio-wave2.env > .env.local)
+fi
+chmod 600 .env.local
 ```
 
-Jika file itu **sudah ada**, jangan timpa. Buka di editor lokal dan cocokkan kunci di tabel berikut dengan `.env.example`. Jangan kirim isinya ke chat, commit, screenshot, atau log.
+Pada mesin baru, buat file dari template tanpa rahasia:
+
+```bash
+umask 077
+cp .env.example .env.local
+chmod 600 .env.local
+```
+
+Jika `.env.local` sudah ada, jangan timpa. Buka melalui editor lokal dan cocokkan kunci di tabel berikut dengan `.env.example`. Jangan kirim isinya ke chat, commit, screenshot, atau log. Pastikan `stat -c '%a' .env.local` menampilkan `600`; Git mengabaikannya.
 
 | Kunci                  | Isi untuk development lokal                                                                                  | Dipakai oleh                                 |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
@@ -50,13 +58,13 @@ Jika file itu **sudah ada**, jangan timpa. Buka di editor lokal dan cocokkan kun
 
 Contoh lengkap dengan placeholder ada di [`.env.example`](../../.env.example). Ganti password dan secret sebelum menjalankan. Jika username/password mengandung karakter URL seperti `@`, `:`, `/`, `#`, gunakan percent encoding pada bagian URL. `POSTGRES_PASSWORD` sendiri tetap password aslinya.
 
-**Keadaan checkout saat panduan ini ditulis:** file env eksternal sudah ada dan kredensial/URL/secret terisi; `OWNER_USER_ID`, kedua `UPLOAD_DIR_*`, `SITE_ORIGIN`, dan `SEO_INDEXING_ENABLED` belum ada. Tambahkan keempat nilai non-owner dari `.env.example` agar konfigurasi eksplisit; upload dan SEO punya fallback lokal dalam kode. `OWNER_USER_ID` harus diisi setelah provision. Status ini bisa berubah setelah Anda mengedit env.
+**Keadaan checkout saat panduan ini ditulis:** env lama telah disalin ke `.env.local`; target URL tetap lokal `andri_dev` dan `andri_test`. `OWNER_USER_ID` belum terpasang; kedua `UPLOAD_DIR_*`, `SITE_ORIGIN`, dan `SEO_INDEXING_ENABLED` dapat ditambahkan dari `.env.example` agar konfigurasi eksplisit. Upload dan SEO punya fallback lokal dalam kode. Status ini bisa berubah setelah Anda mengedit env.
 
 ## 3. Jalankan PostgreSQL dan migrasi
 
 ```bash
 bun run db:up
-docker compose --env-file ../portfolio-wave2.env ps
+docker compose --env-file .env.local ps
 bun run db:migrate
 bun run db:migrate:test
 ```
@@ -64,7 +72,7 @@ bun run db:migrate:test
 `db:up` menjalankan PostgreSQL 17 di `127.0.0.1:5432`; pada **volume baru**, `docker/postgres/init-test-db.sh` membuat `andri_test`. `db:migrate` memigrasikan `andri_dev`; `db:migrate:test` memigrasikan `andri_test`. Untuk instalasi lama yang volumenya dibuat sebelum init script ini, `andri_test` mungkin belum ada. Jika migrasi test gagal karena database belum ada, buat **hanya** database test melalui container, lalu ulangi migrasi:
 
 ```bash
-docker compose --env-file ../portfolio-wave2.env exec -T postgres sh -ceu 'createdb --username "$POSTGRES_USER" --owner="$POSTGRES_USER" andri_test'
+docker compose --env-file .env.local exec -T postgres sh -ceu 'createdb --username "$POSTGRES_USER" --owner="$POSTGRES_USER" andri_test'
 bun run db:migrate:test
 ```
 
@@ -80,14 +88,14 @@ Lakukan hanya sekali untuk database `andri_dev` kosong:
 bun run auth:provision-owner
 ```
 
-Masukkan email pemilik dan password melalui prompt terminal tersembunyi. Password minimal 12 karakter menurut konfigurasi Better Auth. Script membatasi tujuan ke PostgreSQL loopback port 5432/database `andri_dev`. Setelah berhasil, script menampilkan **ID user**, bukan password. Salin ID itu ke `OWNER_USER_ID` di `../portfolio-wave2.env`; jangan menyalin seluruh output env ke repo. Bila owner sudah ada dengan email yang sama, script mengembalikan ID lama. Registrasi publik aplikasi tetap nonaktif.
+Masukkan email pemilik dan password melalui prompt terminal tersembunyi. Password minimal 12 karakter menurut konfigurasi Better Auth. Script membatasi tujuan ke PostgreSQL loopback port 5432/database `andri_dev`. Setelah berhasil, script menampilkan **ID user**, bukan password. Salin ID itu ke `OWNER_USER_ID` di `.env.local`; jangan menyalin seluruh output env ke repo. Bila owner sudah ada dengan email yang sama, script mengembalikan ID lama. Registrasi publik aplikasi tetap nonaktif.
 
 Tanpa `OWNER_USER_ID`, login mungkin mengenali akun tetapi seluruh akses admin akan ditolak sebagai non-owner. Jika lupa password lokal, jalankan `bun run auth:recover-owner` setelah ID terpasang; skrip meminta password baru dua kali dan mencabut sesi lama.
 
 ## 5. Jalankan web
 
 ```bash
-bun --env-file=../portfolio-wave2.env --bun run dev --host 127.0.0.1
+bun run dev --host 127.0.0.1
 ```
 
 Buka **`http://127.0.0.1:3000`**, sama persis dengan `BETTER_AUTH_URL` dan `SITE_ORIGIN`; hindari mencampur `localhost` dengan `127.0.0.1` untuk sesi/cookie. TanStack/Paraglide menangani URL bahasa: `http://127.0.0.1:3000/id` dan `/en`. Coba `http://127.0.0.1:3000/api/health`: respons sehat berarti app dapat menjangkau database. Buka `/login` untuk admin.
@@ -137,14 +145,14 @@ bun run build
 | `auth:provision-owner`, `auth:recover-owner`   | Buat akun pemilik lokal atau reset password pemilik lokal dengan prompt tersembunyi.                                   |
 | `media:cleanup-orphans`                        | Pemeliharaan file media lokal yang tidak direferensikan; baca skrip dan backup terlebih dahulu.                        |
 
-Script database/auth/media memakai `../portfolio-wave2.env` secara internal sesuai `package.json`; `dev` dan `preview` harus diberi env secara eksplisit. Semua script dijalankan dari root repo.
+Script Bun yang membutuhkan konfigurasi (`dev`, `build`, `preview`, database, auth, media, dan test) memuat `.env.local` secara eksplisit di `package.json`. Script test mewariskan env test yang sudah dipaksa ke proses anak; nilai `DATABASE_URL_DEV` di child tetap menuju `andri_test`. Perintah Docker Compose langsung harus memakai `--env-file .env.local`. Semua script dijalankan dari root repo.
 
 ## 10. Jika gagal
 
 | Gejala                                     | Periksa/tindakan                                                                                                                                         |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL_DEV is required`             | Jalankan web dengan `bun --env-file=../portfolio-wave2.env ...`, bukan `bun run dev` tanpa env.                                                          |
-| Database connection error                  | `docker compose --env-file ../portfolio-wave2.env ps`; cek port, user/password/URL, status container, dan apakah volume memakai password lama.           |
+| `DATABASE_URL_DEV is required`             | Pastikan `.env.local` ada di root repo dan jalankan `bun run dev --host 127.0.0.1`.                                                                      |
+| Database connection error                  | `docker compose --env-file .env.local ps`; cek port, user/password/URL, status container, dan apakah volume memakai password lama.                       |
 | `andri_test` tidak ada                     | Volume mungkin dibuat sebelum init script; buat DB test terpisah, lalu `bun run db:migrate:test`.                                                        |
 | Login berhasil tetapi admin ditolak        | `OWNER_USER_ID` belum terisi atau tidak sama dengan ID hasil provision. Restart server setelah mengubah env.                                             |
 | Cookie/login tidak bertahan                | Akses web memakai origin yang sama dengan `BETTER_AUTH_URL` (`127.0.0.1`, bukan campuran `localhost`).                                                   |

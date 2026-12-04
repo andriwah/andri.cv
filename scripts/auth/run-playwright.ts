@@ -34,7 +34,7 @@ const main = async (): Promise<void> => {
 
   const seededAccounts = await runCommand(
     'bun',
-    ['--env-file=../portfolio-wave2.env', 'run', 'scripts/auth/seed-test-accounts.ts'],
+    ['run', 'scripts/auth/seed-test-accounts.ts'],
     isolatedEnvironment,
     true,
   )

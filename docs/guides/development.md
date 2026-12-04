@@ -43,7 +43,7 @@ Mulai dari [setup lokal](local-a-to-z.md), [peta konteks](../../CONTEXT-MAP.md),
 ## Perintah kerja cepat
 
 ```bash
-bun --env-file=../portfolio-wave2.env --bun run dev --host 127.0.0.1
+bun run dev --host 127.0.0.1
 bun run i18n:compile
 bun run db:generate
 bun run db:migrate

@@ -46,31 +46,31 @@ Root repo `.` memuat konfigurasi dan folder di bawah ini. `src/` adalah source a
 
 Rincian `.tools/` yang diabaikan Git: `.tools/bin/` menampung binary RTK; `.tools/tokeneconomizer/` menampung bundle upstream agent; `.tools/state/rtk/` dan `.tools/state/tokeneconomizer/` menampung state/log agent. `.tools/state/uploads/dev/` dan `.tools/state/uploads/test/` menyimpan byte media runtime yang harus terpisah. `.tools/state/wave-8/`, `.tools/state/wave-8-restore/`, dan `.tools/state/wave-9/` adalah bukti/scratch audit sebelumnya; periksa sebelum cleanup karena dapat berisi screenshot atau data hasil restore.
 
-Di luar repo, `../portfolio-wave2.env` adalah file konfigurasi aktif berisi rahasia. PostgreSQL disimpan dalam Docker named volume `postgres_data`, bukan di folder repo. `db:down` mempertahankan volume; `docker compose down -v` menghapusnya.
+`.env.local` di root repo adalah file konfigurasi aktif berisi rahasia; file ini diabaikan Git dan harus bermode `0600`. PostgreSQL disimpan dalam Docker named volume `postgres_data`, bukan di folder repo. `db:down` mempertahankan volume; `docker compose down -v` menghapusnya.
 
 `docs/agents/tooling.md` dan `docs/agents/tooling-lock.json` adalah catatan/pin sumber tool agent lokal yang diabaikan Git pada checkout ini; keduanya bukan konfigurasi runtime web.
 
-| File                   | Arti dan cara mengubah                                                                                                                 |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `package.json`         | Daftar dependency dan script resmi. Ubah saat menambah paket/perintah, lalu perbarui `bun.lock`.                                       |
-| `bun.lock`             | Resolusi dependency Bun; generated oleh install/add, dilacak Git. Jangan edit manual.                                                  |
-| `.env.example`         | Template semua kunci yang diperlukan lokal; boleh dilacak, **tanpa rahasia nyata**. File aktif di luar repo: `../portfolio-wave2.env`. |
-| `.gitignore`           | Menentukan source vs artefak/rahasia yang tidak dilacak. `AGENTS.md`, `RTK.md`, beberapa tooling lokal juga diabaikan.                 |
-| `.prettierrc.json`     | Single quote, tanpa semicolon, lebar 100, dan aturan format lain.                                                                      |
-| `.prettierignore`      | Mengecualikan generated route tree, Paraglide/cache, dan SQL/snapshot Drizzle dari formatting.                                         |
-| `eslint.config.js`     | Konfigurasi TanStack ESLint dan pengecualian source generated/tooling; beberapa aturan diatur khusus proyek.                           |
-| `tsconfig.json`        | TypeScript strict, alias `#/*` dan `@/*`, target ES2022, `noEmit`.                                                                     |
-| `tsr.config.json`      | Target React untuk generator TanStack Router.                                                                                          |
-| `vite.config.ts`       | Plugin Paraglide, TanStack Start, React, Tailwind; pola URL `/id` dan `/en`; entry server.                                             |
-| `drizzle.config.ts`    | Dialek PostgreSQL, lokasi schema/migrasi, membaca `DATABASE_URL_DEV`. Hanya jalankan dengan env benar.                                 |
-| `playwright.config.ts` | Lokasi tes, 1 worker, base URL, empat server test, pemisahan upload dan DB.                                                            |
-| `docker-compose.yml`   | PostgreSQL 17 lokal, port loopback, healthcheck, named volume, init script test DB.                                                    |
-| `components.json`      | Konfigurasi CLI shadcn: gaya base-nova, alias path, CSS Tailwind, ikon Lucide.                                                         |
-| `README.md`            | Ringkasan singkat setup dan keputusan historis; panduan lengkap ada di `docs/guides/`.                                                 |
-| `CONTEXT-MAP.md`       | Navigasi arsitektur aktual dan tautan ke seluruh panduan.                                                                              |
-| `AGENTS.md`            | Aturan kerja agent lokal; saat ini ignored oleh Git. Tidak mengubah runtime web.                                                       |
-| `RTK.md`               | Integrasi output command RTK untuk agent; saat ini ignored oleh Git.                                                                   |
-| `prompt.txt`           | Catatan/prompt lokal yang diabaikan Git; bukan konfigurasi aplikasi. Perlakukan sebagai data pribadi.                                  |
+| File                   | Arti dan cara mengubah                                                                                                                         |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `package.json`         | Daftar dependency dan script resmi. Ubah saat menambah paket/perintah, lalu perbarui `bun.lock`.                                               |
+| `bun.lock`             | Resolusi dependency Bun; generated oleh install/add, dilacak Git. Jangan edit manual.                                                          |
+| `.env.example`         | Template semua kunci yang diperlukan lokal; boleh dilacak, **tanpa rahasia nyata**. Salin ke `.env.local` di root repo untuk penggunaan aktif. |
+| `.gitignore`           | Menentukan source vs artefak/rahasia yang tidak dilacak. `AGENTS.md`, `RTK.md`, beberapa tooling lokal juga diabaikan.                         |
+| `.prettierrc.json`     | Single quote, tanpa semicolon, lebar 100, dan aturan format lain.                                                                              |
+| `.prettierignore`      | Mengecualikan generated route tree, Paraglide/cache, dan SQL/snapshot Drizzle dari formatting.                                                 |
+| `eslint.config.js`     | Konfigurasi TanStack ESLint dan pengecualian source generated/tooling; beberapa aturan diatur khusus proyek.                                   |
+| `tsconfig.json`        | TypeScript strict, alias `#/*` dan `@/*`, target ES2022, `noEmit`.                                                                             |
+| `tsr.config.json`      | Target React untuk generator TanStack Router.                                                                                                  |
+| `vite.config.ts`       | Plugin Paraglide, TanStack Start, React, Tailwind; pola URL `/id` dan `/en`; entry server.                                                     |
+| `drizzle.config.ts`    | Dialek PostgreSQL, lokasi schema/migrasi, membaca `DATABASE_URL_DEV`. Hanya jalankan dengan env benar.                                         |
+| `playwright.config.ts` | Lokasi tes, 1 worker, base URL, empat server test, pemisahan upload dan DB.                                                                    |
+| `docker-compose.yml`   | PostgreSQL 17 lokal, port loopback, healthcheck, named volume, init script test DB.                                                            |
+| `components.json`      | Konfigurasi CLI shadcn: gaya base-nova, alias path, CSS Tailwind, ikon Lucide.                                                                 |
+| `README.md`            | Ringkasan singkat setup dan keputusan historis; panduan lengkap ada di `docs/guides/`.                                                         |
+| `CONTEXT-MAP.md`       | Navigasi arsitektur aktual dan tautan ke seluruh panduan.                                                                                      |
+| `AGENTS.md`            | Aturan kerja agent lokal; saat ini ignored oleh Git. Tidak mengubah runtime web.                                                               |
+| `RTK.md`               | Integrasi output command RTK untuk agent; saat ini ignored oleh Git.                                                                           |
+| `prompt.txt`           | Catatan/prompt lokal yang diabaikan Git; bukan konfigurasi aplikasi. Perlakukan sebagai data pribadi.                                          |
 
 ## File konfigurasi di subfolder
 
@@ -92,6 +92,6 @@ Di luar repo, `../portfolio-wave2.env` adalah file konfigurasi aktif berisi raha
 
 - **Edit manual:** source `src/` selain generated, `messages/`, schema, config, dokumen, tes.
 - **Review sebelum commit:** SQL/snapshot migrasi, `bun.lock`, perubahan format besar, `git status --short`.
-- **Jangan commit:** `../portfolio-wave2.env`, `.env` berisi credential, `.tools/state/`, upload, log/screenshot MCP, `node_modules`, `dist`, hasil tes.
+- **Jangan commit:** `.env.local`, `.env` berisi credential, `.tools/state/`, upload, log/screenshot MCP, `node_modules`, `dist`, hasil tes.
 - **Jangan edit manual:** `src/paraglide/`, `src/routeTree.gen.ts`, `.tanstack/tmp/`, `node_modules`, `dist`.
 - **Jangan hapus tanpa backup:** volume PostgreSQL Docker, direktori upload dev, backup privat di luar repo.

@@ -20,7 +20,7 @@ Panduan ini menjawab **apa yang dilakukan setiap hari dan urutannya**. Ia meleng
 ## Sesi kerja manual: dari mulai sampai selesai
 
 1. **Periksa posisi.** Jalankan `git status --short --branch` dan `git log -1 --oneline`. Ketahui perubahan yang sudah ada sebelum mengedit. Baca handoff/audit wave aktif bila bekerja bersama tukang/mandor. Jangan menimpa perubahan orang lain.
-2. **Nyalakan lingkungan.** Pastikan env eksternal siap, `bun run db:up`, lalu jalankan `bun --env-file=../portfolio-wave2.env --bun run dev --host 127.0.0.1`. Migrasi dev/test dijalankan saat setup pertama atau setelah schema berubah, bukan setiap refresh halaman.
+2. **Nyalakan lingkungan.** Pastikan `.env.local` tersedia di root repo, jalankan `bun run db:up`, lalu `bun run dev --host 127.0.0.1`. Migrasi dev/test dijalankan saat setup pertama atau setelah schema berubah, bukan setiap refresh halaman.
 3. **Tetapkan hasil yang dapat dilihat.** Catat route/halaman/endpoint yang berubah, perilaku sukses, kondisi kosong/gagal, bahasa ID/EN, akses owner, dan dampak SEO/media. Untuk konten pribadi, verifikasi fakta serta izin publikasi.
 4. **Ikuti jalur kode.** Mulai dari route, lanjut ke komponen atau server modul, schema Zod, database/integrasi bila relevan. Letakkan operasi data di server dan state UI lokal di komponen. Gunakan tipe konkret, named arrow function, dan `try/catch` pada batas operasi yang benar.
 5. **Kerjakan satu alur utuh.** Misalnya field baru harus muncul di editor, tervalidasi di server, tersimpan, tampil di preview dan publikasi, ada di kedua locale bila relevan, serta tertutup dari pembaca publik sebelum publish.
@@ -31,7 +31,7 @@ Panduan ini menjawab **apa yang dilakukan setiap hari dan urutannya**. Ia meleng
 
 Saat inventaris ini dibuat, `.github/workflows/` belum memiliki workflow CI. Karena itu gate di langkah 6 harus dijalankan lokal; jangan menganggap push atau commit akan otomatis menjalankan tes.
 
-Tiga batas operasional saat ini: nama/path `../portfolio-wave2.env` tertanam pada beberapa script; `test:api` menjalankan suite penuh karena wrapper belum meneruskan filter tes; dan database baru tidak memiliki seed konten portfolio pribadi. Jika nanti ingin mengubah ketiganya, jadikan pekerjaan tukang terpisah dengan tes dan audit, bukan mengasumsikan panduan ini sudah menyediakan otomasi tersebut.
+Tiga batas operasional saat ini: file env aktif adalah `.env.local` dan harus disiapkan di setiap checkout; `test:api` menjalankan suite penuh karena wrapper belum meneruskan filter tes; dan database baru tidak memiliki seed konten portfolio pribadi. Jika nanti ingin mengubah dua batas terakhir, jadikan pekerjaan tukang terpisah dengan tes dan audit, bukan mengasumsikan panduan ini sudah menyediakan otomasi tersebut.
 
 ## Jejak satu request: publik dan admin
 
