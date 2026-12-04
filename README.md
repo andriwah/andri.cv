@@ -11,6 +11,10 @@ Panduan manual lengkap: [CONTEXT-MAP.md](CONTEXT-MAP.md) → [setup lokal A–Z]
 
 ## Local development
 
+File env aktif pada checkout ini adalah `/home/andriwah/craft/portfolio-wave2.env`, **di luar folder repo**. Periksa keberadaannya dengan `ls -l ../portfolio-wave2.env`. Jika belum ada pada mesin lain, ikuti [setup env](docs/guides/local-a-to-z.md#2-siapkan-env-lokal) terlebih dahulu. Jangan menimpa file yang sudah ada.
+
+Jalankan dari root repo:
+
 ```bash
 bun install --frozen-lockfile
 bun run db:up
@@ -18,7 +22,7 @@ bun run db:migrate
 bun --env-file=../portfolio-wave2.env --bun run dev --host 127.0.0.1
 ```
 
-Siapkan `../portfolio-wave2.env` dari `.env.example` **sebelum** perintah di atas; lihat [setup lokal A–Z](docs/guides/local-a-to-z.md) untuk penggantian secret, migrasi test, dan provision owner. Aplikasi berjalan di http://127.0.0.1:3000. Route files live in `src/routes`; TanStack Router generates `src/routeTree.gen.ts` during development/build.
+Docker Compose memakai env eksternal itu melalui script `db:up`; `db:migrate` menerapkan skema. Aplikasi berjalan di http://127.0.0.1:3000. Lihat [setup lokal A–Z](docs/guides/local-a-to-z.md) untuk migrasi test dan provision owner. Route files live in `src/routes`; TanStack Router generates `src/routeTree.gen.ts` during development/build.
 
 ## Local PostgreSQL
 

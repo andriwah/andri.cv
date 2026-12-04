@@ -12,6 +12,8 @@ Panduan ini mengikuti script yang ada pada 4 Desember 2026. Semua perintah dijal
 
 Saat ini repo sudah mempunyai `.env.example`. File aktif yang diharapkan script adalah **`../portfolio-wave2.env`**, satu tingkat di atas repo dan tidak dilacak Git. Jangan membuat `.env` dalam repo lalu berharap script yang mengacu ke path eksternal membacanya.
 
+Pada checkout ini path absolutnya `/home/andriwah/craft/portfolio-wave2.env`. Cek dengan `ls -l ../portfolio-wave2.env` dari root repo. Jika file sudah ada, lanjut ke pemeriksaan nilai pada langkah 2; jika tidak ada, buat dari template. Perintah Docker yang benar adalah `bun run db:up` atau bentuk langsung `docker compose --env-file ../portfolio-wave2.env up -d`.
+
 ## 1. Install dependency
 
 ```bash
