@@ -79,13 +79,16 @@ const PublicProjectPage = () => {
   if (data.state !== 'ready')
     return (
       <div className="editorial-shell mx-auto w-full max-w-[1512px] px-[clamp(1.25rem,5.1vw,5rem)] max-[420px]:px-4">
+        <a className="skip-link" href="#main-content">
+          {m.skip_to_content({}, { locale: data.locale })}
+        </a>
         <PublicNavigation
           locale={data.locale}
           activePage="project"
           hasContact={false}
           contactHref={`/${data.locale}/about#contact`}
         />
-        <main className="py-16">
+        <main id="main-content" className="py-16">
           <p role={data.state === 'unavailable' ? 'alert' : undefined}>
             {data.state === 'unavailable'
               ? m.project_server_error({}, { locale: data.locale })
@@ -111,6 +114,9 @@ const PublicProjectPage = () => {
   }
   return (
     <div className="editorial-shell mx-auto w-full max-w-[1512px] px-[clamp(1.25rem,5.1vw,5rem)] max-[420px]:px-4">
+      <a className="skip-link" href="#main-content">
+        {m.skip_to_content({}, { locale })}
+      </a>
       <PublicNavigation
         locale={locale}
         activePage="project"
@@ -118,7 +124,7 @@ const PublicProjectPage = () => {
         contactHref={`/${locale}/about#contact`}
         languageHrefs={languageHrefs}
       />
-      <main className="mx-auto max-w-4xl pb-24 pt-20">
+      <main id="main-content" className="mx-auto max-w-4xl pb-24 pt-20">
         <article className="public-article mx-auto max-w-[800px]">
           <a href={`/${locale}/projects`} className="back-link no-underline">
             ← {m.project_back({}, { locale })}

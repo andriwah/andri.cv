@@ -1,6 +1,6 @@
 # Rencana induk rewrite portfolio Andri
 
-Status: keputusan teknis utama tercatat; Wave 8 lulus dan Wave 9 difokuskan pada regresi akhir lokal. Beberapa keputusan konten dan desain tetap menunggu brief Andri. Diperbarui 4 Desember 2026. Dokumen ini adalah titik awal tukang, bukan izin untuk langsung menghapus aplikasi lama.
+Status: keputusan teknis utama tercatat; Wave 9 regresi akhir lokal lulus. Beberapa keputusan konten dan brief motion tetap menunggu Andri. Diperbarui 4 Desember 2026. Dokumen ini adalah titik awal tukang, bukan izin untuk langsung menghapus aplikasi lama.
 
 ## Tujuan
 
@@ -77,6 +77,7 @@ Portfolio memakai konten terverifikasi. Jabatan saat ini: Officer Software Engin
 - [Handoff Wave 8](./wave-8-handoff.md): urutan dan hapus proyek, audit aksesibilitas/responsif/konten, serta verifikasi pemulihan data lokal sebelum motion.
 - [Audit Wave 8](./wave-8-audit.md): lulus setelah isolasi restore transaksi, tes error-save deterministik, audit browser/aksesibilitas, dan verifikasi restore lokal.
 - [Handoff Wave 9](./wave-9-handoff.md): regresi akhir aplikasi lokal; motion menunggu brief dan wave tersendiri.
+- [Audit Wave 9](./wave-9-audit.md): lulus setelah inspeksi build preview detail/editor dua bahasa, perbaikan skip link, gate, dan cleanup scratch.
 
 ## Batas peran dan status
 

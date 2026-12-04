@@ -196,6 +196,13 @@ test('project lifecycle isolates private drafts from bilingual published snapsho
   }
   await page.goto(`${appUrl}/id/projects/${idSlug}`)
   await expect(page.locator('html')).toHaveAttribute('lang', 'id')
+  await page.keyboard.press('Tab')
+  const skipLink = page.getByRole('link', { name: 'Langsung ke konten' })
+  await expect(skipLink).toBeFocused()
+  await expect(skipLink).toHaveAttribute('href', '#main-content')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(`${appUrl}/id/projects/${idSlug}#main-content`)
+  await expect(page.locator('main#main-content')).toHaveCount(1)
   await expect(page.getByRole('heading', { name: initial })).toBeVisible()
   await expect(page.getByText('Isi sintetis versi Indonesia.')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Beranda', exact: true })).toHaveAttribute(
