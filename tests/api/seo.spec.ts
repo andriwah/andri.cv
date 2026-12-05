@@ -351,8 +351,6 @@ test('published SEO, sitemap, noindex, and historical slug redirects follow snap
       for (const [path, locale] of [
         ['/id', 'id'],
         ['/en', 'en'],
-        ['/id/about', 'id'],
-        ['/en/about', 'en'],
         ['/id/projects', 'id'],
         ['/en/projects', 'en'],
       ] as const) {
@@ -435,14 +433,11 @@ test('published SEO, sitemap, noindex, and historical slug redirects follow snap
       const canonicalPathCases = [
         ['/id/', '/id', 'id'],
         ['/en/', '/en', 'en'],
-        ['/id/about/', '/id/about', 'id'],
-        ['/en/about/', '/en/about', 'en'],
         ['/id/projects/', '/id/projects', 'id'],
         ['/en/projects/', '/en/projects', 'en'],
         [`/id/projects/${idSlugOne}/`, `/id/projects/${idSlugOne}`, 'id'],
         [`/en/projects/${enSlugOne}/`, `/en/projects/${enSlugOne}`, 'en'],
         ['/', '/id', 'id'],
-        ['/about', '/id/about', 'id'],
         ['/projects', '/id/projects', 'id'],
         [`/projects/${idSlugOne}`, `/id/projects/${idSlugOne}`, 'id'],
       ] as const

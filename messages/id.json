@@ -6,7 +6,6 @@
   "projects_empty": "Belum ada proyek yang dipublikasikan.",
   "home_nav": "Beranda",
   "journal_nav": "Jurnal",
-  "about_nav": "Tentang",
   "contact_nav": "Mari Bicara",
   "navigation_open": "Buka navigasi",
   "navigation_close": "Tutup navigasi",
@@ -216,6 +215,5 @@
   "admin_seo_description": "Deskripsi SEO",
   "admin_seo_description_help": "Opsional, maksimal 160 karakter. Kosongkan untuk memakai ringkasan proyek.",
   "seo_home_fallback": "Portfolio Andri Wahyudi, Software Engineer di Pekanbaru, Indonesia.",
-  "seo_projects_fallback": "Pilihan proyek software engineering oleh Andri Wahyudi.",
-  "seo_about_title": "Tentang"
+  "seo_projects_fallback": "Pilihan proyek software engineering oleh Andri Wahyudi."
 }

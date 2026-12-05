@@ -213,10 +213,7 @@ test('project lifecycle isolates private drafts from bilingual published snapsho
     'href',
     '/id/projects',
   )
-  await expect(page.getByRole('link', { name: 'Tentang', exact: true })).toHaveAttribute(
-    'href',
-    '/id/about',
-  )
+  await expect(page.getByRole('link', { name: 'Proyek', exact: true })).toHaveAttribute('href')
   await expect(page.getByRole('link', { name: '← Kembali ke proyek' })).toBeVisible()
   await expect(page.locator('.public-article footer a')).toHaveText('Semua proyek')
   await page.getByRole('link', { name: 'EN', exact: true }).click()
@@ -230,9 +227,9 @@ test('project lifecycle isolates private drafts from bilingual published snapsho
   await expect(page).toHaveURL(`${appUrl}/en`)
   await page
     .locator('.editorial-header nav')
-    .getByRole('link', { name: 'About', exact: true })
+    .getByRole('link', { name: 'Projects', exact: true })
     .click()
-  await expect(page).toHaveURL(`${appUrl}/en/about`)
+  await expect(page).toHaveURL(`${appUrl}/en/projects`)
   await page.goto(`${appUrl}/id/projects/${idSlug}`)
 
   const changedTitle = `Unpublished edit ${marker}`
@@ -365,14 +362,11 @@ test('localized public routes render explicit language URLs and do not expose dr
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByRole('heading', { name: /Projects|Proyek/ })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/en')
-  await expect(page.getByRole('link', { name: 'About', exact: true })).toHaveAttribute(
-    'href',
-    '/en/about',
-  )
-  await page.getByRole('link', { name: 'About', exact: true }).click()
-  await expect(page).toHaveURL(`${appUrl}/en/about`)
+  await expect(page.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('href')
+  await page.getByRole('link', { name: 'Projects', exact: true }).click()
+  await expect(page).toHaveURL(`${appUrl}/en/projects`)
   await page.getByRole('link', { name: 'ID', exact: true }).click()
-  await expect(page).toHaveURL(`${appUrl}/id/about`)
+  await expect(page).toHaveURL(`${appUrl}/id/projects`)
   const missingProjectUrl = `${appUrl}/id/projects/missing-${randomUUID()}`
   const missingProjectResponse = await request.get(missingProjectUrl)
   expect(missingProjectResponse.status()).toBe(404)

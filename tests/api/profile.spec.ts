@@ -92,7 +92,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     expect((await request.get(`${appUrl}/en`)).status()).toBe(200)
     await clearPublication()
     for (const locale of ['id', 'en'] as const) {
-      for (const pagePath of ['', '/about']) {
+      for (const pagePath of ['']) {
         const unpublished = await request.get(`${appUrl}/${locale}${pagePath}`)
         expect(unpublished.status()).toBe(200)
         const unpublishedHtml = await unpublished.text()
@@ -116,8 +116,8 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
       '/id/projects',
     )
     await expect(
-      page.locator('.editorial-header nav').getByRole('link', { name: 'Tentang', exact: true }),
-    ).toHaveAttribute('href', '/id/about')
+      page.locator('.editorial-header nav').getByRole('link', { name: 'Proyek', exact: true }),
+    ).toHaveAttribute('href', '/id/projects')
     await expect(page.getByRole('link', { name: 'Mari Bicara', exact: true })).toHaveAttribute(
       'href',
       `mailto:${syntheticProfile.contact.email}`,
@@ -354,13 +354,10 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     await expect(page.locator('.editorial-facts-content')).toContainText(
       'August 2022–February 2023',
     )
-    await page.goto(`${appUrl}/id/about`)
+    await page.goto(`${appUrl}/id/projects`)
     await page.getByRole('link', { name: 'EN', exact: true }).click()
-    await expect(page).toHaveURL(`${appUrl}/en/about`)
-    await expect(page.getByRole('heading', { name: 'About Andri' })).toBeVisible()
-    await expect(page.locator('.editorial-about-page')).not.toContainText(
-      'Agustus 2022–Februari 2023',
-    )
+    await expect(page).toHaveURL(`${appUrl}/en/projects`)
+    await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible()
     await page.goto(`${appUrl}/admin/profile`)
     const changedIntro = 'draft-private-marker: this revision is not published yet.'
     await page.getByLabel(/Intro · ID/).fill(changedIntro)
@@ -446,7 +443,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     expect((await page.request.put(profileUrl, { data: sparseProfile })).status()).toBe(200)
     expect((await page.request.post(`${profileUrl}/publish`)).status()).toBe(200)
     for (const locale of ['id', 'en'] as const) {
-      for (const pagePath of ['', '/about']) {
+      for (const pagePath of ['']) {
         const sparsePublicPage = await request.get(`${appUrl}/${locale}${pagePath}`)
         const sparseHtml = await sparsePublicPage.text()
         expect(sparseHtml).not.toContain('href="#contact"')
@@ -469,7 +466,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
           await expect(educationRow).not.toContainText('·')
         } else {
           const educationSection = page
-            .locator('.editorial-about-page section')
+            .locator('.editorial-facts div')
             .filter({ has: page.getByRole('heading', { name: /Education|Pendidikan/ }) })
           const educationRow = educationSection.locator('p').first()
           await expect(educationRow).toContainText(expectedProgram)

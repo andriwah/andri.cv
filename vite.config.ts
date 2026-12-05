@@ -24,13 +24,6 @@ const config = defineConfig({
           ],
         },
         {
-          pattern: '/about',
-          localized: [
-            ['id', '/id/about'],
-            ['en', '/en/about'],
-          ],
-        },
-        {
           pattern: '/projects',
           localized: [
             ['id', '/id/projects'],

@@ -10,8 +10,6 @@ import { readSeoConfig } from './seo-config.server'
 const staticPages = [
   { locale: 'id', path: '/id', page: 'home' },
   { locale: 'en', path: '/en', page: 'home' },
-  { locale: 'id', path: '/id/about', page: 'about' },
-  { locale: 'en', path: '/en/about', page: 'about' },
   { locale: 'id', path: '/id/projects', page: 'projects' },
   { locale: 'en', path: '/en/projects', page: 'projects' },
 ] as const

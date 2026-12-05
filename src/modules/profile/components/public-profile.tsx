@@ -26,7 +26,7 @@ const ProfileContact = ({
     return null
   return (
     <section
-      className="editorial-contact grid grid-cols-[minmax(10rem,0.8fr)_minmax(0,1.2fr)] gap-12 border-b border-editorial-rule py-[clamp(4rem,8vw,7.5rem)] max-[760px]:grid-cols-1 max-[760px]:gap-8"
+      className="editorial-contact grid grid-cols-[minmax(10rem,0.8fr)_minmax(0,1.2fr)] gap-12 py-[clamp(2rem,4vw,3.5rem)] max-[760px]:grid-cols-1 max-[760px]:gap-8"
       id="contact"
       aria-labelledby="contact-title"
     >
@@ -88,32 +88,29 @@ const ProjectSection = ({
 }) => {
   return (
     <section
-      className="editorial-work border-b border-editorial-rule py-[clamp(4rem,8vw,7.5rem)]"
+      className="editorial-work py-[clamp(2rem,4vw,3.5rem)]"
       id="work"
       aria-labelledby="work-title"
     >
-      <div className="editorial-section-label mb-[clamp(2.5rem,5vw,5rem)] flex items-center justify-between gap-4">
-        <span>01</span>
+      <div className="editorial-section-label mb-[clamp(1rem,2vw,1.75rem)] flex items-center justify-between gap-4">
+        <span>02</span>
         <p>{m.selected_work({}, { locale })}</p>
       </div>
-      <div className="editorial-section-heading mb-10 flex items-end justify-between gap-8 max-[760px]:items-start max-[760px]:flex-col max-[760px]:gap-4">
+      <div className="editorial-section-heading mb-6 flex items-end justify-between gap-8 max-[760px]:items-start max-[760px]:flex-col max-[760px]:gap-4">
         <h2 id="work-title">{m.selected_work({}, { locale })}</h2>
-        <a href={`/${locale}/projects`}>
-          {m.view_projects({}, { locale })} <span aria-hidden="true">↗</span>
-        </a>
       </div>
       {projects === null ? (
         <p role="alert">{m.projects_unavailable({}, { locale })}</p>
       ) : projects.length === 0 ? (
-        <p className="editorial-empty m-0 border-t border-editorial-rule pt-8 text-editorial-body">
+        <p className="editorial-empty m-0 pt-2 text-editorial-body">
           {m.projects_empty({}, { locale })}
         </p>
       ) : (
-        <div className="editorial-project-grid border-t border-editorial-rule">
+        <div className="editorial-project-grid">
           {projects.map((project, index) => (
             <Link
               key={project.id}
-              className="editorial-project grid grid-cols-[4rem_minmax(0,1fr)_auto] items-start gap-[clamp(1rem,3vw,3rem)] border-b border-editorial-rule py-6 text-inherit no-underline hover:bg-editorial-hover max-[760px]:grid-cols-[2rem_minmax(0,1fr)_auto] max-[760px]:gap-3"
+              className="editorial-project grid grid-cols-[4rem_minmax(0,1fr)_auto] items-start gap-[clamp(1rem,3vw,3rem)] py-6 text-inherit no-underline hover:bg-editorial-hover max-[760px]:grid-cols-[2rem_minmax(0,1fr)_auto] max-[760px]:gap-3"
               to="/projects/$slug"
               params={{ slug: project.slug }}
             >
@@ -182,7 +179,7 @@ export const PublicHome = ({
         />
         <main id="main-content">
           <section
-            className="editorial-hero border-b border-editorial-rule pt-[clamp(1.75rem,3.5vw,3rem)] pb-[clamp(2.5rem,5vw,4rem)]"
+            className="editorial-hero pt-[clamp(1.75rem,3.5vw,3rem)] pb-[clamp(1.5rem,3vw,2.25rem)]"
             aria-labelledby="home-title"
           >
             <div className="editorial-hero-display grid grid-cols-[minmax(0,1fr)_minmax(10rem,0.55fr)] items-center gap-[clamp(1rem,5vw,5rem)] max-[900px]:grid-cols-1 max-[900px]:gap-5">
@@ -224,77 +221,99 @@ export const PublicHome = ({
                 </div>
               </div>
             </div>
-            <div className="editorial-home-images mt-[clamp(1.75rem,3.5vw,2.75rem)] grid grid-cols-12 gap-0 max-[760px]:grid-cols-1 max-[760px]:gap-3">
+            <div className="editorial-home-images mt-[clamp(1.75rem,3.5vw,2.75rem)] grid grid-cols-12 gap-4 max-[760px]:grid-cols-1 max-[760px]:gap-3">
               {mediaReferences.homeImageOneMediaId && homeImagesAvailable.first ? (
                 <img
                   src={mediaUrl(mediaReferences.homeImageOneMediaId)}
                   alt={profile?.homeImageOneAlt[locale] ?? ''}
-                  className="col-span-4 h-[clamp(18rem,32vw,34rem)] w-full rounded-none object-cover max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
+                  className="col-span-4 h-[clamp(14rem,24vw,22rem)] w-full rounded-none object-cover object-center max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
                   loading="lazy"
                   onError={() =>
                     setHomeImagesAvailable((current) => ({ ...current, first: false }))
                   }
                 />
               ) : (
-                <div className="col-span-4 flex h-[clamp(18rem,32vw,34rem)] w-full items-center justify-center rounded-none border border-editorial-rule bg-editorial-paper-raised text-sm font-medium text-editorial-muted max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]">
-                  No image
-                </div>
+                <img
+                  src="/dummy-image-grid-4.webp"
+                  alt=""
+                  aria-hidden="true"
+                  className="col-span-4 h-[clamp(14rem,24vw,22rem)] w-full rounded-none object-cover object-center max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
+                  loading="lazy"
+                />
               )}
               {mediaReferences.homeImageTwoMediaId && homeImagesAvailable.second ? (
                 <img
                   src={mediaUrl(mediaReferences.homeImageTwoMediaId)}
                   alt={profile?.homeImageTwoAlt[locale] ?? ''}
-                  className="col-span-8 h-[clamp(18rem,32vw,34rem)] w-full rounded-none object-cover max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
+                  className="col-span-8 h-[clamp(14rem,24vw,22rem)] w-full rounded-none object-cover object-center max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
                   loading="lazy"
                   onError={() =>
                     setHomeImagesAvailable((current) => ({ ...current, second: false }))
                   }
                 />
               ) : (
-                <div className="col-span-8 flex h-[clamp(18rem,32vw,34rem)] w-full items-center justify-center rounded-none border border-l-0 border-editorial-rule bg-editorial-paper-raised text-sm font-medium text-editorial-muted max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3] max-[760px]:border-l">
-                  No image
-                </div>
+                <img
+                  src="/dummy-image-grid-8.webp"
+                  alt=""
+                  aria-hidden="true"
+                  className="col-span-8 h-[clamp(14rem,24vw,22rem)] w-full rounded-none object-cover object-center max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
+                  loading="lazy"
+                />
               )}
             </div>
           </section>
-          {!isPreview && <ProjectSection projects={selectedProjects} locale={locale} />}
           <section
-            className="editorial-about grid grid-cols-[minmax(10rem,0.8fr)_minmax(0,1.2fr)] gap-12 border-b border-editorial-rule py-[clamp(4rem,8vw,7.5rem)] max-[760px]:grid-cols-1 max-[760px]:gap-8"
+            className="editorial-about flex items-start justify-between gap-[clamp(2.5rem,6vw,7rem)] py-[clamp(2rem,4vw,3.5rem)] max-[760px]:flex-col max-[760px]:gap-6"
             id="about"
             aria-labelledby="about-title"
           >
-            <div className="editorial-section-label mb-0 flex items-start justify-between gap-4">
-              <span>02</span>
-              <p>{m.about_heading({}, { locale })}</p>
+            <div className="grid shrink-0 gap-2">
+              <span className="editorial-section-label">01</span>
+              <h2 id="about-title" className="m-0 text-left">
+                {m.about_heading({}, { locale })}
+              </h2>
             </div>
-            <div className="editorial-about-copy">
-              <h2 id="about-title">{m.about_heading({}, { locale })}</h2>
+            <div className="editorial-about-copy ml-auto grid w-full max-w-[40rem] gap-4 text-left max-[760px]:ml-0 max-[760px]:max-w-none">
               {profile ? (
                 <>
-                  <p className="editorial-lead">{profile.contribution[locale]}</p>
-                  <p>
+                  <p className="editorial-lead m-0">{profile.contribution[locale]}</p>
+                  <p className="m-0">
                     {m.current_role_label({}, { locale })}: {profile.role[locale]}
                   </p>
-                  <p>
+                  <p className="m-0">
                     {m.work_employment_period(
                       { employer: profile.employer, period: profile.companyPeriod[locale] },
                       { locale },
                     )}
                   </p>
-                  <Link to="/about">
-                    {m.about_nav({}, { locale })} <span aria-hidden="true">↗</span>
-                  </Link>
+                  {profile.intro[locale] && <p className="m-0">{profile.intro[locale]}</p>}
                 </>
               ) : (
-                <p className="editorial-empty m-0 border-t border-editorial-rule pt-8 text-editorial-body">
-                  {m.profile_unpublished({}, { locale })}
-                </p>
+                <>
+                  <p className="editorial-lead m-0">
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
+                    incididunt ut labore et dolore magna aliqua.
+                  </p>
+                  <p className="m-0">
+                    Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
+                    aliquip ex ea commodo consequat.
+                  </p>
+                  <p className="m-0">
+                    Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
+                    fugiat nulla pariatur.
+                  </p>
+                  <p className="m-0">
+                    Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia
+                    deserunt mollit anim id est laborum.
+                  </p>
+                </>
               )}
             </div>
           </section>
+          {!isPreview && <ProjectSection projects={selectedProjects} locale={locale} />}
           {profile && (
             <section
-              className="editorial-facts grid grid-cols-[minmax(10rem,0.8fr)_minmax(0,1.2fr)] gap-12 border-b border-editorial-rule py-[clamp(4rem,8vw,7.5rem)] max-[760px]:grid-cols-1 max-[760px]:gap-8"
+              className="editorial-facts grid grid-cols-[minmax(10rem,0.8fr)_minmax(0,1.2fr)] gap-12 py-[clamp(2rem,4vw,3.5rem)] max-[760px]:grid-cols-1 max-[760px]:gap-8"
               aria-label={m.education_heading({}, { locale })}
             >
               <div className="editorial-section-label mb-0 flex items-start justify-between gap-4">
@@ -347,118 +366,6 @@ export const PublicHome = ({
             cvMediaId={cvMediaId}
             isPreview={isPreview}
           />
-        </main>
-        <footer className="editorial-footer flex min-h-20 items-center justify-between">
-          <span>{profile?.name}</span>
-          <a
-            className="inline-flex min-h-11 min-w-11 items-center justify-center"
-            href="#main-content"
-            aria-label={m.back_to_top({}, { locale })}
-          >
-            ↑
-          </a>
-        </footer>
-      </div>
-    </div>
-  )
-}
-
-export const PublicAbout = ({
-  profile,
-  locale,
-  mediaReferences = {},
-  isPreview = false,
-}: {
-  profile: ProfileContent | null
-  locale: ProfileLocale
-  mediaReferences?: Partial<ProfileMediaReferences>
-  isPreview?: boolean
-}) => {
-  const cvMediaId = mediaReferences.cvMediaId ?? null
-  return (
-    <div
-      className={isPreview ? 'profile-preview-region' : undefined}
-      lang={isPreview ? locale : undefined}
-    >
-      <a className="skip-link" href="#main-content">
-        {m.skip_to_content({}, { locale })}
-      </a>
-      <div className="editorial-shell mx-auto w-full max-w-[1512px] px-[clamp(1.25rem,5.1vw,5rem)] max-[420px]:px-4">
-        <PublicNavigation
-          locale={locale}
-          activePage="about"
-          profile={profile}
-          mediaReferences={mediaReferences}
-          isPreview={isPreview}
-          showLanguageSwitch={!isPreview}
-        />
-        <main
-          id="main-content"
-          className="editorial-about-page mx-auto min-h-[70vh] max-w-[920px] py-[clamp(4rem,9vw,8rem)]"
-        >
-          <div className="editorial-section-label mb-[clamp(2.5rem,5vw,5rem)] flex max-w-[760px] items-center justify-between gap-4">
-            <span>02</span>
-            <p>{m.about_heading({}, { locale })}</p>
-          </div>
-          <h1>{m.about_heading({}, { locale })}</h1>
-          {profile ? (
-            <>
-              <p className="editorial-about-lead">{profile.intro[locale]}</p>
-              <section>
-                <h2>{m.experience_heading({}, { locale })}</h2>
-                <h3>
-                  {m.current_role_label({}, { locale })}: {profile.role[locale]}
-                </h3>
-                <p>
-                  {m.work_employment_period(
-                    { employer: profile.employer, period: profile.companyPeriod[locale] },
-                    { locale },
-                  )}
-                </p>
-                <p>{profile.contribution[locale]}</p>
-              </section>
-              <section>
-                <h2>{m.education_heading({}, { locale })}</h2>
-                {profile.education
-                  .filter((item) => item.institution || item.program[locale] || item.period[locale])
-                  .map((item) => (
-                    <p key={item.institution}>
-                      <strong>{item.program[locale]}</strong>
-                      <br />
-                      {item.institution}
-                      {item.institution && item.period[locale] ? ' · ' : ''}
-                      {item.period[locale]}
-                    </p>
-                  ))}
-              </section>
-              <section>
-                <h2>{m.current_stack_heading({}, { locale })}</h2>
-                <p className="editorial-stack-since">
-                  {m.full_stack_work_since({ date: profile.fullStackSince }, { locale })}
-                </p>
-                <ul className="stack-list m-0 flex list-none flex-wrap gap-[0.55rem] p-0">
-                  {profile.stack.map((item) => (
-                    <li
-                      className="border border-editorial-rule px-3 py-2.5 text-[0.86rem]"
-                      key={item}
-                    >
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-              <ProfileContact
-                profile={profile}
-                locale={locale}
-                cvMediaId={cvMediaId}
-                isPreview={isPreview}
-              />
-            </>
-          ) : (
-            <p className="editorial-empty m-0 border-t border-editorial-rule pt-8 text-editorial-body">
-              {m.profile_unpublished({}, { locale })}
-            </p>
-          )}
         </main>
         <footer className="editorial-footer flex min-h-20 items-center justify-between">
           <span>{profile?.name}</span>

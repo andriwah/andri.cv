@@ -412,7 +412,6 @@ test('Wave 10 responsive navigation, Journal, theme persistence, and public medi
       await expect(page.locator('meta[name="robots"]')).toHaveCount(1)
       expect(await (await page.request.get(`${appUrl}/sitemap.xml`)).text()).not.toContain('jurnal')
       await expect(page.locator('html')).toHaveClass(/dark/)
-      await expect(page.locator('.public-navigation-menu')).toContainText('Tentang')
       await expect(page.locator('.public-navigation-menu > a[href="/id/jurnal"]')).toHaveAttribute(
         'aria-current',
         'page',

@@ -20,6 +20,7 @@ Use these as preventative checks, then verify each against the active handoff. T
 
 ## Evidence and scope
 
+- When replacing a visible empty-state placeholder with fallback media, update existing selectors and test the real fallback source, decorative alt, published CMS precedence, and rendered geometry. Check every requested breakpoint/theme: the old Wave 11 test still required `No image` divs after fallback images became the intended state. Evidence: [Wave 12 audit](../../../docs/agents/wave-12-audit.md) and [Wave 12 tukang handoff](../../../docs/agents/wave-12-tukang-handoff.md).
 - Test the invariant named by the audit, not only the happy path. A green suite can miss connection affinity, preservation of concurrent edits, locale semantics, or a failure status if no assertion covers it. For browser requirements, inspect the actual page and provide requested desktop/mobile screenshots; for database requirements, inspect actual database state.
 - Report commands that were run with real exit outcomes. Checkers, typecheck, lint, build, migration verification, API/E2E tests, and `git diff --check` are separate evidence when the handoff requests them. Inspect untracked files too; Git whitespace checks may omit them until staged.
 - Re-read the latest audit section and status before acting. Audit documents can retain earlier prompts and superseded findings. Work only on currently active findings, preserve the audit trail, and stop when the requested wave is ready for review.

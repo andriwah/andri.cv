@@ -40,14 +40,18 @@ test('Wave 11 unpublished fallback renders 4:8 gallery, centered badge, compact 
     )
     await expect(page.locator('.editorial-hero a[href="#work"]')).toHaveCount(0)
     await expect(page.locator('.editorial-header .editorial-identity-map')).toHaveCount(0)
-    await expect(page.locator('.editorial-home-images > div')).toHaveCount(2)
-    await expect(page.locator('.editorial-home-images')).toContainText('No image')
+    const galleryImages = page.locator('.editorial-home-images > img')
+    await expect(galleryImages).toHaveCount(2)
+    await expect(galleryImages.nth(0)).toHaveAttribute('src', '/dummy-image-grid-4.webp')
+    await expect(galleryImages.nth(1)).toHaveAttribute('src', '/dummy-image-grid-8.webp')
+    await expect(galleryImages.nth(0)).toHaveAttribute('alt', '')
+    await expect(galleryImages.nth(1)).toHaveAttribute('alt', '')
     await expect(page.locator('.editorial-hero .editorial-identity-badge')).toContainText(
       'Software Engineer · Indonesia',
     )
 
     const galleryBoxes = await page
-      .locator('.editorial-home-images > div')
+      .locator('.editorial-home-images > img')
       .evaluateAll((elements) =>
         elements.map((el) => {
           const rect = el.getBoundingClientRect()

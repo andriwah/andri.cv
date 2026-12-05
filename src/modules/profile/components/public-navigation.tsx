@@ -6,7 +6,7 @@ import { m } from '../../../paraglide/messages.js'
 import { ThemeToggle } from '../../theme/theme-toggle'
 import type { ProfileContent, ProfileLocale, ProfileMediaReferences } from '../schemas'
 
-type PublicPage = 'home' | 'about' | 'projects' | 'project' | 'journal'
+type PublicPage = 'home' | 'projects' | 'project' | 'journal'
 
 type PublicNavigationProps = {
   locale: ProfileLocale
@@ -20,7 +20,6 @@ type PublicNavigationProps = {
 
 const pagePath = (page: PublicPage, locale: ProfileLocale) => {
   if (page === 'home') return `/${locale}`
-  if (page === 'about') return `/${locale}/about`
   if (page === 'journal') return locale === 'id' ? '/id/jurnal' : '/en/journal'
   return `/${locale}/projects`
 }
@@ -145,7 +144,6 @@ export const PublicNavigation = ({
       label: m.projects_heading({}, { locale }),
       isActive: activePage === 'projects' || activePage === 'project',
     },
-    { page: 'about', label: m.about_nav({}, { locale }), isActive: activePage === 'about' },
     { page: 'journal', label: m.journal_nav({}, { locale }), isActive: activePage === 'journal' },
   ]
 

@@ -6,7 +6,6 @@
   "projects_empty": "No projects have been published yet.",
   "home_nav": "Home",
   "journal_nav": "Journal",
-  "about_nav": "About",
   "contact_nav": "Let’s Talk",
   "navigation_open": "Open navigation",
   "navigation_close": "Close navigation",
@@ -216,6 +215,5 @@
   "admin_seo_description": "SEO description",
   "admin_seo_description_help": "Optional, up to 160 characters. Leave blank to use the project summary.",
   "seo_home_fallback": "The portfolio of Andri Wahyudi, Software Engineer in Pekanbaru, Indonesia.",
-  "seo_projects_fallback": "Selected software engineering projects by Andri Wahyudi.",
-  "seo_about_title": "About"
+  "seo_projects_fallback": "Selected software engineering projects by Andri Wahyudi."
 }

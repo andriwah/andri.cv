@@ -664,8 +664,8 @@ test('CV draft stays private and becomes downloadable only through its published
     expect(publicReplacement.status()).toBe(200)
     expect(publicReplacement.headers()['cache-control']).toBe('no-store')
     expect(Buffer.from(await publicReplacement.body())).toEqual(replacementPdf)
-    const about = await request.get(`${appUrl}/id/about`)
-    expect(await about.text()).toContain(`/api/media/${replacementId}`)
+    const home = await request.get(`${appUrl}/id`)
+    expect(await home.text()).toContain(`/api/media/${replacementId}`)
 
     const profileLogin = await page.goto(`${appUrl}/login`)
     expect(profileLogin?.status()).toBe(200)
@@ -766,7 +766,7 @@ test('CV draft stays private and becomes downloadable only through its published
     const revokedCv = await request.get(`${appUrl}/api/media/${replacementId}`)
     expect(revokedCv.status()).toBe(404)
     expect(revokedCv.headers()['cache-control']).toBe('no-store')
-    expect(await (await request.get(`${appUrl}/id/about`)).text()).not.toContain(
+    expect(await (await request.get(`${appUrl}/id/projects`)).text()).not.toContain(
       `/api/media/${replacementId}`,
     )
   })

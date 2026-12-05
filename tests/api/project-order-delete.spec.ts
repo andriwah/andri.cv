@@ -270,7 +270,7 @@ const assertPublicNavigationTargets = async (page: Page) => {
       return { width: bounds.width, height: bounds.height }
     }),
   )
-  expect(targets.length).toBeGreaterThanOrEqual(4)
+  expect(targets.length).toBeGreaterThanOrEqual(3)
   for (const target of targets) {
     expect(target.width).toBeGreaterThanOrEqual(44)
     expect(target.height).toBeGreaterThanOrEqual(44)
@@ -625,15 +625,15 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
       await page.goto(`${isolatedServer.origin}${homePath}`)
       await page
         .locator('nav')
-        .getByRole('link', { name: locale === 'id' ? 'Tentang' : 'About' })
+        .getByRole('link', { name: locale === 'id' ? 'Proyek' : 'Projects' })
         .click()
-      await expect(page).toHaveURL(`${isolatedServer.origin}${homePath}/about`)
+      await expect(page).toHaveURL(`${isolatedServer.origin}${homePath}/projects`)
       await expect(page.locator('html')).toHaveAttribute('lang', locale)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        locale === 'id' ? 'Tentang Andri' : 'About Andri',
+        locale === 'id' ? 'Proyek' : 'Projects',
       )
       const targetLocale = locale === 'id' ? 'EN' : 'ID'
-      const targetPath = locale === 'id' ? '/en/about' : '/id/about'
+      const targetPath = locale === 'id' ? '/en/projects' : '/id/projects'
       const languageLink = page
         .getByRole('group', {
           name: locale === 'id' ? 'Pilihan bahasa' : 'Language selection',
@@ -656,8 +656,6 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
           await expect(page.getByText(emptyCopy)).toBeVisible()
         } else {
           await expect(page.getByText(emptyCopy)).toBeVisible()
-          const viewProjectsLink = page.locator(`main a[href="${projectsPath}"]`).last()
-          await expect(viewProjectsLink).toHaveAttribute('href', projectsPath)
         }
         for (const width of [1440, 1024, 768, 390, 320]) {
           await page.setViewportSize({
@@ -1056,7 +1054,7 @@ test('owner stages and applies a stable bilingual order without exposing feature
       for (const [routeKind, route] of [
         ['home', `${appUrl}/${locale}`],
         ['projects', `${appUrl}/${locale}/projects`],
-        ['about', `${appUrl}/${locale}/about`],
+        ['projects', `${appUrl}/${locale}/projects`],
         ['detail', `${appUrl}/${locale}/projects/${created[0]?.slugs[locale]}`],
       ] as const) {
         await page.goto(route)
