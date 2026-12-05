@@ -1,6 +1,6 @@
 # Wireframe awal — tampilan portfolio 7 arahan
 
-Status: **sketsa untuk divalidasi Andri**, 5 Desember 2026. Ini peta tata letak dan perilaku, belum spesifikasi implementasi atau izin memulai wave. Dua screenshot Andri dipakai sebagai referensi komposisi desktop dan menu tablet/ponsel. SVG lampiran adalah peta Kepulauan Indonesia. Tidak ada kode aplikasi yang diubah.
+Status: **sketsa untuk divalidasi Andri**, diperbarui 5 Desember 2026. Ini peta tata letak dan perilaku, belum spesifikasi implementasi atau izin memulai wave. Dua screenshot Andri dipakai sebagai referensi komposisi desktop dan menu tablet/ponsel. SVG lampiran adalah peta Kepulauan Indonesia. Andri telah menetapkan komposisi judul, SVG, dan dua gambar sebagai **section pertama Home**; pada ponsel SVG kecil berada **di atas judul besar**. Tidak ada kode aplikasi yang diubah.
 
 ## Legenda
 
@@ -46,13 +46,12 @@ Judul display dan SVG berada dalam satu baris pada desktop. Dua gambar besar ber
 ## Tablet/ponsel — header tertutup dan menu terbuka
 
 ```text
-Lebar tablet/ponsel; menu tertutup
+Ponsel; menu tertutup
 ┌─────────────────────────────────────┐
 │ [LOGO CMS]   [LET'S TALK] [☼/☾] [☰] │
 ├─────────────────────────────────────┤
+│ [SVG PETA INDONESIA — KECIL]         │
 │ JUDUL BESAR DARI CMS                │
-│ [SVG peta Indonesia di bawah/sisi   │
-│  jika masih muat, tanpa overflow]   │
 │ [teks pendukung]                     │
 ├─────────────────────────────────────┤
 │ [GAMBAR 1, penuh lebar]              │
@@ -73,17 +72,17 @@ Saat burger dibuka — komposisi REF #2
 └─────────────────────────────────────┘
 ```
 
-Pada tablet panel dapat tampil sebagai kartu lebar seperti referensi; pada ponsel panel memakai lebar yang tersedia. Tombol burger harus menyebut keadaan buka/tutup bagi pembaca layar, dapat dibuka/ditutup dengan keyboard, dan mengembalikan fokus ke tombol ketika ditutup. `LET'S TALK` tetap menuju email, tidak membuka halaman Contact.
+Pada tablet panel dapat tampil sebagai kartu lebar seperti referensi; pada ponsel panel memakai lebar yang tersedia. Header tablet dan ponsel sama-sama memakai burger. Di tablet, SVG boleh tetap di sisi judul jika ruang memadai; jika tidak, susun di atas seperti ponsel. Di ponsel, urutan tetap adalah **SVG kecil → judul besar → teks pendukung → gambar 1 → gambar 2**. Tombol burger harus menyebut keadaan buka/tutup bagi pembaca layar, dapat dibuka/ditutup dengan keyboard, dan mengembalikan fokus ke tombol ketika ditutup. `LET'S TALK` tetap menuju email, tidak membuka halaman Contact.
 
 ## Peta halaman dan konten
 
-| Tujuan nav | Fungsi yang digambarkan                                                             | Status pada kode sekarang                                       |
-| ---------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Home       | Hero tipografi besar + SVG, dua gambar CMS, pilihan proyek, pengantar profil/Jurnal | Home ada; komposisi dan dua slot gambar baru                    |
-| About      | Profil, pengalaman, pendidikan, stack                                               | Halaman ada; tampilan perlu menyesuaikan sistem visual          |
-| Project    | Daftar dan detail proyek yang diterbitkan                                           | Halaman dan CMS proyek ada                                      |
-| Jurnal     | Daftar tulisan dan halaman detail artikel                                           | Belum ada; model konten/editor/publikasi perlu brief tersendiri |
-| Let's Talk | Membuka aplikasi email melalui `mailto:` memakai email yang dipublikasikan dari CMS | Email profil ada; posisi CTA header baru                        |
+| Tujuan nav | Fungsi yang digambarkan                                                                                      | Status pada kode sekarang                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| Home       | Section pertama: judul display + SVG + dua gambar CMS; berikutnya pilihan proyek dan pengantar profil/Jurnal | Home ada; komposisi dan dua slot gambar baru                    |
+| About      | Profil, pengalaman, pendidikan, stack                                                                        | Halaman ada; tampilan perlu menyesuaikan sistem visual          |
+| Project    | Daftar dan detail proyek yang diterbitkan                                                                    | Halaman dan CMS proyek ada                                      |
+| Jurnal     | Daftar tulisan dan halaman detail artikel                                                                    | Belum ada; model konten/editor/publikasi perlu brief tersendiri |
+| Let's Talk | Membuka aplikasi email melalui `mailto:` memakai email yang dipublikasikan dari CMS                          | Email profil ada; posisi CTA header baru                        |
 
 Logo header menjadi aset CMS yang dapat diganti pemilik template. Konten yang diterbitkan, termasuk logo dan dua gambar editorial, perlu dibaca dari data publikasi; draft dan file yang belum dipakai publikasi tetap privat. Bila logo/email belum tersedia, keadaan kosong harus tetap terbaca dan tidak menghasilkan tautan mati.
 
@@ -93,12 +92,11 @@ Tema gelap mengambil kontras hitam/hampir putih dari referensi pertama. Tema ter
 
 ## Hal yang perlu dipastikan sebelum wave eksekusi
 
-1. Apakah komposisi judul besar + SVG + dua gambar berada di **Home** seperti sketsa ini, atau di bagian lain? Sketsa sementara menempatkannya di Home karena nav yang diminta tidak memuat Services.
-2. Field CMS mana untuk judul display pendek: memakai `headline` yang ada dengan batas tampilan baru, atau membuat field khusus? `headline` saat ini dapat memuat teks panjang; tipografi referensi memerlukan copy ringkas.
-3. Apakah dua gambar editorial harus memiliki caption atau tautan ke proyek? Sketsa hanya menampilkan gambar.
-4. Jurnal: hanya tulisan personal atau juga catatan teknis? Apakah dikelola dengan draft/preview/publish seperti proyek?
-5. Untuk logo pada dua tema: satu file transparan yang bekerja pada keduanya, atau dua upload terpisah? Tentukan format/ukuran dan fallback saat belum ada logo.
-6. Ambang tablet untuk burger akan ditentukan lewat uji layout, bukan angka yang dikunci sebelum slicing. Motion tetap wave terpisah sesuai keputusan Andri.
+1. Field CMS mana untuk judul display pendek: memakai `headline` yang ada dengan batas tampilan baru, atau membuat field khusus? `headline` saat ini dapat memuat teks panjang; tipografi referensi memerlukan copy ringkas.
+2. Apakah dua gambar editorial harus memiliki caption atau tautan ke proyek? Sketsa hanya menampilkan gambar.
+3. Jurnal: hanya tulisan personal atau juga catatan teknis? Apakah dikelola dengan draft/preview/publish seperti proyek?
+4. Untuk logo pada dua tema: satu file transparan yang bekerja pada keduanya, atau dua upload terpisah? Tentukan format/ukuran dan fallback saat belum ada logo.
+5. Ambang tablet untuk burger akan ditentukan lewat uji layout, bukan angka yang dikunci sebelum slicing. Motion tetap wave terpisah sesuai keputusan Andri.
 
 ## Pemeriksaan desain nanti
 
