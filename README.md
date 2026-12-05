@@ -1,85 +1,82 @@
-# Portfolio Andri Wahyudi
+# andri.cv
 
-Ini adalah situs portfolio pribadi berbasis TanStack Start, React, TypeScript, dan Bun. Ada dua pengalaman:
+[Bahasa Indonesia](#bahasa-indonesia) · [English](#english)
 
-- **Pengunjung** membaca profil dan proyek yang sudah diterbitkan dalam Bahasa Indonesia atau English.
-- **Andri sebagai pemilik** masuk ke admin untuk mengedit profil/proyek, melihat preview privat, lalu menerbitkannya.
+## Bahasa Indonesia
 
-Bayangkan situs seperti kantor kecil: halaman publik adalah ruang tunggu, admin adalah ruang kerja terkunci, PostgreSQL adalah buku catatan, dan folder upload menyimpan berkas. Pengunjung hanya melihat salinan konten yang sudah diterbitkan.
+`andri.cv` adalah web portofolio pribadi saya sebagai software engineer. Saya berbagi profil, pengalaman, dan proyek yang saya pilih untuk ditampilkan, sambil memberi konteks tentang apa yang saya bangun dan bagaimana saya mengerjakannya.
 
-## Mulai membaca
+> Situs ini saya bangun agar ceritanya bisa terus berkembang. Profil dan detail proyek dapat ditulis dalam Bahasa Indonesia dan Inggris. Draft saya kelola melalui CMS privat, ditinjau lewat preview privat, lalu diterbitkan saat siap. Saya dapat memperbarui situs tanpa mengubah source untuk setiap cerita baru.
 
-Jika ini pertama kali Anda membuka proyek, baca berurutan:
+Yang didukung situs ini:
 
-1. [Glosarium istilah](docs/guides/glossary.md) — browser, server, API, database, draft, dan istilah lain dengan contoh proyek ini.
-2. [Peta kode](CONTEXT-MAP.md) — ikuti satu permintaan pengunjung dan satu penyimpanan draft sampai ke file nyata.
-3. [Setup lokal dari nol](docs/guides/local-a-to-z.md) — siapkan `.env.local`, PostgreSQL, akun pemilik, lalu jalankan situs.
-4. [Cara kerja harian](docs/guides/workflow.md) — pilih file yang tepat untuk perubahan yang ingin dibuat.
-5. [Development FE–BE](docs/guides/development.md) — pelajari bagaimana browser, route, validasi, server, dan database bekerja bersama.
-6. [Testing](docs/guides/testing.md) dan [Bruno](docs/guides/bruno-local.md) — bedakan tes otomatis dengan permintaan HTTP manual.
+- Profil dan detail proyek berbahasa Indonesia dan Inggris.
+- CMS privat untuk menyimpan draft, meninjau preview, dan menerbitkan konten.
+- Pengelolaan media serta dasar SEO untuk halaman publik.
 
-## Jika ingin melakukan sesuatu
+## English
 
-| Tujuan Anda                                          | Baca ini                                                                          |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Menjalankan aplikasi pada checkout baru              | [Setup lokal](docs/guides/local-a-to-z.md)                                        |
-| Memahami draft, preview, publish ID/EN               | [Alur kerja](docs/guides/workflow.md#jejak-proyek-dari-draft-ke-halaman-publik)   |
-| Mengubah tampilan atau menambah route                | [Development](docs/guides/development.md) dan [peta kode](CONTEXT-MAP.md)         |
-| Mengubah data/database                               | [Development](docs/guides/development.md#backend-dan-database)                    |
-| Menambah tes atau memeriksa perubahan                | [Testing](docs/guides/testing.md)                                                 |
-| Mengirim GET API manual                              | [Bruno lokal](docs/guides/bruno-local.md)                                         |
-| Memilih library untuk fitur                          | [Library dan tool](docs/guides/libraries.md)                                      |
-| Menemukan folder/config atau tahu apa yang generated | [Folder dan konfigurasi](docs/guides/folders-and-config.md)                       |
-| Membuat dan menguji backup/restore                   | [Runbook backup/restore scratch](docs/runbooks/local-portfolio-backup-restore.md) |
-| Menemukan brief, keputusan, audit, atau sejarah      | [Indeks dokumen agen](docs/agents/README.md)                                      |
+`andri.cv` is my personal portfolio website, where I share my work as a software engineer—my profile, experience, and the projects I choose to feature. I want to give context to what I build and how I approach my work.
 
-## Quick start lokal
+> I built the site so its stories can grow with my work. My profile and project details can be written in Indonesian and English. I manage drafts in a private CMS, review each draft in a private preview, and publish them when they are ready. I can update the site without changing its source for each new story.
 
-Perlu Bun 1.4.4 pada checkout ini, Node.js 22 atau lebih baru, dan Docker Compose. Semua langkah rinci, hasil yang diharapkan, serta perbaikan umum ada di [setup lokal A–Z](docs/guides/local-a-to-z.md).
+What the site supports:
 
-Jalankan dari root repository:
+- Bilingual profile and project details.
+- A private CMS for saving drafts, reviewing previews, and publishing content.
+- Media management and foundational SEO for public pages.
+
+## Teknologi · Stack
+
+| Bagian · Area                                            | Teknologi · Technologies                           |
+| -------------------------------------------------------- | -------------------------------------------------- |
+| Aplikasi · App                                           | TanStack Start, React, TypeScript, Bun             |
+| Tampilan dan editor · UI and editor                      | Tailwind CSS, shadcn/ui, Base UI, Tiptap           |
+| Data, autentikasi, dan bahasa · Data, auth, and language | PostgreSQL, Drizzle ORM, Better Auth, Paraglide JS |
+| Pengujian · Testing                                      | Playwright                                         |
+
+## Menjalankan lokal · Run locally
+
+Untuk menjalankan aplikasi, Anda memerlukan Bun 1.4.4, Node.js versi 22 atau lebih baru, dan Docker Compose.
+
+To run the app, you need Bun 1.4.4, Node.js 22 or later, and Docker Compose.
+
+Jalankan dari root repository. Langkah ini menyalin template hanya jika `.env.local` belum ada; setelah itu, isi placeholder secara lokal sebelum memulai layanan. Jangan menimpa atau membagikan file env tersebut.
+
+Run these commands from the repository root. The template is copied only when `.env.local` does not exist; fill in its placeholders locally before starting services. Do not overwrite or share the env file.
 
 ```bash
 if [ -e .env.local ]; then
-  echo '.env.local sudah ada; dilewati agar tidak tertimpa.'
+  echo '.env.local already exists; leaving it unchanged.'
 else
   (umask 077; cp --no-clobber .env.example .env.local)
 fi
 chmod 600 .env.local
 ```
 
-Jika `.env.local` sudah ada, jangan menimpanya. Buka file itu dengan editor lokal dan ganti placeholder bila perlu sebelum menjalankan perintah berikut. Jangan cetak atau kirim isinya. File ini diabaikan Git.
+Isi placeholder `.env.local` secara lokal sebelum menjalankan app. · Fill in `.env.local` placeholders locally before starting the app.
 
 ```bash
 bun install --frozen-lockfile
 bun run db:up
 bun run db:migrate
-bun run db:migrate:test
-```
-
-Untuk masuk ke admin lokal, provision akun pemilik satu kali, masukkan ID pemilik yang dicetak ke `OWNER_USER_ID` di `.env.local`, lalu mulai server:
-
-```bash
-bun run auth:provision-owner
 bun run dev --host 127.0.0.1
 ```
 
-Buka `http://127.0.0.1:3000`. Pemeriksaan database yang sehat adalah GET `/api/health` dengan respons `{"status":"ok","database":"connected"}`. Login/admin memerlukan pemilik yang sudah dikonfigurasi. Database baru tidak memuat konten pribadi atau proyek contoh.
+Buka `http://127.0.0.1:3000`. Untuk menggunakan CMS pada database lokal baru, provision akun owner dan isi `OWNER_USER_ID` di `.env.local` sesuai [panduan setup lengkap](docs/guides/local-a-to-z.md). Akun owner tidak diperlukan untuk melihat halaman publik.
 
-## Cara kerja konten
+Open `http://127.0.0.1:3000`. To use the CMS with a new local database, provision an owner account and set `OWNER_USER_ID` in `.env.local` as described in the [full setup guide](docs/guides/local-a-to-z.md). An owner account is not needed to view public pages.
 
-Teks tombol dan pesan UI diterjemahkan lewat `messages/id.json` dan `messages/en.json`. Isi profil dan proyek disimpan di PostgreSQL. Menekan **Save draft** menyimpan naskah privat; **Preview** menampilkan naskah itu kepada pemilik; **Publish** menyalin isinya ke snapshot yang dibaca pengunjung. Proyek harus memiliki terjemahan ID dan EN sebelum publish.
+Pada database baru, halaman publik belum menampilkan konten; konten akan muncul setelah diterbitkan melalui CMS.
 
-Gunakan hanya fakta, proyek, aset, dan tautan yang sudah diverifikasi serta boleh dipublikasikan. Status fakta/konten terbaru dicatat dalam [kesiapan konten](docs/agents/portfolio-content-readiness.md). Lihat [rencana induk](docs/agents/portfolio-master-plan.md) untuk status proyek dan [indeks dokumen agen](docs/agents/README.md) untuk arsip wave.
+On a new database, public pages have no content yet; content appears after it is published through the CMS.
 
-## Perintah pemeriksaan
+## Dokumentasi · Documentation
 
-```bash
-bun run check
-bun run typecheck
-bun run lint
-bun run build
-bun run test:api
-```
-
-Playwright menggunakan `andri_test` dan direktori upload test yang terpisah. Jangan menjalankan contoh mutasi Bruno di database development sebagai smoke. Hentikan server dev sebelum `bun run test:api`, sebab runner memulai servernya sendiri.
+- [Setup lokal lengkap · Full local setup](docs/guides/local-a-to-z.md)
+- [Peta kode · Code map](CONTEXT-MAP.md)
+- [Development](docs/guides/development.md)
+- [Pengujian · Testing](docs/guides/testing.md)
+- [Bruno API](docs/guides/bruno-local.md)
+- [Library dan tool · Libraries and tools](docs/guides/libraries.md)
+- [Folder dan konfigurasi · Folders and configuration](docs/guides/folders-and-config.md)
