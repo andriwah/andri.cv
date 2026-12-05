@@ -13,7 +13,7 @@ Status: **sketsa untuk divalidasi Andri**, diperbarui 5 Desember 2026. Ini peta 
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│  [LOGO GAMBAR CMS]                 HOME   ABOUT   PROJECT   JURNAL        [☼/☾ UI]   LET'S TALK ↗ │
+│  [LOGO TEKS/GAMBAR CMS]            HOME   ABOUT   PROJECT   JURNAL        [☼/☾ UI]   LET'S TALK ↗ │
 │  tanpa jabatan di logo                                               mailto: email profil CMS    │
 ├────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                                    │
@@ -84,7 +84,7 @@ Pada tablet panel dapat tampil sebagai kartu lebar seperti referensi; pada ponse
 | Jurnal     | Daftar tulisan dan halaman detail artikel                                                                    | Belum ada; model konten/editor/publikasi perlu brief tersendiri |
 | Let's Talk | Membuka aplikasi email melalui `mailto:` memakai email yang dipublikasikan dari CMS                          | Email profil ada; posisi CTA header baru                        |
 
-Logo header menjadi aset CMS yang dapat diganti pemilik template. Konten yang diterbitkan, termasuk logo dan dua gambar editorial, perlu dibaca dari data publikasi; draft dan file yang belum dipakai publikasi tetap privat. Bila logo/email belum tersedia, keadaan kosong harus tetap terbaca dan tidak menghasilkan tautan mati.
+Logo header punya mode **Teks** (isi teks dari CMS) atau **Gambar** (file upload CMS), dipilih pemilik template. Rekomendasi sementara: jika mode Gambar belum punya aset, tampilkan teks logo dari CMS. Konten yang diterbitkan, termasuk pilihan logo dan dua gambar editorial, perlu dibaca dari data publikasi; draft dan file yang belum dipakai publikasi tetap privat. Bila logo/email belum tersedia, keadaan kosong harus tetap terbaca dan tidak menghasilkan tautan mati.
 
 ## Tema terang/gelap
 
@@ -95,7 +95,7 @@ Tema gelap mengambil kontras hitam/hampir putih dari referensi pertama. Tema ter
 1. Field CMS mana untuk judul display pendek: memakai `headline` yang ada dengan batas tampilan baru, atau membuat field khusus? `headline` saat ini dapat memuat teks panjang; tipografi referensi memerlukan copy ringkas.
 2. Apakah dua gambar editorial harus memiliki caption atau tautan ke proyek? Sketsa hanya menampilkan gambar.
 3. Jurnal: hanya tulisan personal atau juga catatan teknis? Apakah dikelola dengan draft/preview/publish seperti proyek?
-4. Untuk logo pada dua tema: satu file transparan yang bekerja pada keduanya, atau dua upload terpisah? Tentukan format/ukuran dan fallback saat belum ada logo.
+4. Untuk mode Gambar pada dua tema: satu file transparan yang bekerja pada keduanya, atau dua upload terpisah? Tentukan format/ukuran serta fallback bila teks dan gambar sama-sama kosong.
 5. Ambang tablet untuk burger akan ditentukan lewat uji layout, bukan angka yang dikunci sebelum slicing. Motion tetap wave terpisah sesuai keputusan Andri.
 
 ## Pemeriksaan desain nanti
