@@ -6,7 +6,6 @@ import {
   listPublishedProjects,
   readPublicDataSafely,
 } from '../modules/projects/server/projects.server'
-import { hasPublicContact } from '../modules/profile/components/public-profile'
 import { readPublishedProfileState } from '../modules/profile/server/profile.server'
 import { m } from '../paraglide/messages.js'
 import { getLocale } from '../paraglide/runtime'
@@ -32,15 +31,29 @@ const loadPublicProjects = createServerFn({ method: 'GET' }).handler(async () =>
         : ('unpublished' as const),
     profile: profileResult.status === 'ready' ? (profileResult.data?.profile ?? null) : null,
     projects: result.status === 'ready' ? result.data : null,
-    hasContact:
-      profileResult.status === 'ready' &&
-      hasPublicContact(profileResult.data?.profile ?? null, profileResult.data?.cvMediaId ?? null),
+    mediaReferences:
+      profileResult.status === 'ready' && profileResult.data
+        ? {
+            cvMediaId: profileResult.data.cvMediaId,
+            logoLightMediaId: profileResult.data.logoLightMediaId,
+            logoDarkMediaId: profileResult.data.logoDarkMediaId,
+            homeImageOneMediaId: profileResult.data.homeImageOneMediaId,
+            homeImageTwoMediaId: profileResult.data.homeImageTwoMediaId,
+          }
+        : {},
   }
 })
 
 const PublicProjectsPage = () => {
   const data = Route.useLoaderData()
-  return <ProjectList locale={data.locale} projects={data.projects} hasContact={data.hasContact} />
+  return (
+    <ProjectList
+      locale={data.locale}
+      projects={data.projects}
+      profile={data.profile}
+      mediaReferences={data.mediaReferences}
+    />
+  )
 }
 
 export const Route = createFileRoute('/projects/')({

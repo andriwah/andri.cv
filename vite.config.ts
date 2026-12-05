@@ -44,6 +44,13 @@ const config = defineConfig({
             ['en', '/en/projects/:slug'],
           ],
         },
+        {
+          pattern: '/journal',
+          localized: [
+            ['id', '/id/jurnal'],
+            ['en', '/en/journal'],
+          ],
+        },
       ],
     }),
     tanstackStart({ server: { entry: 'server.ts' } }),

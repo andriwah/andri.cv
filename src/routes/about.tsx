@@ -7,7 +7,13 @@ import { m } from '../paraglide/messages.js'
 
 const AboutPage = () => {
   const data = Route.useLoaderData()
-  return <PublicAbout profile={data.profile} locale={data.locale} cvMediaId={data.cvMediaId} />
+  return (
+    <PublicAbout
+      profile={data.profile}
+      locale={data.locale}
+      mediaReferences={data.mediaReferences ?? undefined}
+    />
+  )
 }
 
 export const Route = createFileRoute('/about')({

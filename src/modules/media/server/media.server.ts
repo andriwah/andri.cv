@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import sharp from 'sharp'
-import { and, desc, eq } from 'drizzle-orm'
+import { and, desc, eq, or } from 'drizzle-orm'
 
 import {
   readLocalMedia,
@@ -113,11 +113,12 @@ const validateImage = async (bytes: Buffer, extension: string) => {
 }
 
 const validateUpload = async (file: File, kind: MediaKind) => {
-  const maximumBytes = kind === 'project_image' ? imageLimits.bytes : pdfLimit
+  const isPdf = kind === 'cv_pdf'
+  const maximumBytes = isPdf ? pdfLimit : imageLimits.bytes
   if (file.size === 0) throw new MediaRequestError('File kosong tidak dapat diunggah.', 400)
   if (file.size > maximumBytes) throw new MediaRequestError('Ukuran file melewati batas.', 413)
   const extension = fileExtension(file.name)
-  const allowedExtension = kind === 'project_image' ? ['jpg', 'jpeg', 'png', 'webp'] : ['pdf']
+  const allowedExtension = isPdf ? ['pdf'] : ['jpg', 'jpeg', 'png', 'webp']
   if (!allowedExtension.includes(extension))
     throw new MediaRequestError('Jenis file tidak didukung.', 415)
   const normalizedExtension = extension === 'jpeg' ? 'jpg' : extension
@@ -232,13 +233,29 @@ export const removeOwnerMedia = async (id: string) => {
     const draftProfileReference = await transaction
       .select({ id: profileDrafts.id })
       .from(profileDrafts)
-      .where(eq(profileDrafts.cvMediaId, id))
+      .where(
+        or(
+          eq(profileDrafts.cvMediaId, id),
+          eq(profileDrafts.logoLightMediaId, id),
+          eq(profileDrafts.logoDarkMediaId, id),
+          eq(profileDrafts.homeImageOneMediaId, id),
+          eq(profileDrafts.homeImageTwoMediaId, id),
+        ),
+      )
       .limit(1)
     if (draftProfileReference.length > 0) return { status: 'referenced' as const }
     const publishedProfileReference = await transaction
       .select({ id: profilePublications.id })
       .from(profilePublications)
-      .where(eq(profilePublications.cvMediaId, id))
+      .where(
+        or(
+          eq(profilePublications.cvMediaId, id),
+          eq(profilePublications.logoLightMediaId, id),
+          eq(profilePublications.logoDarkMediaId, id),
+          eq(profilePublications.homeImageOneMediaId, id),
+          eq(profilePublications.homeImageTwoMediaId, id),
+        ),
+      )
       .limit(1)
     if (publishedProfileReference.length > 0) return { status: 'referenced' as const }
     await transaction.delete(mediaAssets).where(eq(mediaAssets.id, id))
@@ -262,6 +279,18 @@ export const readPublicMedia = async (id: string) => {
       .select({ id: profilePublications.id })
       .from(profilePublications)
       .where(eq(profilePublications.cvMediaId, id))
+      .limit(1),
+    db
+      .select({ id: profilePublications.id })
+      .from(profilePublications)
+      .where(
+        or(
+          eq(profilePublications.logoLightMediaId, id),
+          eq(profilePublications.logoDarkMediaId, id),
+          eq(profilePublications.homeImageOneMediaId, id),
+          eq(profilePublications.homeImageTwoMediaId, id),
+        ),
+      )
       .limit(1),
   ])
   if (!references.some((result) => result.length > 0)) return null

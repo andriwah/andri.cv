@@ -1,22 +1,88 @@
-import { eq } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 
 import { db } from '../../../database/db.server'
 import { mediaAssets, profileDrafts, profilePublications } from '../../../database/schema'
 import {
   emptyProfileDraft,
+  emptyProfileMediaReferences,
   getProfilePublishErrors,
   profileDraftInputSchema,
   profileDraftSchema,
 } from '../schemas'
-import type { ProfileContent } from '../schemas'
+import type { ProfileContent, ProfileMediaReferences } from '../schemas'
+import type { MediaKind } from '../../media/types'
 
 const mainProfileId = 'main'
+
+const profileMediaFields = [
+  ['cvMediaId', 'cv_pdf'],
+  ['logoLightMediaId', 'logo_image'],
+  ['logoDarkMediaId', 'logo_image'],
+  ['homeImageOneMediaId', 'home_image'],
+  ['homeImageTwoMediaId', 'home_image'],
+] as const satisfies readonly (readonly [keyof ProfileMediaReferences, MediaKind])[]
 
 const parseStoredProfile = (value: unknown): ProfileContent => {
   const parsed = profileDraftSchema.safeParse(value)
   if (!parsed.success) throw new Error('Stored profile content is invalid.')
   return parsed.data
 }
+
+const mediaReferenceErrors = async (
+  references: ProfileMediaReferences,
+  loadMediaKinds: (ids: string[]) => Promise<Array<{ id: string; kind: MediaKind }>>,
+) => {
+  const referencedIds = [
+    ...new Set(Object.values(references).filter((id): id is string => id !== null)),
+  ]
+  const rows = referencedIds.length > 0 ? await loadMediaKinds(referencedIds) : []
+  const kindsById = new Map(rows.map((row) => [row.id, row.kind]))
+  return profileMediaFields.flatMap(([field, expectedKind]) => {
+    const mediaId = references[field]
+    if (!mediaId || kindsById.get(mediaId) === expectedKind) return []
+    const labelByField = {
+      cvMediaId: 'file PDF',
+      logoLightMediaId: 'logo tema terang',
+      logoDarkMediaId: 'logo tema gelap',
+      homeImageOneMediaId: 'gambar Home pertama',
+      homeImageTwoMediaId: 'gambar Home kedua',
+    } satisfies Record<keyof ProfileMediaReferences, string>
+    return [
+      {
+        locale: 'id' as const,
+        field,
+        message: `Pilih ${labelByField[field]} yang valid.`,
+      },
+    ]
+  })
+}
+
+const preserveUnsubmittedMediaReferences = (
+  submitted: Partial<ProfileMediaReferences>,
+  existing: ProfileMediaReferences | undefined,
+): ProfileMediaReferences => ({
+  cvMediaId:
+    submitted.cvMediaId === undefined ? (existing?.cvMediaId ?? null) : submitted.cvMediaId,
+  logoLightMediaId:
+    submitted.logoLightMediaId === undefined
+      ? (existing?.logoLightMediaId ?? null)
+      : submitted.logoLightMediaId,
+  logoDarkMediaId:
+    submitted.logoDarkMediaId === undefined
+      ? (existing?.logoDarkMediaId ?? null)
+      : submitted.logoDarkMediaId,
+  homeImageOneMediaId:
+    submitted.homeImageOneMediaId === undefined
+      ? (existing?.homeImageOneMediaId ?? null)
+      : submitted.homeImageOneMediaId,
+  homeImageTwoMediaId:
+    submitted.homeImageTwoMediaId === undefined
+      ? (existing?.homeImageTwoMediaId ?? null)
+      : submitted.homeImageTwoMediaId,
+})
+
+const readProfileMediaReferences = (row: ProfileMediaReferences | undefined) =>
+  row ?? emptyProfileMediaReferences()
 
 export const readProfileDraft = async (): Promise<ProfileContent> => {
   const rows = await db
@@ -30,14 +96,21 @@ export const readProfileDraft = async (): Promise<ProfileContent> => {
 
 export const readProfileDraftState = async () => {
   const rows = await db
-    .select({ content: profileDrafts.content, cvMediaId: profileDrafts.cvMediaId })
+    .select({
+      content: profileDrafts.content,
+      cvMediaId: profileDrafts.cvMediaId,
+      logoLightMediaId: profileDrafts.logoLightMediaId,
+      logoDarkMediaId: profileDrafts.logoDarkMediaId,
+      homeImageOneMediaId: profileDrafts.homeImageOneMediaId,
+      homeImageTwoMediaId: profileDrafts.homeImageTwoMediaId,
+    })
     .from(profileDrafts)
     .where(eq(profileDrafts.id, mainProfileId))
     .limit(1)
   const row = rows.at(0)
   return {
     profile: row ? parseStoredProfile(row.content) : emptyProfileDraft(),
-    cvMediaId: row?.cvMediaId ?? null,
+    ...readProfileMediaReferences(row),
   }
 }
 
@@ -54,38 +127,48 @@ export const saveProfileDraft = async (input: unknown) => {
       })),
     }
   }
-  const { cvMediaId: submittedCvMediaId, ...content } = parsed.data
+  const {
+    cvMediaId: submittedCvMediaId,
+    logoLightMediaId: submittedLogoLightMediaId,
+    logoDarkMediaId: submittedLogoDarkMediaId,
+    homeImageOneMediaId: submittedHomeImageOneMediaId,
+    homeImageTwoMediaId: submittedHomeImageTwoMediaId,
+    ...content
+  } = parsed.data
+  const submittedReferences: Partial<ProfileMediaReferences> = {
+    cvMediaId: submittedCvMediaId,
+    logoLightMediaId: submittedLogoLightMediaId,
+    logoDarkMediaId: submittedLogoDarkMediaId,
+    homeImageOneMediaId: submittedHomeImageOneMediaId,
+    homeImageTwoMediaId: submittedHomeImageTwoMediaId,
+  }
   return db.transaction(async (transaction) => {
     const existingRows = await transaction
-      .select({ cvMediaId: profileDrafts.cvMediaId })
+      .select({
+        cvMediaId: profileDrafts.cvMediaId,
+        logoLightMediaId: profileDrafts.logoLightMediaId,
+        logoDarkMediaId: profileDrafts.logoDarkMediaId,
+        homeImageOneMediaId: profileDrafts.homeImageOneMediaId,
+        homeImageTwoMediaId: profileDrafts.homeImageTwoMediaId,
+      })
       .from(profileDrafts)
       .where(eq(profileDrafts.id, mainProfileId))
       .limit(1)
-    const cvMediaId =
-      submittedCvMediaId === undefined
-        ? (existingRows.at(0)?.cvMediaId ?? null)
-        : submittedCvMediaId
-    if (cvMediaId) {
-      const mediaRows = await transaction
-        .select({ kind: mediaAssets.kind })
+    const references = preserveUnsubmittedMediaReferences(submittedReferences, existingRows.at(0))
+    const errors = await mediaReferenceErrors(references, (ids) =>
+      transaction
+        .select({ id: mediaAssets.id, kind: mediaAssets.kind })
         .from(mediaAssets)
-        .where(eq(mediaAssets.id, cvMediaId))
-        .limit(1)
-      if (mediaRows.at(0)?.kind !== 'cv_pdf')
-        return {
-          success: false as const,
-          status: 400 as const,
-          errors: [
-            { locale: 'id' as const, field: 'cvMediaId', message: 'Pilih file PDF yang valid.' },
-          ],
-        }
-    }
+        .where(inArray(mediaAssets.id, ids)),
+    )
+    if (errors.length > 0) return { success: false as const, status: 400 as const, errors }
+    const updatedAt = new Date()
     await transaction
       .insert(profileDrafts)
-      .values({ id: mainProfileId, content, cvMediaId, updatedAt: new Date() })
+      .values({ id: mainProfileId, content, ...references, updatedAt })
       .onConflictDoUpdate({
         target: profileDrafts.id,
-        set: { content, cvMediaId, updatedAt: new Date() },
+        set: { content, ...references, updatedAt },
       })
     return { success: true as const }
   })
@@ -94,7 +177,14 @@ export const saveProfileDraft = async (input: unknown) => {
 export const publishProfile = async () =>
   db.transaction(async (transaction) => {
     const rows = await transaction
-      .select({ content: profileDrafts.content, cvMediaId: profileDrafts.cvMediaId })
+      .select({
+        content: profileDrafts.content,
+        cvMediaId: profileDrafts.cvMediaId,
+        logoLightMediaId: profileDrafts.logoLightMediaId,
+        logoDarkMediaId: profileDrafts.logoDarkMediaId,
+        homeImageOneMediaId: profileDrafts.homeImageOneMediaId,
+        homeImageTwoMediaId: profileDrafts.homeImageTwoMediaId,
+      })
       .from(profileDrafts)
       .where(eq(profileDrafts.id, mainProfileId))
       .limit(1)
@@ -109,35 +199,62 @@ export const publishProfile = async () =>
       }
     }
     const content = parseStoredProfile(row.content)
-    const errors = getProfilePublishErrors(content)
-    if (row.cvMediaId) {
-      const mediaRows = await transaction
-        .select({ kind: mediaAssets.kind })
-        .from(mediaAssets)
-        .where(eq(mediaAssets.id, row.cvMediaId))
-        .limit(1)
-      if (mediaRows.at(0)?.kind !== 'cv_pdf')
-        errors.push({ locale: 'id', field: 'cvMediaId', message: 'Pilih file PDF yang valid.' })
+    const draftReferences = readProfileMediaReferences(row)
+    const hasPublishedPrimaryLogo =
+      content.logoMode === 'image' && draftReferences.logoLightMediaId !== null
+    const publishedReferences: ProfileMediaReferences = {
+      cvMediaId: draftReferences.cvMediaId,
+      logoLightMediaId: hasPublishedPrimaryLogo ? draftReferences.logoLightMediaId : null,
+      logoDarkMediaId: hasPublishedPrimaryLogo ? draftReferences.logoDarkMediaId : null,
+      homeImageOneMediaId: draftReferences.homeImageOneMediaId,
+      homeImageTwoMediaId: draftReferences.homeImageTwoMediaId,
     }
+    const errors = getProfilePublishErrors(content, publishedReferences)
+    errors.push(
+      ...(await mediaReferenceErrors(publishedReferences, (ids) =>
+        transaction
+          .select({ id: mediaAssets.id, kind: mediaAssets.kind })
+          .from(mediaAssets)
+          .where(inArray(mediaAssets.id, ids)),
+      )),
+    )
     if (errors.length > 0) return { success: false as const, status: 400 as const, errors }
+    const updatedAt = new Date()
     await transaction
       .insert(profilePublications)
-      .values({ id: mainProfileId, content, cvMediaId: row.cvMediaId, updatedAt: new Date() })
+      .values({ id: mainProfileId, content, ...publishedReferences, updatedAt })
       .onConflictDoUpdate({
         target: profilePublications.id,
-        set: { content, cvMediaId: row.cvMediaId, updatedAt: new Date() },
+        set: { content, ...publishedReferences, updatedAt },
       })
     return { success: true as const }
   })
 
+export const unpublishProfile = async () => {
+  await db.delete(profilePublications).where(eq(profilePublications.id, mainProfileId))
+  return { success: true as const }
+}
+
 export const readPublishedProfileState = async () => {
   const rows = await db
-    .select({ content: profilePublications.content, cvMediaId: profilePublications.cvMediaId })
+    .select({
+      content: profilePublications.content,
+      cvMediaId: profilePublications.cvMediaId,
+      logoLightMediaId: profilePublications.logoLightMediaId,
+      logoDarkMediaId: profilePublications.logoDarkMediaId,
+      homeImageOneMediaId: profilePublications.homeImageOneMediaId,
+      homeImageTwoMediaId: profilePublications.homeImageTwoMediaId,
+    })
     .from(profilePublications)
     .where(eq(profilePublications.id, mainProfileId))
     .limit(1)
   const row = rows.at(0)
-  return row ? { profile: parseStoredProfile(row.content), cvMediaId: row.cvMediaId } : null
+  return row
+    ? {
+        profile: parseStoredProfile(row.content),
+        ...readProfileMediaReferences(row),
+      }
+    : null
 }
 
 export const readPublishedProfileSitemapDate = async () => {

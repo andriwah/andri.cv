@@ -11,17 +11,25 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  varchar,
 } from 'drizzle-orm/pg-core'
 import { sql } from 'drizzle-orm'
 
 export const projectLocale = pgEnum('project_locale', ['id', 'en'])
-export const mediaKind = pgEnum('media_kind', ['project_image', 'cv_pdf'])
+export type DatabaseMediaKind = 'project_image' | 'cv_pdf' | 'logo_image' | 'home_image'
+
+export const mediaKindValues: readonly DatabaseMediaKind[] = [
+  'project_image',
+  'cv_pdf',
+  'logo_image',
+  'home_image',
+]
 
 export const mediaAssets = pgTable(
   'media_assets',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    kind: mediaKind('kind').notNull(),
+    kind: varchar('kind', { length: 24 }).$type<DatabaseMediaKind>().notNull(),
     storageKey: text('storage_key').notNull().unique(),
     originalName: text('original_name').notNull(),
     mimeType: text('mime_type').notNull(),
@@ -34,7 +42,7 @@ export const mediaAssets = pgTable(
     check('media_assets_size_positive', sql`${table.byteSize} > 0`),
     check(
       'media_assets_image_dimensions',
-      sql`(${table.kind} = 'cv_pdf' AND ${table.width} IS NULL AND ${table.height} IS NULL) OR (${table.kind} = 'project_image' AND ${table.width} > 0 AND ${table.height} > 0)`,
+      sql`(${table.kind} = 'cv_pdf' AND ${table.width} IS NULL AND ${table.height} IS NULL) OR (${table.kind} IN ('project_image', 'logo_image', 'home_image') AND ${table.width} > 0 AND ${table.height} > 0)`,
     ),
   ],
 )
@@ -49,6 +57,18 @@ export const profileDrafts = pgTable('profile_drafts', {
   id: text('id').primaryKey().default('main'),
   content: jsonb('content').notNull(),
   cvMediaId: uuid('cv_media_id').references(() => mediaAssets.id, { onDelete: 'restrict' }),
+  logoLightMediaId: uuid('logo_light_media_id').references(() => mediaAssets.id, {
+    onDelete: 'restrict',
+  }),
+  logoDarkMediaId: uuid('logo_dark_media_id').references(() => mediaAssets.id, {
+    onDelete: 'restrict',
+  }),
+  homeImageOneMediaId: uuid('home_image_one_media_id').references(() => mediaAssets.id, {
+    onDelete: 'restrict',
+  }),
+  homeImageTwoMediaId: uuid('home_image_two_media_id').references(() => mediaAssets.id, {
+    onDelete: 'restrict',
+  }),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
@@ -56,6 +76,18 @@ export const profilePublications = pgTable('profile_publications', {
   id: text('id').primaryKey().default('main'),
   content: jsonb('content').notNull(),
   cvMediaId: uuid('cv_media_id').references(() => mediaAssets.id, { onDelete: 'restrict' }),
+  logoLightMediaId: uuid('logo_light_media_id').references(() => mediaAssets.id, {
+    onDelete: 'restrict',
+  }),
+  logoDarkMediaId: uuid('logo_dark_media_id').references(() => mediaAssets.id, {
+    onDelete: 'restrict',
+  }),
+  homeImageOneMediaId: uuid('home_image_one_media_id').references(() => mediaAssets.id, {
+    onDelete: 'restrict',
+  }),
+  homeImageTwoMediaId: uuid('home_image_two_media_id').references(() => mediaAssets.id, {
+    onDelete: 'restrict',
+  }),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 

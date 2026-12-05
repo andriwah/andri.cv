@@ -2,9 +2,10 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { testNonOwner, testOwner } from '../fixtures/auth-accounts'
+import { waitForStartHydration } from '../fixtures/public-page'
 import { withPreservedProfileState } from '../fixtures/profile-state'
 
-const appUrl = 'http://127.0.0.1:3000'
+const appUrl = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3000'
 const profileUrl = `${appUrl}/api/admin/profile`
 const previewUrl = `${profileUrl}/preview`
 const ownerLogin = async (page: Page) => {
@@ -65,6 +66,7 @@ test('anonymous and non-owner visitors cannot read or change profile drafts or p
   expect((await anonymous.get(previewUrl)).status()).toBe(401)
   expect((await anonymous.put(profileUrl, { data: syntheticProfile })).status()).toBe(401)
   expect((await anonymous.post(`${profileUrl}/publish`)).status()).toBe(401)
+  expect((await anonymous.post(`${profileUrl}/unpublish`)).status()).toBe(401)
   await anonymous.dispose()
 
   const visitor = await playwright.request.newContext()
@@ -76,6 +78,7 @@ test('anonymous and non-owner visitors cannot read or change profile drafts or p
   expect((await visitor.get(previewUrl)).status()).toBe(403)
   expect((await visitor.put(profileUrl, { data: syntheticProfile })).status()).toBe(403)
   expect((await visitor.post(`${profileUrl}/publish`)).status()).toBe(403)
+  expect((await visitor.post(`${profileUrl}/unpublish`)).status()).toBe(403)
   await visitor.dispose()
 })
 
@@ -115,19 +118,20 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     await expect(
       page.locator('.editorial-header nav').getByRole('link', { name: 'Tentang', exact: true }),
     ).toHaveAttribute('href', '/id/about')
-    await expect(page.getByRole('link', { name: 'Kontak', exact: true })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Let’s Talk', exact: true })).toHaveAttribute(
       'href',
-      '#contact',
+      `mailto:${syntheticProfile.contact.email}`,
     )
     await expect(page.locator('#contact')).toHaveCount(1)
     await page.goto(`${appUrl}/id/projects`)
-    await expect(page.getByRole('link', { name: 'Kontak', exact: true })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Let’s Talk', exact: true })).toHaveAttribute(
       'href',
-      '/id/about#contact',
+      `mailto:${syntheticProfile.contact.email}`,
     )
-    await page.getByRole('link', { name: 'Kontak', exact: true }).click()
-    await expect(page).toHaveURL(`${appUrl}/id/about#contact`)
-    await expect(page.locator('#contact')).toHaveCount(1)
+    await expect(page.getByRole('link', { name: 'Jurnal', exact: true })).toHaveAttribute(
+      'href',
+      '/id/jurnal',
+    )
     await page.goto(`${appUrl}/admin/profile`)
     await expect(page.getByLabel(/^(Nama|Name)$/)).toBeVisible()
     await page.setViewportSize({ width: 1440, height: 1000 })
@@ -266,7 +270,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     await expect(previewRegion).toHaveAttribute('lang', 'id')
     await expect(previewRegion.locator('.skip-link')).toHaveAttribute('href', '#main-content')
     await expect(previewRegion.locator('.editorial-header')).toHaveCount(1)
-    await expect(previewRegion.locator('.editorial-about-page')).toHaveCount(1)
+    await expect(previewRegion.locator('.editorial-hero')).toHaveCount(1)
     await expect(previewRegion.locator('.editorial-footer')).toHaveCount(1)
     await expect(page).toHaveTitle('Preview profil privat')
     await expect(page.getByRole('button', { name: 'EN', exact: true })).toHaveAttribute(
@@ -276,9 +280,9 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     const indonesianSkipLink = page.getByRole('link', { name: 'Langsung ke konten' })
     await expect(indonesianSkipLink).toHaveAttribute('href', '#main-content')
     await expect(page.locator('#main-content')).toHaveCount(1)
-    await expect(page.getByRole('link', { name: 'Kontak', exact: true })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Let’s Talk', exact: true })).toHaveAttribute(
       'href',
-      '#contact',
+      `mailto:${syntheticProfile.contact.email}`,
     )
     await expect(page.locator('#contact')).toHaveCount(1)
     const previewIds = await page
@@ -286,17 +290,17 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
       .evaluateAll((elements) => elements.map((element) => element.id))
     expect(new Set(previewIds).size).toBe(previewIds.length)
     await page.getByRole('button', { name: 'EN', exact: true }).click()
-    await expect(page.getByRole('heading', { name: 'About Andri' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Sample Profile Owner' })).toBeVisible()
     await expect(previewRegion).toHaveAttribute('lang', 'en')
     expect(await page.locator('html').getAttribute('lang')).toBe(adminDocumentLanguage)
     await expect(page).toHaveTitle('Private profile preview')
-    await expect(page.locator('.editorial-about-page')).toContainText('Current role')
+    await expect(page.locator('.editorial-hero')).toContainText('Current role')
     const englishSkipLink = page.getByRole('link', { name: 'Skip to content' })
     await expect(englishSkipLink).toHaveAttribute('href', '#main-content')
     await expect(page.locator('#main-content')).toHaveCount(1)
-    await expect(page.getByRole('link', { name: 'Contact', exact: true })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Let’s Talk', exact: true })).toHaveAttribute(
       'href',
-      '#contact',
+      `mailto:${syntheticProfile.contact.email}`,
     )
     await expect(page.locator('#contact')).toHaveCount(1)
     const englishPreviewIds = await page
@@ -304,7 +308,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
       .evaluateAll((elements) => elements.map((element) => element.id))
     expect(new Set(englishPreviewIds).size).toBe(englishPreviewIds.length)
     await page.getByRole('button', { name: 'ID', exact: true }).click()
-    await expect(page.getByRole('heading', { name: 'Tentang Andri' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Sample Profile Owner' })).toBeVisible()
     const skipLink = page.getByRole('link', { name: 'Langsung ke konten' })
     await expect(skipLink).toHaveAttribute('href', '#main-content')
     await expect(page.locator('#main-content')).toHaveCount(1)
@@ -418,6 +422,8 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     }
     await page.keyboard.press('Tab')
     await expect(page.locator('.skip-link')).toBeFocused()
+    await waitForStartHydration(page)
+    await page.locator('button[aria-controls="public-navigation-id"]').click()
     await expect(page.getByRole('link', { name: 'Proyek', exact: true })).toBeVisible()
     await expect(page.getByRole('link', { name: /LinkedIn/ })).toHaveAttribute(
       'href',

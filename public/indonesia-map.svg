@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 355">
+                <g fill="#0a0a0a" stroke="#ffffff" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round">
+                    <!-- SUMATERA -->
+                    <!-- Sabang & Aceh -->
+                    <path d="M 32,22 L 36,21 L 37,24 L 33,25 Z"></path>
+                    <path d="M 38,28 L 54,32 L 68,42 L 82,49 L 94,59 L 86,70 L 76,80 L 69,88 L 58,78 L 49,64 L 41,47 L 34,35 Z"></path>
+                    <!-- Sumatera Utara & Nias -->
+                    <path d="M 69,88 L 76,80 L 86,70 L 94,59 L 106,70 L 119,82 L 131,92 L 122,104 L 114,117 L 104,128 L 94,121 L 86,108 L 77,97 Z"></path>
+                    <path d="M 62,94 L 68,92 L 71,103 L 64,105 Z"></path>
+                    <!-- Riau & Kepulauan Riau -->
+                    <path d="M 114,117 L 122,104 L 131,92 L 147,100 L 163,111 L 173,124 L 168,138 L 154,145 L 139,142 L 127,134 Z"></path>
+                    <path d="M 183,104 L 191,101 L 195,108 L 187,112 Z M 199,112 L 207,110 L 210,118 L 201,120 Z M 189,130 L 198,128 L 200,137 L 190,138 Z"></path>
+                    <!-- Sumatera Barat & Kepulauan Mentawai -->
+                    <path d="M 94,121 L 104,128 L 114,117 L 127,134 L 139,142 L 134,156 L 123,164 L 112,158 L 103,144 Z"></path>
+                    <path d="M 78,132 L 84,130 L 88,142 L 81,144 Z M 87,150 L 93,148 L 97,161 L 90,163 Z M 97,168 L 103,167 L 106,177 L 99,178 Z"></path>
+                    <!-- Jambi -->
+                    <path d="M 139,142 L 154,145 L 168,138 L 184,147 L 191,159 L 177,170 L 159,172 L 143,168 L 134,156 Z"></path>
+                    <!-- Bengkulu -->
+                    <path d="M 123,164 L 134,156 L 143,168 L 151,184 L 162,200 L 154,208 L 141,194 L 130,179 Z"></path>
+                    <!-- Sumatera Selatan -->
+                    <path d="M 143,168 L 159,172 L 177,170 L 191,159 L 208,167 L 218,182 L 214,199 L 196,204 L 178,203 L 162,200 L 151,184 Z"></path>
+                    <!-- Kepulauan Bangka Belitung -->
+                    <path d="M 218,160 L 232,157 L 238,169 L 228,177 L 217,171 Z M 248,170 L 259,168 L 262,178 L 250,180 Z"></path>
+                    <!-- Lampung -->
+                    <path d="M 162,200 L 178,203 L 196,204 L 214,199 L 217,217 L 207,231 L 193,233 L 181,225 L 172,219 Z"></path>
+
+                    <!-- JAWA, BALI & NUSA TENGGARA -->
+                    <!-- Banten (Ujung Kulon) -->
+                    <path d="M 212,243 L 228,239 L 234,248 L 231,260 L 216,259 L 208,252 Z"></path>
+                    <!-- DKI Jakarta & Jawa Barat -->
+                    <path d="M 234,248 L 245,244 L 263,247 L 275,252 L 273,267 L 254,269 L 231,260 Z"></path>
+                    <!-- Jawa Tengah & DI Yogyakarta -->
+                    <path d="M 275,252 L 296,251 L 314,249 L 322,258 L 316,271 L 296,273 L 273,267 Z"></path>
+                    <!-- Jawa Timur (hingga Banyuwangi) & Madura -->
+                    <path d="M 322,258 L 343,259 L 364,263 L 379,265 L 383,277 L 363,280 L 339,278 L 316,271 Z"></path>
+                    <path d="M 353,252 L 375,251 L 378,257 L 354,258 Z"></path>
+                    <!-- Bali -->
+                    <path d="M 388,271 L 404,270 L 407,280 L 391,281 Z"></path>
+                    <!-- Nusa Tenggara Barat (Lombok & Sumbawa) -->
+                    <path d="M 413,273 L 425,272 L 427,282 L 414,283 Z"></path>
+                    <path d="M 433,274 L 457,273 L 475,276 L 473,286 L 450,287 L 434,283 Z"></path>
+                    <!-- Nusa Tenggara Timur (Flores, Alor, Sumba, Timor Barat) -->
+                    <path d="M 484,277 L 513,275 L 539,274 L 543,282 L 517,285 L 485,285 Z"></path>
+                    <path d="M 547,273 L 558,272 L 560,278 L 548,279 Z"></path>
+                    <path d="M 467,298 L 488,297 L 492,308 L 472,309 Z"></path>
+                    <path d="M 527,302 L 557,291 L 575,287 L 577,297 L 552,308 L 529,312 Z"></path>
+
+                    <!-- KALIMANTAN (Kartografi Akurat & Batas 5 Provinsi) -->
+                    <!-- Kalimantan Barat (Tanjung Datu -> Pontianak -> Ketapang -> Tanjung Sambar) -->
+                    <path d="M 278,104 L 288,109 L 301,111 L 315,108 L 328,109 L 341,111 L 352,115 L 357,121 L 348,128 L 339,134 L 335,142 L 331,150 L 323,157 L 316,166 L 313,178 L 302,180 L 296,174 L 295,164 L 293,153 L 287,145 L 281,135 L 278,123 L 275,112 Z"></path>
+                    <!-- Kalimantan Tengah (Tanjung Puting, Teluk Sampit, Pegunungan Schwaner/Muller) -->
+                    <path d="M 313,178 L 316,166 L 323,157 L 331,150 L 335,142 L 339,134 L 348,128 L 357,121 L 368,123 L 376,129 L 372,139 L 378,147 L 385,154 L 387,165 L 384,176 L 381,188 L 373,192 L 364,189 L 355,187 L 346,189 L 339,196 L 331,196 L 326,187 L 319,183 Z"></path>
+                    <!-- Kalimantan Selatan & Pulau Laut (Tanjung Selatan & Pegunungan Meratus) -->
+                    <path d="M 381,188 L 384,176 L 387,165 L 396,162 L 404,160 L 410,167 L 413,177 L 412,189 L 407,199 L 399,205 L 391,207 L 385,200 Z"></path>
+                    <path d="M 416,189 L 421,187 L 423,200 L 418,203 L 415,197 Z"></path>
+                    <!-- Kalimantan Timur (Tanjung Mangkalihat, Teluk Sangkulirang, Delta Mahakam, Teluk Balikpapan) -->
+                    <path d="M 368,123 L 375,112 L 384,100 L 396,93 L 411,94 L 426,96 L 442,98 L 451,104 L 459,111 L 467,117 L 474,121 L 471,127 L 461,130 L 449,128 L 442,133 L 439,142 L 433,151 L 425,159 L 418,168 L 413,177 L 410,167 L 404,160 L 396,162 L 387,165 L 385,154 L 378,147 L 372,139 L 376,129 Z"></path>
+                    <!-- Kalimantan Utara (Perbatasan Sarawak-Sabah menanjak tinggi ke Mahkota Nunukan/Sebatik) -->
+                    <path d="M 384,100 L 391,87 L 396,73 L 402,60 L 412,55 L 424,55 L 436,57 L 444,63 L 442,72 L 439,80 L 444,88 L 442,98 L 426,96 L 411,94 L 396,93 Z"></path>
+                    <path d="M 446,71 L 450,70 L 451,76 L 447,77 Z"></path>
+
+                    <!-- SULAWESI (Bentuk K Khas Empat Semenanjung) -->
+                    <!-- Sulawesi Utara & Gorontalo (Semenanjung Minahasa) -->
+                    <path d="M 516,115 L 542,114 L 566,110 L 581,102 L 587,109 L 569,120 L 543,123 L 516,123 Z"></path>
+                    <path d="M 492,117 L 516,115 L 516,123 L 493,125 Z"></path>
+                    <!-- Sulawesi Tengah (Semenanjung Timur/Banggai) -->
+                    <path d="M 476,122 L 492,117 L 493,125 L 498,145 L 518,147 L 537,141 L 543,150 L 523,160 L 502,163 L 484,159 L 474,142 Z"></path>
+                    <!-- Sulawesi Barat -->
+                    <path d="M 474,142 L 484,159 L 483,177 L 471,175 L 469,157 Z"></path>
+                    <!-- Sulawesi Selatan (Semenanjung Selatan) -->
+                    <path d="M 471,175 L 483,177 L 494,182 L 496,203 L 486,217 L 473,215 L 472,194 Z"></path>
+                    <!-- Sulawesi Tenggara & Buton/Muna -->
+                    <path d="M 502,163 L 523,160 L 532,178 L 541,195 L 531,204 L 517,192 L 506,177 Z"></path>
+                    <path d="M 535,205 L 544,203 L 547,217 L 537,219 Z"></path>
+
+                    <!-- KEPULAUAN MALUKU -->
+                    <!-- Morotai & Halmahera (Maluku Utara) -->
+                    <path d="M 632,92 L 642,91 L 644,100 L 634,101 Z"></path>
+                    <path d="M 624,105 L 638,104 L 646,114 L 637,123 L 647,132 L 636,140 L 626,130 L 622,117 Z"></path>
+                    <path d="M 621,146 L 633,145 L 635,152 L 623,153 Z"></path>
+                    <!-- Sula, Buru, Seram, Ambon, Kei & Aru -->
+                    <path d="M 578,158 L 602,157 L 604,164 L 579,165 Z"></path>
+                    <path d="M 612,184 L 631,183 L 633,194 L 614,195 Z"></path>
+                    <path d="M 642,180 L 674,178 L 688,185 L 682,194 L 646,193 Z"></path>
+                    <path d="M 645,197 L 653,196 L 654,201 L 646,202 Z"></path>
+                    <path d="M 706,224 L 716,222 L 719,237 L 708,239 Z M 734,232 L 745,230 L 748,248 L 736,250 Z"></path>
+
+                    <!-- PAPUA (Perbatasan Timur Vertikal Lurus 141° BT) -->
+                    <!-- Papua Barat Daya & Papua Barat (Kepala Burung/Doberai) -->
+                    <path d="M 702,140 L 728,135 L 751,140 L 756,154 L 739,163 L 716,160 L 703,150 Z"></path>
+                    <path d="M 739,163 L 756,154 L 774,163 L 784,177 L 768,185 L 749,177 Z"></path>
+                    <!-- Biak & Yapen -->
+                    <path d="M 786,140 L 804,138 L 807,146 L 788,148 Z M 784,154 L 809,153 L 811,160 L 785,161 Z"></path>
+                    <!-- Papua (Utara / Jayapura) -->
+                    <path d="M 816,158 L 856,162 L 896,170 L 896,198 L 858,200 L 821,190 Z"></path>
+                    <!-- Papua Tengah -->
+                    <path d="M 774,177 L 821,190 L 832,214 L 796,218 L 772,202 Z"></path>
+                    <!-- Papua Pegunungan -->
+                    <path d="M 832,214 L 858,200 L 896,198 L 896,228 L 852,231 Z"></path>
+                    <!-- Papua Selatan -->
+                    <path d="M 796,218 L 832,214 L 852,231 L 896,228 L 896,274 L 872,282 L 844,270 L 824,248 Z"></path>
+                </g>
+            </svg>

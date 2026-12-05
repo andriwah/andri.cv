@@ -2,8 +2,9 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 
 import { Button } from '../components/ui/button'
-import { PublicAbout } from '../modules/profile/components/public-profile'
+import { PublicHome } from '../modules/profile/components/public-profile'
 import * as profileSchemas from '../modules/profile/schemas'
+import type { ProfileMediaReferences } from '../modules/profile/schemas'
 import { m } from '../paraglide/messages.js'
 
 type ProfileContent = profileSchemas.ProfileContent
@@ -11,7 +12,9 @@ type ProfileLocale = profileSchemas.ProfileLocale
 
 const AdminProfilePreview = () => {
   const [profile, setProfile] = useState<ProfileContent | null>(null)
-  const [cvMediaId, setCvMediaId] = useState<string | null>(null)
+  const [mediaReferences, setMediaReferences] = useState<ProfileMediaReferences>(
+    profileSchemas.emptyProfileMediaReferences(),
+  )
   const [locale, setLocale] = useState<ProfileLocale>('id')
   const [status, setStatus] = useState<'loading' | 'failed' | null>('loading')
   useEffect(() => {
@@ -29,9 +32,22 @@ const AdminProfilePreview = () => {
           return
         }
         if (active) {
-          const { cvMediaId: previewCvMediaId, ...content } = parsed.data
+          const {
+            cvMediaId,
+            logoLightMediaId,
+            logoDarkMediaId,
+            homeImageOneMediaId,
+            homeImageTwoMediaId,
+            ...content
+          } = parsed.data
           setProfile(content)
-          setCvMediaId(previewCvMediaId)
+          setMediaReferences({
+            cvMediaId,
+            logoLightMediaId,
+            logoDarkMediaId,
+            homeImageOneMediaId,
+            homeImageTwoMediaId,
+          })
           setStatus(null)
         }
       } catch {
@@ -78,7 +94,15 @@ const AdminProfilePreview = () => {
             : m.profile_preview_unavailable({}, { locale })}
         </p>
       )}
-      {profile && <PublicAbout profile={profile} locale={locale} cvMediaId={cvMediaId} isPreview />}
+      {profile && (
+        <PublicHome
+          profile={profile}
+          locale={locale}
+          projects={[]}
+          mediaReferences={mediaReferences}
+          isPreview
+        />
+      )}
     </>
   )
 }

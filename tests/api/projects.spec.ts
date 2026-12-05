@@ -6,7 +6,7 @@ import { Pool } from 'pg'
 import { testNonOwner, testOwner } from '../fixtures/auth-accounts'
 import { readPublicDataSafely } from '../../src/modules/projects/server/projects.server'
 
-const appUrl = 'http://127.0.0.1:3000'
+const appUrl = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3000'
 const testDatabaseUrl = process.env.DATABASE_URL_TEST
 if (!testDatabaseUrl) throw new Error('DATABASE_URL_TEST is required for project API tests.')
 const testDatabase = new URL(testDatabaseUrl)

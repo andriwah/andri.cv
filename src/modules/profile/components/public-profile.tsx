@@ -1,15 +1,12 @@
 import { Link } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
 import { m } from '../../../paraglide/messages.js'
 import { selectHomeProjects } from '../../projects/home-projects'
 import type { HomeProject } from '../../projects/home-projects'
 
-import type { ProfileContent, ProfileLocale } from '../schemas'
+import { countryFlagEmoji } from '../country-flag'
+import type { ProfileContent, ProfileLocale, ProfileMediaReferences } from '../schemas'
 import { PublicNavigation } from './public-navigation'
-
-export const hasPublicContact = (profile: ProfileContent | null, cvMediaId: string | null = null) =>
-  Boolean(
-    profile?.contact.email || profile?.contact.linkedin || profile?.contact.github || cvMediaId,
-  )
 
 const ProfileContact = ({
   profile,
@@ -144,21 +141,52 @@ const ProjectSection = ({
   )
 }
 
+const PublicIdentityBadge = ({
+  profile,
+  locale,
+}: {
+  profile: ProfileContent
+  locale: ProfileLocale
+}) => (
+  <p className="editorial-identity-badge m-0 inline-flex items-center rounded-full border border-editorial-rule px-4 py-2 text-sm font-semibold text-editorial-ink-soft">
+    <span aria-hidden="true">{countryFlagEmoji(profile.countryFlagCode)}</span>
+    <span className="ml-2">
+      {profile.publicIdentity[locale]} · {profile.publicCountry[locale]}
+    </span>
+  </p>
+)
+
 export const PublicHome = ({
   profile,
   projects,
   locale,
-  cvMediaId = null,
+  mediaReferences = {},
+  isPreview = false,
 }: {
   profile: ProfileContent | null
   projects: HomeProject[] | null
   locale: ProfileLocale
-  cvMediaId?: string | null
+  mediaReferences?: Partial<ProfileMediaReferences>
+  isPreview?: boolean
 }) => {
+  const cvMediaId = mediaReferences.cvMediaId ?? null
   const selectedProjects = selectHomeProjects(projects)
-  const showContact = hasPublicContact(profile, cvMediaId)
+  const homeTitle =
+    profile?.homeDisplayTitle[locale].trim() ||
+    profile?.name.trim() ||
+    m.profile_unpublished({}, { locale })
+  const mediaUrl = (mediaId: string) =>
+    `${isPreview ? '/api/admin/media/' : '/api/media/'}${encodeURIComponent(mediaId)}`
+  const [homeImagesAvailable, setHomeImagesAvailable] = useState({ first: true, second: true })
+  useEffect(
+    () => setHomeImagesAvailable({ first: true, second: true }),
+    [mediaReferences.homeImageOneMediaId, mediaReferences.homeImageTwoMediaId],
+  )
   return (
-    <>
+    <div
+      className={isPreview ? 'profile-preview-region' : undefined}
+      lang={isPreview ? locale : undefined}
+    >
       <a className="skip-link" href="#main-content">
         {m.skip_to_content({}, { locale })}
       </a>
@@ -166,46 +194,81 @@ export const PublicHome = ({
         <PublicNavigation
           locale={locale}
           activePage="home"
-          hasContact={showContact}
-          contactHref="#contact"
+          profile={profile}
+          mediaReferences={mediaReferences}
+          isPreview={isPreview}
         />
         <main id="main-content">
           <section
-            className="editorial-hero flex min-h-[min(820px,calc(100svh-6.5rem))] flex-col justify-center border-b border-editorial-rule py-[clamp(4rem,9vh,7.5rem)] max-[760px]:min-h-[74svh] max-[760px]:py-16"
+            className="editorial-hero border-b border-editorial-rule py-[clamp(4rem,9vh,7.5rem)]"
             aria-labelledby="home-title"
           >
-            <p className="editorial-eyebrow">
-              {profile?.location || m.profile_location({}, { locale })}
-            </p>
-            <h1 id="home-title">{profile?.name || 'Andri Wahyudi'}</h1>
-            <div className="editorial-hero-bottom flex items-end justify-between gap-8 max-[760px]:items-start max-[760px]:flex-col max-[760px]:gap-5">
-              <div>
-                <p className="editorial-role">
-                  {profile?.headline[locale] || m.software_engineer({}, { locale })}
-                </p>
-                {profile?.intro[locale] && (
-                  <p className="editorial-intro">{profile.intro[locale]}</p>
+            <div className="editorial-hero-display grid min-h-[min(620px,calc(76svh-6.5rem))] grid-cols-[minmax(0,1fr)_minmax(10rem,0.55fr)] items-center gap-[clamp(1rem,5vw,5rem)] max-[760px]:min-h-0 max-[760px]:grid-cols-1 max-[760px]:gap-5">
+              <div className="editorial-identity-map col-start-2 row-start-1 grid content-center justify-items-end gap-[clamp(1.5rem,4vw,3.5rem)] max-[760px]:col-start-1 max-[760px]:row-start-1 max-[760px]:justify-items-start max-[760px]:gap-3">
+                {profile && <PublicIdentityBadge profile={profile} locale={locale} />}
+                <figure className="editorial-map m-0 w-full max-w-[30rem]">
+                  <img src="/indonesia-map.svg" alt="" aria-hidden="true" />
+                </figure>
+              </div>
+              <div className="col-start-1 row-start-1 max-[760px]:col-start-1 max-[760px]:row-start-2">
+                <h1 id="home-title">{homeTitle}</h1>
+                <div className="editorial-hero-bottom flex items-end justify-between gap-8 max-[760px]:items-start max-[760px]:flex-col max-[760px]:gap-5">
+                  <div>
+                    {profile?.headline[locale] && (
+                      <p className="editorial-role">{profile.headline[locale]}</p>
+                    )}
+                    {profile?.intro[locale] && (
+                      <p className="editorial-intro">{profile.intro[locale]}</p>
+                    )}
+                    {profile && (
+                      <>
+                        <p className="editorial-current-role">
+                          {m.current_role_label({}, { locale })}: {profile.role[locale]}
+                        </p>
+                        <p className="editorial-current-role">
+                          {m.work_employment_period(
+                            { employer: profile.employer, period: profile.companyPeriod[locale] },
+                            { locale },
+                          )}
+                        </p>
+                      </>
+                    )}
+                  </div>
+                  <a className="editorial-arrow-link" href="#work">
+                    {m.view_projects({}, { locale })} <span aria-hidden="true">↘</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+            {(mediaReferences.homeImageOneMediaId && homeImagesAvailable.first) ||
+            (mediaReferences.homeImageTwoMediaId && homeImagesAvailable.second) ? (
+              <div className="editorial-home-images mt-[clamp(3rem,7vw,6rem)] grid grid-cols-2 gap-4 max-[760px]:grid-cols-1">
+                {mediaReferences.homeImageOneMediaId && homeImagesAvailable.first && (
+                  <img
+                    src={mediaUrl(mediaReferences.homeImageOneMediaId)}
+                    alt={profile?.homeImageOneAlt[locale] ?? ''}
+                    className="aspect-[4/3] h-auto w-full object-cover"
+                    loading="lazy"
+                    onError={() =>
+                      setHomeImagesAvailable((current) => ({ ...current, first: false }))
+                    }
+                  />
                 )}
-                {profile && (
-                  <>
-                    <p className="editorial-current-role">
-                      {m.current_role_label({}, { locale })}: {profile.role[locale]}
-                    </p>
-                    <p className="editorial-current-role">
-                      {m.work_employment_period(
-                        { employer: profile.employer, period: profile.companyPeriod[locale] },
-                        { locale },
-                      )}
-                    </p>
-                  </>
+                {mediaReferences.homeImageTwoMediaId && homeImagesAvailable.second && (
+                  <img
+                    src={mediaUrl(mediaReferences.homeImageTwoMediaId)}
+                    alt={profile?.homeImageTwoAlt[locale] ?? ''}
+                    className="aspect-[4/3] h-auto w-full object-cover"
+                    loading="lazy"
+                    onError={() =>
+                      setHomeImagesAvailable((current) => ({ ...current, second: false }))
+                    }
+                  />
                 )}
               </div>
-              <a className="editorial-arrow-link" href="#work">
-                {m.view_projects({}, { locale })} <span aria-hidden="true">↘</span>
-              </a>
-            </div>
+            ) : null}
           </section>
-          <ProjectSection projects={selectedProjects} locale={locale} />
+          {!isPreview && <ProjectSection projects={selectedProjects} locale={locale} />}
           <section
             className="editorial-about grid grid-cols-[minmax(10rem,0.8fr)_minmax(0,1.2fr)] gap-12 border-b border-editorial-rule py-[clamp(4rem,8vw,7.5rem)] max-[760px]:grid-cols-1 max-[760px]:gap-8"
             id="about"
@@ -289,10 +352,15 @@ export const PublicHome = ({
               </div>
             </section>
           )}
-          <ProfileContact profile={profile} locale={locale} cvMediaId={cvMediaId} />
+          <ProfileContact
+            profile={profile}
+            locale={locale}
+            cvMediaId={cvMediaId}
+            isPreview={isPreview}
+          />
         </main>
         <footer className="editorial-footer flex min-h-20 items-center justify-between">
-          <span>Andri Wahyudi</span>
+          <span>{profile?.name}</span>
           <a
             className="inline-flex min-h-11 min-w-11 items-center justify-center"
             href="#main-content"
@@ -302,22 +370,22 @@ export const PublicHome = ({
           </a>
         </footer>
       </div>
-    </>
+    </div>
   )
 }
 
 export const PublicAbout = ({
   profile,
   locale,
-  cvMediaId = null,
+  mediaReferences = {},
   isPreview = false,
 }: {
   profile: ProfileContent | null
   locale: ProfileLocale
-  cvMediaId?: string | null
+  mediaReferences?: Partial<ProfileMediaReferences>
   isPreview?: boolean
 }) => {
-  const showContact = hasPublicContact(profile, cvMediaId)
+  const cvMediaId = mediaReferences.cvMediaId ?? null
   return (
     <div
       className={isPreview ? 'profile-preview-region' : undefined}
@@ -330,8 +398,9 @@ export const PublicAbout = ({
         <PublicNavigation
           locale={locale}
           activePage="about"
-          hasContact={showContact}
-          contactHref="#contact"
+          profile={profile}
+          mediaReferences={mediaReferences}
+          isPreview={isPreview}
           showLanguageSwitch={!isPreview}
         />
         <main
@@ -403,7 +472,7 @@ export const PublicAbout = ({
           )}
         </main>
         <footer className="editorial-footer flex min-h-20 items-center justify-between">
-          <span>Andri Wahyudi</span>
+          <span>{profile?.name}</span>
           <a
             className="inline-flex min-h-11 min-w-11 items-center justify-center"
             href="#main-content"

@@ -1,4 +1,6 @@
-export type MediaKind = 'project_image' | 'cv_pdf'
+import type { DatabaseMediaKind } from '../../database/schema'
+
+export type MediaKind = DatabaseMediaKind
 
 export type MediaAssetSummary = {
   id: string

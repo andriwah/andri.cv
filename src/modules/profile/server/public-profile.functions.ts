@@ -25,7 +25,16 @@ export const loadPublicProfileData = createServerFn({ method: 'GET' }).handler(a
         ? ('ready' as const)
         : ('unpublished' as const),
     profile: profileResult.status === 'ready' ? (profileResult.data?.profile ?? null) : null,
-    cvMediaId: profileResult.status === 'ready' ? (profileResult.data?.cvMediaId ?? null) : null,
+    mediaReferences:
+      profileResult.status === 'ready' && profileResult.data
+        ? {
+            cvMediaId: profileResult.data.cvMediaId,
+            logoLightMediaId: profileResult.data.logoLightMediaId,
+            logoDarkMediaId: profileResult.data.logoDarkMediaId,
+            homeImageOneMediaId: profileResult.data.homeImageOneMediaId,
+            homeImageTwoMediaId: profileResult.data.homeImageTwoMediaId,
+          }
+        : null,
     projects: projectResult.status === 'ready' ? projectResult.data : null,
   }
 })

@@ -1,25 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { m } from '../../../paraglide/messages.js'
-import { emptyProfileDraft, profileAdminDraftSchema } from '../schemas'
+import { emptyProfileDraft, emptyProfileMediaReferences, profileAdminDraftSchema } from '../schemas'
+import type { ProfileMediaReferences } from '../schemas'
 import { ProfileAdminForm } from './profile-admin-form'
 import { parseProfileServerErrors, useProfileForm } from './profile-form'
 import type { ProfileServerFieldError } from './profile-form'
 
 const saveUrl = '/api/admin/profile'
 const publishUrl = `${saveUrl}/publish`
+const unpublishUrl = `${saveUrl}/unpublish`
 
 const ProfileAdminEditor = () => {
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
   const [isMediaUploading, setIsMediaUploading] = useState(false)
+  const [isUnpublishing, setIsUnpublishing] = useState(false)
   const isSavingRef = useRef(false)
   const isMediaUploadingRef = useRef(false)
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
   const [serverErrors, setServerErrors] = useState<ProfileServerFieldError[]>([])
   const [defaultValues, setDefaultValues] = useState(() => emptyProfileDraft())
-  const [cvMediaId, setCvMediaId] = useState<string | null>(null)
+  const [mediaReferences, setMediaReferences] = useState<ProfileMediaReferences>(
+    emptyProfileMediaReferences,
+  )
   const form = useProfileForm({
     defaultValues,
     onSubmit: async (value) => {
@@ -36,7 +41,7 @@ const ProfileAdminEditor = () => {
         const response = await fetch(saveUrl, {
           method: 'PUT',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ ...value, cvMediaId }),
+          body: JSON.stringify({ ...value, ...mediaReferences }),
         })
         const result: unknown = await response.json()
         if (!response.ok) {
@@ -66,8 +71,21 @@ const ProfileAdminEditor = () => {
         const parsed = profileAdminDraftSchema.safeParse(value)
         if (!response.ok || !parsed.success) throw new Error(m.profile_load_error())
         if (active) {
-          const { cvMediaId: draftCvMediaId, ...profile } = parsed.data
-          setCvMediaId(draftCvMediaId)
+          const {
+            cvMediaId,
+            logoLightMediaId,
+            logoDarkMediaId,
+            homeImageOneMediaId,
+            homeImageTwoMediaId,
+            ...profile
+          } = parsed.data
+          setMediaReferences({
+            cvMediaId,
+            logoLightMediaId,
+            logoDarkMediaId,
+            homeImageOneMediaId,
+            homeImageTwoMediaId,
+          })
           setDefaultValues(profile)
           form.reset(profile)
         }
@@ -112,9 +130,31 @@ const ProfileAdminEditor = () => {
     setHasUnsavedChanges(true)
     setServerErrors([])
   }
+  const updateMediaReference = (field: keyof ProfileMediaReferences, value: string | null) => {
+    setMediaReferences((current) => ({ ...current, [field]: value }))
+    markChanged()
+  }
   const updateMediaUploadState = (uploading: boolean) => {
     isMediaUploadingRef.current = uploading
     setIsMediaUploading(uploading)
+  }
+
+  const unpublish = async () => {
+    if (isSavingRef.current || isMediaUploadingRef.current || hasUnsavedChanges) {
+      setMessage(m.profile_publish_save_first())
+      return
+    }
+    setMessage('')
+    setIsUnpublishing(true)
+    try {
+      const response = await fetch(unpublishUrl, { method: 'POST' })
+      if (!response.ok) throw new Error('unpublish_failed')
+      setMessage(m.profile_unpublish_success())
+    } catch {
+      setMessage(m.profile_unpublish_error())
+    } finally {
+      setIsUnpublishing(false)
+    }
   }
 
   if (loading) return <p role="status">{m.profile_loading()}</p>
@@ -126,15 +166,14 @@ const ProfileAdminEditor = () => {
       isMediaUploading={isMediaUploading}
       hasUnsavedChanges={hasUnsavedChanges}
       serverErrors={serverErrors}
-      cvMediaId={cvMediaId}
+      mediaReferences={mediaReferences}
       onEdit={markChanged}
-      onCvChange={(value) => {
-        setCvMediaId(value)
-        markChanged()
-      }}
+      onMediaChange={updateMediaReference}
       onMediaUploadStateChange={updateMediaUploadState}
       onMessage={setMessage}
       onPublish={() => void publish()}
+      isUnpublishing={isUnpublishing}
+      onUnpublish={() => void unpublish()}
     />
   )
 }

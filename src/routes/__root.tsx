@@ -12,9 +12,13 @@ const NotFoundPage = () => (
   </main>
 )
 
+const themeInitializationScript =
+  "try{const s=localStorage.getItem('andri-portfolio-theme');const d=s==='dark'||(s!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d)}catch(e){document.documentElement.classList.toggle('dark',matchMedia('(prefers-color-scheme: dark)').matches)}"
+
 const RootDocument = ({ children }: { children: React.ReactNode }) => (
-  <html lang={getLocale()}>
+  <html lang={getLocale()} suppressHydrationWarning>
     <head>
+      <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
       <HeadContent />
     </head>
     <body>

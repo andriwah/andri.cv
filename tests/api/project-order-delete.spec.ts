@@ -13,10 +13,11 @@ import { Pool } from 'pg'
 import type { PoolClient } from 'pg'
 
 import { testNonOwner, testOwner } from '../fixtures/auth-accounts'
+import { waitForStartHydration } from '../fixtures/public-page'
 import { emptyProfileDraft } from '../../src/modules/profile/schemas'
 import { selectHomeProjects } from '../../src/modules/projects/home-projects'
 
-const appUrl = 'http://127.0.0.1:3000'
+const appUrl = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3000'
 const testDatabaseUrl = process.env.DATABASE_URL_TEST
 if (!testDatabaseUrl) throw new Error('DATABASE_URL_TEST is required for project management tests.')
 const parsedTestDatabaseUrl = new URL(testDatabaseUrl)
@@ -255,7 +256,15 @@ const assertHeadingHierarchy = async (page: Page) => {
 }
 
 const assertPublicNavigationTargets = async (page: Page) => {
-  const targets = await page.locator('nav a').evaluateAll((links) =>
+  const menuButton = page.locator('button[aria-controls^="public-navigation-"]')
+  const isMobileNavigation = await menuButton.isVisible()
+  if (isMobileNavigation) {
+    await waitForStartHydration(page)
+    await menuButton.click()
+    await expect(menuButton).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.locator('.public-navigation-menu a').first()).toBeFocused()
+  }
+  const targets = await page.locator('.public-navigation-menu a').evaluateAll((links) =>
     links.map((link) => {
       const bounds = link.getBoundingClientRect()
       return { width: bounds.width, height: bounds.height }
@@ -265,6 +274,11 @@ const assertPublicNavigationTargets = async (page: Page) => {
   for (const target of targets) {
     expect(target.width).toBeGreaterThanOrEqual(44)
     expect(target.height).toBeGreaterThanOrEqual(44)
+  }
+  if (isMobileNavigation) {
+    await page.keyboard.press('Escape')
+    await expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+    await expect(menuButton).toBeFocused()
   }
 }
 
@@ -569,6 +583,7 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
   try {
     await mkdir(screenshotRoot, { recursive: true })
     for (const locale of ['id', 'en'] as const) {
+      await page.setViewportSize({ width: 1440, height: 900 })
       const emptyCopy =
         locale === 'id'
           ? 'Belum ada proyek yang dipublikasikan.'
@@ -582,10 +597,10 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
       await expect(page.getByText(emptyCopy)).toBeVisible()
       await assertHeadingHierarchy(page)
       await assertPublicNavigationTargets(page)
-      const contactLink = page.locator('nav').getByRole('link', {
-        name: locale === 'id' ? 'Kontak' : 'Contact',
+      const contactLink = page.locator('.public-navigation-menu').getByRole('link', {
+        name: 'Let’s Talk',
       })
-      await expect(contactLink).toHaveAttribute('href', '#contact')
+      await expect(contactLink).toHaveAttribute('href', 'mailto:empty-state@example.invalid')
       await expect(page.locator('#contact')).toHaveCount(1)
       await expect(
         page.locator('nav').getByRole('link', { name: locale === 'id' ? 'Beranda' : 'Home' }),
@@ -594,6 +609,9 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
         'href',
         projectsPath,
       )
+      await expect(
+        page.locator('nav').getByRole('link', { name: locale === 'id' ? 'Jurnal' : 'Journal' }),
+      ).toHaveAttribute('href', locale === 'id' ? '/id/jurnal' : '/en/journal')
 
       if (locale === 'id') {
         await assertSkipLinkFocus(page, locale)

@@ -1,6 +1,6 @@
 import { useForm } from '@tanstack/react-form'
 
-import { profileDraftSchema } from '../schemas'
+import { profileFormSchema } from '../schemas'
 import type { ProfileContent } from '../schemas'
 
 export type ProfileServerFieldError = {
@@ -43,7 +43,7 @@ type ProfileFormOptions = {
 export const useProfileForm = ({ defaultValues, onSubmit }: ProfileFormOptions) =>
   useForm({
     defaultValues,
-    validators: { onSubmit: profileDraftSchema },
+    validators: { onSubmit: profileFormSchema },
     onSubmit: async ({ value }) => onSubmit(value),
   })
 

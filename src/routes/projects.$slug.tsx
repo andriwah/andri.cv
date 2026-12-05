@@ -2,7 +2,6 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { setResponseStatus } from '@tanstack/react-start/server'
 import { ProjectContent } from '../modules/projects/components/project-content'
-import { hasPublicContact } from '../modules/profile/components/public-profile'
 import { PublicNavigation } from '../modules/profile/components/public-navigation'
 import { readPublishedProfileState } from '../modules/profile/server/profile.server'
 import {
@@ -64,12 +63,17 @@ const loadPublishedProject = createServerFn({ method: 'GET' })
       seo,
       otherLocale,
       alternateSlug: alternateResult.data,
-      hasContact:
-        profileResult.status === 'ready' &&
-        hasPublicContact(
-          profileResult.data?.profile ?? null,
-          profileResult.data?.cvMediaId ?? null,
-        ),
+      profile: profileResult.status === 'ready' ? (profileResult.data?.profile ?? null) : null,
+      mediaReferences:
+        profileResult.status === 'ready' && profileResult.data
+          ? {
+              cvMediaId: profileResult.data.cvMediaId,
+              logoLightMediaId: profileResult.data.logoLightMediaId,
+              logoDarkMediaId: profileResult.data.logoDarkMediaId,
+              homeImageOneMediaId: profileResult.data.homeImageOneMediaId,
+              homeImageTwoMediaId: profileResult.data.homeImageTwoMediaId,
+            }
+          : {},
       project: { ...project, body },
     }
   })
@@ -82,12 +86,7 @@ const PublicProjectPage = () => {
         <a className="skip-link" href="#main-content">
           {m.skip_to_content({}, { locale: data.locale })}
         </a>
-        <PublicNavigation
-          locale={data.locale}
-          activePage="project"
-          hasContact={false}
-          contactHref={`/${data.locale}/about#contact`}
-        />
+        <PublicNavigation locale={data.locale} activePage="project" profile={null} />
         <main id="main-content" className="py-16">
           <p role={data.state === 'unavailable' ? 'alert' : undefined}>
             {data.state === 'unavailable'
@@ -97,7 +96,7 @@ const PublicProjectPage = () => {
         </main>
       </div>
     )
-  const { project, locale, alternateSlug, hasContact } = data
+  const { project, locale, alternateSlug, profile, mediaReferences } = data
   const languageHrefs = {
     id:
       locale === 'id'
@@ -120,8 +119,8 @@ const PublicProjectPage = () => {
       <PublicNavigation
         locale={locale}
         activePage="project"
-        hasContact={hasContact}
-        contactHref={`/${locale}/about#contact`}
+        profile={profile}
+        mediaReferences={mediaReferences}
         languageHrefs={languageHrefs}
       />
       <main id="main-content" className="mx-auto max-w-4xl pb-24 pt-20">

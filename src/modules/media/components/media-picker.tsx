@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 
 import { m } from '../../../paraglide/messages.js'
 import type { MediaKind } from '../types'
@@ -19,7 +19,10 @@ const parseMediaAsset = (value: unknown): MediaAsset | null => {
     !('id' in value) ||
     typeof value.id !== 'string' ||
     !('kind' in value) ||
-    (value.kind !== 'project_image' && value.kind !== 'cv_pdf') ||
+    (value.kind !== 'project_image' &&
+      value.kind !== 'cv_pdf' &&
+      value.kind !== 'logo_image' &&
+      value.kind !== 'home_image') ||
     !('originalName' in value) ||
     typeof value.originalName !== 'string' ||
     !('mimeType' in value) ||
@@ -60,24 +63,42 @@ const formatFileSize = (bytes: number) =>
     : `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 
 export const MediaPicker = ({
+  id,
   kind,
   value,
   disabled,
+  label,
+  errors = [],
   onChange,
   onUploadStateChange,
 }: {
+  id?: string
   kind: MediaKind
   value: string | null
   disabled: boolean
+  label?: string
+  errors?: readonly string[]
   onChange: (value: string | null) => void
   onUploadStateChange: (uploading: boolean) => void
 }) => {
+  const generatedId = useId()
+  const selectId = id ?? `media-picker-${kind}-${generatedId}`
+  const errorId = `${selectId}-error`
   const [assets, setAssets] = useState<MediaAsset[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isUploading, setIsUploading] = useState(false)
   const [message, setMessage] = useState('')
-  const isCover = kind === 'project_image'
-  const heading = isCover ? m.media_cover_heading() : m.media_cv_heading()
+  const isPdf = kind === 'cv_pdf'
+  const isImage = !isPdf
+  const heading =
+    label ??
+    (kind === 'project_image'
+      ? m.media_cover_heading()
+      : isPdf
+        ? m.media_cv_heading()
+        : kind === 'logo_image'
+          ? m.media_logo_heading()
+          : m.media_home_image_heading())
   const selectedAsset = assets.find((asset) => asset.id === value) ?? null
 
   useEffect(() => {
@@ -129,7 +150,7 @@ export const MediaPicker = ({
       aria-busy={isLoading || isUploading}
     >
       <h3 className="m-0 text-base font-semibold">{heading}</h3>
-      {isCover && selectedAsset && selectedAsset.width && selectedAsset.height && (
+      {isImage && selectedAsset && selectedAsset.width && selectedAsset.height && (
         <img
           className="max-h-56 max-w-full rounded object-contain"
           src={`/api/admin/media/${selectedAsset.id}`}
@@ -138,7 +159,7 @@ export const MediaPicker = ({
           alt={m.media_preview_image()}
         />
       )}
-      {selectedAsset && !isCover && (
+      {selectedAsset && isPdf && (
         <div className="grid gap-2">
           <p className="m-0 text-sm">
             {m.media_selected_file({
@@ -156,16 +177,29 @@ export const MediaPicker = ({
           </div>
         </div>
       )}
-      <label className="grid max-w-xl gap-2 text-sm font-medium" htmlFor={`media-picker-${kind}`}>
-        {isCover ? m.media_cover_select() : m.media_cv_heading()}
+      <label className="grid max-w-xl gap-2 text-sm font-medium" htmlFor={selectId}>
+        {label ??
+          (kind === 'project_image'
+            ? m.media_cover_select()
+            : isPdf
+              ? m.media_cv_heading()
+              : heading)}
         <select
-          id={`media-picker-${kind}`}
+          id={selectId}
           value={value ?? ''}
           disabled={disabled || isLoading || isUploading}
+          aria-invalid={errors.length > 0 ? true : undefined}
+          aria-describedby={errors.length > 0 ? errorId : undefined}
           onChange={(event) => onChange(event.target.value || null)}
           className="min-h-11 rounded border border-editorial-rule bg-transparent px-3"
         >
-          <option value="">{isCover ? m.media_cover_none() : m.media_cv_none()}</option>
+          <option value="">
+            {kind === 'project_image'
+              ? m.media_cover_none()
+              : isPdf
+                ? m.media_cv_none()
+                : m.media_image_none()}
+          </option>
           {assets.map((asset) => (
             <option key={asset.id} value={asset.id}>
               {asset.originalName} · {formatFileSize(asset.byteSize)}
@@ -174,11 +208,17 @@ export const MediaPicker = ({
         </select>
       </label>
       <label className="inline-flex min-h-11 w-fit cursor-pointer items-center rounded border border-editorial-rule px-4 font-semibold">
-        {isUploading ? m.media_uploading() : isCover ? m.media_cover_upload() : m.media_cv_upload()}
+        {isUploading
+          ? m.media_uploading()
+          : kind === 'project_image'
+            ? m.media_cover_upload()
+            : isPdf
+              ? m.media_cv_upload()
+              : m.media_image_upload()}
         <input
           className="sr-only"
           type="file"
-          accept={isCover ? 'image/jpeg,image/png,image/webp' : 'application/pdf'}
+          accept={isImage ? 'image/jpeg,image/png,image/webp' : 'application/pdf'}
           disabled={disabled || isUploading}
           onChange={(event) => {
             const file = event.currentTarget.files?.[0]
@@ -187,8 +227,17 @@ export const MediaPicker = ({
           }}
         />
       </label>
+      {errors.length > 0 && (
+        <div id={errorId} className="grid gap-1 text-sm text-editorial-error-strong" role="alert">
+          {errors.map((error) => (
+            <p key={error} className="m-0">
+              {error}
+            </p>
+          ))}
+        </div>
+      )}
       {message && (
-        <p className="m-0 text-sm text-red-800" role="alert">
+        <p className="m-0 text-sm text-editorial-error-strong" role="alert">
           {message}
         </p>
       )}

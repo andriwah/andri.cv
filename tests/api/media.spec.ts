@@ -10,7 +10,7 @@ import { Pool } from 'pg'
 import { testNonOwner, testOwner } from '../fixtures/auth-accounts'
 import { withPreservedProfileState } from '../fixtures/profile-state'
 
-const appUrl = 'http://127.0.0.1:3000'
+const appUrl = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3000'
 const databaseUrlTest = process.env.DATABASE_URL_TEST
 if (!databaseUrlTest) throw new Error('DATABASE_URL_TEST is required for media API tests.')
 const parsedDatabaseUrl = new URL(databaseUrlTest)
@@ -671,7 +671,7 @@ test('CV draft stays private and becomes downloadable only through its published
     await page.getByRole('button', { name: /Sign in|Masuk/ }).click()
     await expect(page).toHaveURL(`${appUrl}/admin`)
     await page.goto(`${appUrl}/admin/profile`)
-    await expect(page.locator('input[type="file"]')).toBeVisible()
+    await expect(page.getByLabel(/Upload CV|Unggah CV/)).toBeVisible()
 
     const profileUploadGate = createGate()
     const profileUploadStarted = createGate()
@@ -695,14 +695,14 @@ test('CV draft stays private and becomes downloadable only through its published
       (response) =>
         response.url().endsWith('/api/admin/media') && response.request().method() === 'POST',
     )
-    await page.locator('input[type="file"]').setInputFiles({
+    await page.getByLabel(/Upload CV|Unggah CV/).setInputFiles({
       name: 'synthetic-cv-ui.pdf',
       mimeType: 'application/pdf',
       buffer: replacementPdf,
     })
     await profileUploadStarted.promise
     await expect(page.locator('form button[type="submit"]')).toBeDisabled()
-    await expect(page.locator('form button[type="button"]')).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Publish', exact: true })).toBeDisabled()
     const profilePreviewLink = page.locator('a[href="/admin/profile/preview"]')
     await expect(profilePreviewLink).toHaveAttribute('aria-disabled', 'true')
     const profileEditorUrl = page.url()
@@ -737,7 +737,7 @@ test('CV draft stays private and becomes downloadable only through its published
     await page.getByRole('button', { name: /Save draft|Simpan draft/ }).click()
     await profileSaveStarted.promise
     await expect(page.locator('form button[type="submit"]')).toBeDisabled()
-    await expect(page.locator('form button[type="button"]')).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Publish', exact: true })).toBeDisabled()
     await expect(page.locator('#profile-name')).toBeDisabled()
     await expect(page.locator('#profile-name')).toBeDisabled()
     await expect(profilePreviewLink).toHaveAttribute('aria-disabled', 'true')

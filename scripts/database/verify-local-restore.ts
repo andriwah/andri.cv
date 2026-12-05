@@ -91,7 +91,17 @@ const startApplication = async (databaseUrl: string, uploadRoot: string, port: n
   }
   const application = spawn(
     'bun',
-    ['--bun', 'vite', 'dev', '--host', '127.0.0.1', '--strictPort', '--port', String(port)],
+    [
+      '--bun',
+      'vite',
+      'dev',
+      '--host',
+      '127.0.0.1',
+      '--strictPort',
+      '--port',
+      String(port),
+      '--bypass-lock',
+    ],
     { cwd: process.cwd(), env: environment, stdio: 'ignore' },
   )
   let lastFailure: unknown

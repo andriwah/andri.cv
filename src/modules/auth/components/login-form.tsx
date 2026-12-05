@@ -8,6 +8,7 @@ import { Label } from '../../../components/ui/label'
 import { m } from '../../../paraglide/messages.js'
 import { authClient } from '../client'
 import { loginSchema } from '../schemas'
+import { ThemeToggle } from '../../theme/theme-toggle'
 
 export const LoginForm = () => {
   const navigate = useNavigate()
@@ -44,8 +45,11 @@ export const LoginForm = () => {
 
   return (
     <main className="mx-auto mt-20 w-full max-w-sm px-6">
+      <div className="mb-8 flex justify-end">
+        <ThemeToggle />
+      </div>
       <h1 className="mb-2 text-3xl font-semibold">{m.login_heading()}</h1>
-      <p className="mb-8 text-sm text-gray-600">{m.login_description()}</p>
+      <p className="mb-8 text-sm text-editorial-muted">{m.login_description()}</p>
       <form
         action="/login"
         className="grid gap-5"
@@ -61,7 +65,7 @@ export const LoginForm = () => {
           <Input autoComplete="current-password" id="password" name="password" type="password" />
         </div>
         {submissionError ? (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-editorial-error-strong">
             {submissionError}
           </p>
         ) : null}

@@ -1,6 +1,6 @@
 import { m } from '../../../paraglide/messages.js'
 import { PublicNavigation } from '../../profile/components/public-navigation'
-import type { ProfileLocale } from '../../profile/schemas'
+import type { ProfileContent, ProfileLocale, ProfileMediaReferences } from '../../profile/schemas'
 
 type ProjectCard = {
   id: string
@@ -17,18 +17,20 @@ type ProjectCard = {
 export const ProjectList = ({
   locale,
   projects,
-  hasContact,
+  profile,
+  mediaReferences,
 }: {
   locale: ProfileLocale
   projects: ProjectCard[] | null
-  hasContact: boolean
+  profile: ProfileContent | null
+  mediaReferences: Partial<ProfileMediaReferences>
 }) => (
   <div className="editorial-shell mx-auto w-full max-w-[1512px] px-[clamp(1.25rem,5.1vw,5rem)] max-[420px]:px-4">
     <PublicNavigation
       locale={locale}
       activePage="projects"
-      hasContact={hasContact}
-      contactHref={`/${locale}/about#contact`}
+      profile={profile}
+      mediaReferences={mediaReferences}
     />
     <main className="project-index px-0 pb-24 pt-[clamp(4rem,10vw,8rem)]">
       <div className="section-kicker mb-4 mt-0 flex justify-between">

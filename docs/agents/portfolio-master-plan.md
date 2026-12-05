@@ -1,6 +1,6 @@
 # Rencana induk rewrite portfolio Andri
 
-Status snapshot 5 Desember 2026: Wave 1–9 telah diimplementasikan; [audit Wave 9](./wave-9-audit.md) menyatakan regresi akhir lokal **LULUS**. Ini bukan persetujuan konten personal, motion, atau deployment. Keputusan aplikasi utama sudah berjalan di source; keputusan terbuka saat ini terutama persetujuan konten/aset dan rencana produksi. Dokumen ini mencatat keputusan dan sejarah implementasi, bukan izin untuk memperluas scope tanpa handoff.
+Status snapshot 5 Desember 2026: Wave 1–10 telah diimplementasikan dan lulus audit lokal ([audit Wave 9](./wave-9-audit.md); [audit Wave 10](./wave-10-audit.md)). Ini bukan persetujuan konten personal, motion, atau deployment. Keputusan aplikasi utama sudah berjalan di source; keputusan terbuka saat ini terutama persetujuan konten/aset dan rencana produksi. Dokumen ini mencatat keputusan dan sejarah implementasi, bukan izin untuk memperluas scope tanpa handoff.
 
 ## Tujuan
 
@@ -81,6 +81,8 @@ Keputusan implementasi tidak lagi dianggap terbuka hanya karena pernah berstatus
 - [Audit Wave 8](./wave-8-audit.md): lulus setelah isolasi restore transaksi, tes error-save deterministik, audit browser/aksesibilitas, dan verifikasi restore lokal.
 - [Handoff Wave 9](./wave-9-handoff.md): regresi akhir aplikasi lokal; motion menunggu brief dan wave tersendiri.
 - [Audit Wave 9](./wave-9-audit.md): lulus setelah inspeksi build preview detail/editor dua bahasa, perbaikan skip link, gate, dan cleanup scratch.
+- [Handoff Wave 10](./wave-10-handoff.md): identitas CMS (logo teks/gambar, judul display, badge identitas di atas SVG peta, dua gambar Home), navigasi responsif, tema terang/gelap, dan indeks Jurnal kosong.
+- [Audit Wave 10](./wave-10-audit.md): lulus setelah perbaikan fallback logo tema gelap, duplikasi `id`/kontras `MediaPicker`, tampilan error gambar Home duplikat, tipografi judul hero desktop, dan format handoff.
 
 ## Batas peran dan status
 

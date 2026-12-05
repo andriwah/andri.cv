@@ -17,6 +17,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminProfileRouteImport } from './routes/admin.profile'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as JournalIndexRouteImport } from './routes/journal.index'
 import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
 import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
 import { Route as AdminProfilePreviewRouteImport } from './routes/admin.profile_.preview'
@@ -33,6 +34,7 @@ import { Route as ApiProjectsLocaleRouteImport } from './routes/api/projects/$lo
 import { Route as ApiAdminMediaMediaIdRouteImport } from './routes/api/admin/media/$mediaId'
 import { Route as ApiAdminProfilePreviewRouteImport } from './routes/api/admin/profile/preview'
 import { Route as ApiAdminProfilePublishRouteImport } from './routes/api/admin/profile/publish'
+import { Route as ApiAdminProfileUnpublishRouteImport } from './routes/api/admin/profile/unpublish'
 import { Route as ApiAdminProjectsProjectIdRouteImport } from './routes/api/admin/projects/$projectId'
 import { Route as ApiAdminProjectsOrderRouteImport } from './routes/api/admin/projects/order'
 import { Route as ApiProjectsLocaleSlugRouteImport } from './routes/api/projects/$locale/$slug'
@@ -79,6 +81,11 @@ const AdminProfileRoute = AdminProfileRouteImport.update({
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JournalIndexRoute = JournalIndexRouteImport.update({
+  id: '/journal/',
+  path: '/journal/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
@@ -161,6 +168,12 @@ const ApiAdminProfilePublishRoute = ApiAdminProfilePublishRouteImport.update({
   path: '/publish',
   getParentRoute: () => ApiAdminProfileRoute,
 } as any)
+const ApiAdminProfileUnpublishRoute =
+  ApiAdminProfileUnpublishRouteImport.update({
+    id: '/unpublish',
+    path: '/unpublish',
+    getParentRoute: () => ApiAdminProfileRoute,
+  } as any)
 const ApiAdminProjectsProjectIdRoute =
   ApiAdminProjectsProjectIdRouteImport.update({
     id: '/$projectId',
@@ -212,6 +225,7 @@ export interface FileRoutesByFullPath {
   '/admin/profile': typeof AdminProfileRoute
   '/api/health': typeof ApiHealthRoute
   '/projects/$slug': typeof ProjectsSlugRoute
+  '/journal/': typeof JournalIndexRoute
   '/projects/': typeof ProjectsIndexRoute
   '/admin/profile/preview': typeof AdminProfilePreviewRoute
   '/admin/projects/$projectId': typeof AdminProjectsProjectIdRoute
@@ -227,6 +241,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/media/$mediaId': typeof ApiAdminMediaMediaIdRoute
   '/api/admin/profile/preview': typeof ApiAdminProfilePreviewRoute
   '/api/admin/profile/publish': typeof ApiAdminProfilePublishRoute
+  '/api/admin/profile/unpublish': typeof ApiAdminProfileUnpublishRoute
   '/api/admin/projects/$projectId': typeof ApiAdminProjectsProjectIdRouteWithChildren
   '/api/admin/projects/order': typeof ApiAdminProjectsOrderRoute
   '/api/projects/$locale/$slug': typeof ApiProjectsLocaleSlugRoute
@@ -245,6 +260,7 @@ export interface FileRoutesByTo {
   '/admin/profile': typeof AdminProfileRoute
   '/api/health': typeof ApiHealthRoute
   '/projects/$slug': typeof ProjectsSlugRoute
+  '/journal': typeof JournalIndexRoute
   '/projects': typeof ProjectsIndexRoute
   '/admin/profile/preview': typeof AdminProfilePreviewRoute
   '/admin/projects/$projectId': typeof AdminProjectsProjectIdRoute
@@ -260,6 +276,7 @@ export interface FileRoutesByTo {
   '/api/admin/media/$mediaId': typeof ApiAdminMediaMediaIdRoute
   '/api/admin/profile/preview': typeof ApiAdminProfilePreviewRoute
   '/api/admin/profile/publish': typeof ApiAdminProfilePublishRoute
+  '/api/admin/profile/unpublish': typeof ApiAdminProfileUnpublishRoute
   '/api/admin/projects/$projectId': typeof ApiAdminProjectsProjectIdRouteWithChildren
   '/api/admin/projects/order': typeof ApiAdminProjectsOrderRoute
   '/api/projects/$locale/$slug': typeof ApiProjectsLocaleSlugRoute
@@ -279,6 +296,7 @@ export interface FileRoutesById {
   '/admin/profile': typeof AdminProfileRoute
   '/api/health': typeof ApiHealthRoute
   '/projects/$slug': typeof ProjectsSlugRoute
+  '/journal/': typeof JournalIndexRoute
   '/projects/': typeof ProjectsIndexRoute
   '/admin/profile_/preview': typeof AdminProfilePreviewRoute
   '/admin/projects/$projectId': typeof AdminProjectsProjectIdRoute
@@ -294,6 +312,7 @@ export interface FileRoutesById {
   '/api/admin/media/$mediaId': typeof ApiAdminMediaMediaIdRoute
   '/api/admin/profile/preview': typeof ApiAdminProfilePreviewRoute
   '/api/admin/profile/publish': typeof ApiAdminProfilePublishRoute
+  '/api/admin/profile/unpublish': typeof ApiAdminProfileUnpublishRoute
   '/api/admin/projects/$projectId': typeof ApiAdminProjectsProjectIdRouteWithChildren
   '/api/admin/projects/order': typeof ApiAdminProjectsOrderRoute
   '/api/projects/$locale/$slug': typeof ApiProjectsLocaleSlugRoute
@@ -314,6 +333,7 @@ export interface FileRouteTypes {
     | '/admin/profile'
     | '/api/health'
     | '/projects/$slug'
+    | '/journal/'
     | '/projects/'
     | '/admin/profile/preview'
     | '/admin/projects/$projectId'
@@ -329,6 +349,7 @@ export interface FileRouteTypes {
     | '/api/admin/media/$mediaId'
     | '/api/admin/profile/preview'
     | '/api/admin/profile/publish'
+    | '/api/admin/profile/unpublish'
     | '/api/admin/projects/$projectId'
     | '/api/admin/projects/order'
     | '/api/projects/$locale/$slug'
@@ -347,6 +368,7 @@ export interface FileRouteTypes {
     | '/admin/profile'
     | '/api/health'
     | '/projects/$slug'
+    | '/journal'
     | '/projects'
     | '/admin/profile/preview'
     | '/admin/projects/$projectId'
@@ -362,6 +384,7 @@ export interface FileRouteTypes {
     | '/api/admin/media/$mediaId'
     | '/api/admin/profile/preview'
     | '/api/admin/profile/publish'
+    | '/api/admin/profile/unpublish'
     | '/api/admin/projects/$projectId'
     | '/api/admin/projects/order'
     | '/api/projects/$locale/$slug'
@@ -380,6 +403,7 @@ export interface FileRouteTypes {
     | '/admin/profile'
     | '/api/health'
     | '/projects/$slug'
+    | '/journal/'
     | '/projects/'
     | '/admin/profile_/preview'
     | '/admin/projects/$projectId'
@@ -395,6 +419,7 @@ export interface FileRouteTypes {
     | '/api/admin/media/$mediaId'
     | '/api/admin/profile/preview'
     | '/api/admin/profile/publish'
+    | '/api/admin/profile/unpublish'
     | '/api/admin/projects/$projectId'
     | '/api/admin/projects/order'
     | '/api/projects/$locale/$slug'
@@ -413,6 +438,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ProjectsSlugRoute: typeof ProjectsSlugRoute
+  JournalIndexRoute: typeof JournalIndexRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
   ApiAdminMediaRoute: typeof ApiAdminMediaRouteWithChildren
   ApiAdminPrivateCheckRoute: typeof ApiAdminPrivateCheckRoute
@@ -479,6 +505,13 @@ declare module '@tanstack/react-router' {
       path: '/api/health'
       fullPath: '/api/health'
       preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/journal/': {
+      id: '/journal/'
+      path: '/journal'
+      fullPath: '/journal/'
+      preLoaderRoute: typeof JournalIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects/': {
@@ -593,6 +626,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminProfilePublishRouteImport
       parentRoute: typeof ApiAdminProfileRoute
     }
+    '/api/admin/profile/unpublish': {
+      id: '/api/admin/profile/unpublish'
+      path: '/unpublish'
+      fullPath: '/api/admin/profile/unpublish'
+      preLoaderRoute: typeof ApiAdminProfileUnpublishRouteImport
+      parentRoute: typeof ApiAdminProfileRoute
+    }
     '/api/admin/projects/$projectId': {
       id: '/api/admin/projects/$projectId'
       path: '/$projectId'
@@ -681,11 +721,13 @@ const ApiAdminMediaRouteWithChildren = ApiAdminMediaRoute._addFileChildren(
 interface ApiAdminProfileRouteChildren {
   ApiAdminProfilePreviewRoute: typeof ApiAdminProfilePreviewRoute
   ApiAdminProfilePublishRoute: typeof ApiAdminProfilePublishRoute
+  ApiAdminProfileUnpublishRoute: typeof ApiAdminProfileUnpublishRoute
 }
 
 const ApiAdminProfileRouteChildren: ApiAdminProfileRouteChildren = {
   ApiAdminProfilePreviewRoute: ApiAdminProfilePreviewRoute,
   ApiAdminProfilePublishRoute: ApiAdminProfilePublishRoute,
+  ApiAdminProfileUnpublishRoute: ApiAdminProfileUnpublishRoute,
 }
 
 const ApiAdminProfileRouteWithChildren = ApiAdminProfileRoute._addFileChildren(
@@ -746,6 +788,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiHealthRoute: ApiHealthRoute,
   ProjectsSlugRoute: ProjectsSlugRoute,
+  JournalIndexRoute: JournalIndexRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
   ApiAdminMediaRoute: ApiAdminMediaRouteWithChildren,
   ApiAdminPrivateCheckRoute: ApiAdminPrivateCheckRoute,

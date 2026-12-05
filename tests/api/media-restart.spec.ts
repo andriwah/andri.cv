@@ -8,7 +8,9 @@ import { testOwner } from '../fixtures/auth-accounts'
 
 const databaseUrlTest = process.env.DATABASE_URL_TEST
 if (!databaseUrlTest) throw new Error('DATABASE_URL_TEST is required for media restart tests.')
-const appUrl = 'http://127.0.0.1:3010'
+const baseUrl = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3000'
+const appPort = Number(new URL(baseUrl).port || '3000')
+const appUrl = `http://127.0.0.1:${appPort + 10}`
 const uploadRoot = resolve(
   process.env.UPLOAD_DIR_TEST ?? `${process.cwd()}/.tools/state/uploads/test`,
 )
@@ -24,7 +26,7 @@ const startServer = async () => {
       '--host',
       '127.0.0.1',
       '--port',
-      '3010',
+      String(appPort + 10),
       '--strictPort',
       '--bypass-lock',
     ],
@@ -34,6 +36,8 @@ const startServer = async () => {
         ...process.env,
         DATABASE_URL_DEV: databaseUrlTest,
         UPLOAD_DIR: uploadRoot,
+        BETTER_AUTH_URL: appUrl,
+        SITE_ORIGIN: appUrl,
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     },
@@ -85,7 +89,7 @@ test('uploaded files remain readable by the application after a server process r
     server = await startServer()
     const signIn = await owner.post('/api/auth/sign-in/email', {
       data: { email: testOwner.email, password: testOwner.password },
-      headers: { origin: 'http://127.0.0.1:3000', 'x-forwarded-for': '198.51.100.43' },
+      headers: { origin: appUrl, 'x-forwarded-for': '198.51.100.43' },
     })
     expect(signIn.status()).toBe(200)
     const uploaded = await owner.post('/api/admin/media', {

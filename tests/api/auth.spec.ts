@@ -7,8 +7,9 @@ import { siteSettings } from '../../src/database/schema'
 import { resetOwnerPasswordAndRevokeSessions } from '../../src/modules/auth/server/password-recovery.server'
 import { testNonOwner, testOwner } from '../fixtures/auth-accounts'
 
-const authUrl = 'http://127.0.0.1:3000/api/auth'
-const privateOperationUrl = 'http://127.0.0.1:3000/api/admin/private-check'
+const appUrl = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3000'
+const authUrl = `${appUrl}/api/auth`
+const privateOperationUrl = `${appUrl}/api/admin/private-check`
 const ownerUserId = process.env.OWNER_USER_ID
 
 if (!ownerUserId) throw new Error('OWNER_USER_ID is required for authentication tests.')
@@ -38,18 +39,18 @@ test('anonymous visitors cannot enter admin, invoke private operations, or sign 
   })
   expect(signUpResponse.status()).toBeGreaterThanOrEqual(400)
 
-  await page.goto('http://127.0.0.1:3000/admin')
-  await expect(page).toHaveURL('http://127.0.0.1:3000/login')
+  await page.goto(`${appUrl}/admin`)
+  await expect(page).toHaveURL(`${appUrl}/login`)
   await expect(page.getByRole('heading', { name: 'Owner sign in' })).toBeVisible()
 })
 
 test('owner can sign in, use a direct private endpoint, and sign out', async ({ page }) => {
-  await page.goto('http://127.0.0.1:3000/login')
+  await page.goto(`${appUrl}/login`)
   await page.getByLabel(/Email/).fill(testOwner.email)
   await page.getByLabel(/Password|Kata sandi/).fill(testOwner.password)
   await page.getByRole('button', { name: /Sign in|Masuk/ }).click()
 
-  await expect(page).toHaveURL('http://127.0.0.1:3000/admin')
+  await expect(page).toHaveURL(`${appUrl}/admin`)
   await expect(page.getByRole('heading', { name: 'Portfolio admin' })).toBeVisible()
   const authorizedStatus = await page.evaluate(async () => {
     const response = await fetch('/api/admin/private-check')
@@ -58,7 +59,7 @@ test('owner can sign in, use a direct private endpoint, and sign out', async ({ 
   expect(authorizedStatus).toBe(200)
 
   await page.getByRole('button', { name: 'Sign out' }).click()
-  await expect(page).toHaveURL('http://127.0.0.1:3000/login')
+  await expect(page).toHaveURL(`${appUrl}/login`)
   const revokedStatus = await page.evaluate(async () => {
     const response = await fetch('/api/admin/private-check')
     return response.status
@@ -79,13 +80,13 @@ test('a valid non-owner session is denied by the route and direct endpoint', asy
   expect(privateResponse.status()).toBe(403)
   expect(await privateResponse.json()).toEqual({ error: 'forbidden' })
 
-  const adminResponse = await visitor.get('http://127.0.0.1:3000/admin')
-  expect(adminResponse.url()).toBe('http://127.0.0.1:3000/login')
+  const adminResponse = await visitor.get(`${appUrl}/admin`)
+  expect(adminResponse.url()).toBe(`${appUrl}/login`)
   await visitor.dispose()
 })
 
 test('invalid credentials return a generic message', async ({ page }) => {
-  await page.goto('http://127.0.0.1:3000/login')
+  await page.goto(`${appUrl}/login`)
   await page.getByLabel(/Email/).fill(testOwner.email)
   await page.getByLabel(/Password|Kata sandi/).fill('incorrect-test-password-123!')
   await page.getByRole('button', { name: /Sign in|Masuk/ }).click()
@@ -107,7 +108,7 @@ test('local recovery preserves portfolio data, changes password, and revokes old
     const existingSignIn = await request.post(`${authUrl}/sign-in/email`, {
       data: { email: testOwner.email, password: testOwner.password },
       headers: {
-        origin: 'http://127.0.0.1:3000',
+        origin: appUrl,
         'x-forwarded-for': '198.51.100.23',
       },
     })
@@ -136,7 +137,7 @@ test('local recovery preserves portfolio data, changes password, and revokes old
     const oldPasswordSignIn = await request.post(`${authUrl}/sign-in/email`, {
       data: { email: testOwner.email, password: testOwner.password },
       headers: {
-        origin: 'http://127.0.0.1:3000',
+        origin: appUrl,
         'x-forwarded-for': '198.51.100.23',
       },
     })
@@ -145,7 +146,7 @@ test('local recovery preserves portfolio data, changes password, and revokes old
     const recoveredSignIn = await request.post(`${authUrl}/sign-in/email`, {
       data: { email: testOwner.email, password: recoveryPassword },
       headers: {
-        origin: 'http://127.0.0.1:3000',
+        origin: appUrl,
         'x-forwarded-for': '198.51.100.23',
       },
     })

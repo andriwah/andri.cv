@@ -12,7 +12,7 @@ const HomePage = () => {
       profile={data.profile}
       projects={data.projects}
       locale={data.locale}
-      cvMediaId={data.cvMediaId}
+      mediaReferences={data.mediaReferences ?? undefined}
     />
   )
 }

@@ -6,6 +6,8 @@ import type { MediaKind } from '../../modules/media/types'
 
 const extensionByKind: Record<MediaKind, readonly string[]> = {
   project_image: ['jpg', 'png', 'webp'],
+  logo_image: ['jpg', 'png', 'webp'],
+  home_image: ['jpg', 'png', 'webp'],
   cv_pdf: ['pdf'],
 }
 
@@ -43,7 +45,10 @@ const rootDirectory = async () => {
 }
 
 const parseStorageKey = (storageKey: string) => {
-  const match = /^(project_image|cv_pdf)\/([0-9a-f-]{36})\.(jpg|png|webp|pdf)$/i.exec(storageKey)
+  const match =
+    /^(project_image|logo_image|home_image|cv_pdf)\/([0-9a-f-]{36})\.(jpg|png|webp|pdf)$/i.exec(
+      storageKey,
+    )
   if (!match) throw new Error('Invalid media storage key.')
   const kind = match[1] as MediaKind
   const extension = match[3].toLowerCase()
@@ -109,7 +114,7 @@ export const removeLocalMedia = async (storageKey: string) => {
 export const listLocalMediaFiles = async () => {
   const root = await rootDirectory()
   const result: Array<{ storageKey: string; modifiedAt: Date }> = []
-  for (const kind of ['project_image', 'cv_pdf'] as const) {
+  for (const kind of ['project_image', 'logo_image', 'home_image', 'cv_pdf'] as const) {
     const directory = resolve(root, kind)
     const directoryStat = await lstat(directory).catch((error: unknown) => {
       if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT')

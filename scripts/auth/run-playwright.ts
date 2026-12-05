@@ -1,4 +1,26 @@
 import { spawn } from 'node:child_process'
+import { createServer } from 'node:net'
+
+const probePort = (port: number): Promise<boolean> =>
+  new Promise((resolve) => {
+    const server = createServer()
+    server.once('error', () => resolve(false))
+    server.listen(port, '127.0.0.1', () => server.close(() => resolve(true)))
+  })
+
+const findAvailablePortBlock = async () => {
+  for (let basePort = 3000; basePort <= 60000; basePort += 100) {
+    const ports = [basePort, basePort + 1, basePort + 2, basePort + 3, basePort + 10]
+    let available = true
+    for (const port of ports) {
+      if (await probePort(port)) continue
+      available = false
+      break
+    }
+    if (available) return basePort
+  }
+  throw new Error('No available local port block was found for Playwright.')
+}
 
 const runCommand = async (
   command: string,
@@ -54,7 +76,15 @@ const main = async (): Promise<void> => {
     throw new Error('Local database target safety tests failed.')
   }
 
-  const testRun = await runCommand('bunx', ['--bun', 'playwright', 'test'], testEnvironment)
+  const basePort = await findAvailablePortBlock()
+  const testRun = await runCommand(
+    'bunx',
+    ['--bun', 'playwright', 'test', ...process.argv.slice(2)],
+    {
+      ...testEnvironment,
+      PLAYWRIGHT_BASE_URL: `http://127.0.0.1:${basePort}`,
+    },
+  )
   process.exitCode = testRun.exitCode
 }
 

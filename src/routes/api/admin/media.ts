@@ -11,7 +11,12 @@ import {
   safeOperationError,
 } from '../../../modules/projects/server/http.server'
 
-const mediaKinds = ['project_image', 'cv_pdf'] as const satisfies readonly MediaKind[]
+const mediaKinds = [
+  'project_image',
+  'cv_pdf',
+  'logo_image',
+  'home_image',
+] as const satisfies readonly MediaKind[]
 
 const readKind = (value: string | null): MediaKind | null =>
   mediaKinds.find((kind) => kind === value) ?? null

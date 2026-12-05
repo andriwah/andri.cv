@@ -20,6 +20,7 @@ main {
 }
 
 :root {
+  color-scheme: light;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   font-synthesis: none;
   --editorial-paper: #f3f0e9;
@@ -162,6 +163,9 @@ textarea {
   margin: 0;
   font-size: 2rem;
 }
+.admin-shell-owner {
+  overflow-wrap: anywhere;
+}
 .admin-project-list ul {
   margin: 0;
   padding: 0;
@@ -287,12 +291,54 @@ textarea {
   text-decoration: none;
   white-space: nowrap;
 }
-.editorial-wordmark span {
-  color: var(--editorial-muted);
-  font-size: 0.67rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+.editorial-wordmark img {
+  display: block;
+}
+.editorial-wordmark img.editorial-logo-dark,
+.editorial-wordmark .editorial-logo-dark-fallback {
+  display: none;
+}
+.dark .editorial-wordmark img.editorial-logo-light {
+  display: none;
+}
+.dark .editorial-wordmark img.editorial-logo-dark {
+  display: block;
+}
+.dark .editorial-wordmark .editorial-logo-dark-fallback {
+  display: inline;
+}
+.editorial-map {
+  width: 100%;
+  max-width: 32rem;
+  color: var(--editorial-accent);
+  justify-self: end;
+}
+.editorial-map img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.dark .editorial-map img {
+  filter: invert(1);
+}
+.editorial-home-images img {
+  max-height: 38rem;
+}
+.journal-index h1 {
+  margin: 0 0 3rem;
+  font-size: clamp(4rem, 12vw, 10rem);
+  font-weight: 850;
+  letter-spacing: -0.085em;
+  line-height: 0.83;
   text-transform: uppercase;
+}
+.journal-empty h2 {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  letter-spacing: -0.04em;
+}
+.journal-empty p {
+  color: var(--editorial-body);
+  line-height: 1.7;
 }
 .editorial-header nav a:hover,
 .editorial-header nav a:focus-visible,
@@ -326,13 +372,13 @@ textarea {
   font-style: italic;
 }
 .editorial-hero h1 {
-  max-width: 9ch;
+  max-width: 15ch;
   margin: 1.5rem 0 2rem;
-  font-size: clamp(4.1rem, 14.1vw, 12.4rem);
+  font-size: clamp(3.2rem, 9.5vw, 7.5rem);
   font-weight: 850;
   letter-spacing: -0.095em;
   line-height: 0.78;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   text-transform: uppercase;
 }
 .editorial-role {
@@ -581,6 +627,11 @@ textarea {
     font-size: clamp(3.6rem, 15.3vw, 7.4rem);
     line-height: 0.82;
   }
+  .editorial-map {
+    width: min(42vw, 9rem);
+    max-width: 9rem;
+    justify-self: start;
+  }
   .editorial-section-heading h2,
   .editorial-about-copy h2,
   .editorial-contact h2,
@@ -664,6 +715,22 @@ textarea {
 }
 
 .dark {
+  color-scheme: dark;
+  --editorial-paper: #151512;
+  --editorial-paper-raised: #211f1b;
+  --editorial-ink: #f2efe7;
+  --editorial-ink-soft: #d3cfc5;
+  --editorial-rule: #59564f;
+  --editorial-accent: #e5a58a;
+  --editorial-body: #c0bcb3;
+  --editorial-copy-soft: #c9c5bc;
+  --editorial-muted: #b1ada4;
+  --editorial-kicker: #c4bdb1;
+  --editorial-hover: #292722;
+  --editorial-focus: #f0b49a;
+  --editorial-status: #e5b393;
+  --editorial-error: #ff9d8e;
+  --editorial-error-strong: #ffad9e;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);

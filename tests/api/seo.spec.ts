@@ -9,10 +9,12 @@ import { withPreservedProfileState } from '../fixtures/profile-state'
 import { createSitemapXml } from '../../src/modules/seo/seo'
 import { parseSiteOrigin, readSeoConfig } from '../../src/modules/seo/seo-config.server'
 
-const appUrl = 'http://127.0.0.1:3000'
-const activeAppUrl = 'http://127.0.0.1:3002'
-const failedDatabaseAppUrl = 'http://127.0.0.1:3001'
-const failedDatabaseNoIndexAppUrl = 'http://127.0.0.1:3003'
+const appUrl = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3000'
+const basePort = Number(new URL(appUrl).port || '3000')
+const serviceUrl = (offset: number) => `http://127.0.0.1:${basePort + offset}`
+const activeAppUrl = serviceUrl(2)
+const failedDatabaseAppUrl = serviceUrl(1)
+const failedDatabaseNoIndexAppUrl = serviceUrl(3)
 const databaseUrlTest = process.env.DATABASE_URL_TEST
 if (!databaseUrlTest) throw new Error('DATABASE_URL_TEST is required for SEO tests.')
 const parsedDatabaseUrl = new URL(databaseUrlTest)
@@ -201,14 +203,15 @@ test.afterAll(async ({ playwright }) => {
 
 test('SEO configuration validates origins, defaults indexing off, and escapes XML', () => {
   expect(parseSiteOrigin('https://portfolio.example')).toBe('https://portfolio.example')
-  expect(readSeoConfig({ SITE_ORIGIN: 'http://127.0.0.1:3000' }).indexingEnabled).toBe(false)
+  expect(readSeoConfig({ SITE_ORIGIN: appUrl }).indexingEnabled).toBe(false)
   expect(() => readSeoConfig({ NODE_ENV: 'production' })).toThrow('SITE_ORIGIN is required')
   expect(() =>
     readSeoConfig({ SITE_ORIGIN: 'https://portfolio.example', SEO_INDEXING_ENABLED: 'yes' }),
   ).toThrow('SEO_INDEXING_ENABLED')
-  expect(
-    readSeoConfig({ SITE_ORIGIN: 'http://127.0.0.1:3000', SEO_INDEXING_ENABLED: 'true' }),
-  ).toMatchObject({ siteOrigin: 'http://127.0.0.1:3000', indexingEnabled: true })
+  expect(readSeoConfig({ SITE_ORIGIN: appUrl, SEO_INDEXING_ENABLED: 'true' })).toMatchObject({
+    siteOrigin: appUrl,
+    indexingEnabled: true,
+  })
   for (const invalidOrigin of [
     'https://portfolio.example/',
     'https://portfolio.example/path',
