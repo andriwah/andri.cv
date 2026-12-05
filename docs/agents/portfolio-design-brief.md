@@ -2,6 +2,14 @@
 
 Status: usulan arah visual untuk ditinjau Andri sebelum slicing. Dibuat 2 Desember 2026.
 
+## Pembaruan brief 5 Desember 2026 — identitas template
+
+Keputusan terbaru Andri mengungguli usulan lama di bawah. Header publik tidak lagi memakai wordmark dan jabatan yang ditulis permanen di kode. **Logo header diunggah dan dipilih lewat CMS**, supaya orang yang meng-clone portfolio ini dapat mengganti identitas situs tanpa mengedit source. Pilihan gambar yang diterbitkan harus muncul konsisten pada halaman publik ID/EN; aset draft tetap privat. Nama/logo `ANDRI` adalah isi yang dapat Andri unggah, bukan nilai wajib template.
+
+Desain logo perlu terbaca pada mode terang dan gelap. Jumlah varian upload (satu logo adaptif atau dua varian tema), format yang diterima, dan fallback sebelum logo tersedia akan diputuskan saat grooming implementasi. Pemilihan logo CMS memerlukan perubahan model data, media, editor admin, publikasi, tampilan header, dan tes; perubahan ini belum diimplementasikan.
+
+Arah visual lain yang baru disampaikan: referensi desktop berupa tipografi display sangat besar dan dua gambar berdampingan; referensi tablet/ponsel berupa menu burger; navigasi yang diinginkan Home, About, Project, Jurnal, dan Let’s Talk menuju email; mode gelap; dua gambar yang dapat diunggah; serta SVG peta Indonesia dari lampiran di sisi heading besar yang kontennya diatur CMS. Kata `SERVICE` pada screenshot adalah contoh bentuk tipografi, bukan copy tetap atau field yang sudah ada pada CMS saat ini. Lokasi bagian tersebut dan model Jurnal masih perlu grooming bersama Andri. Motion tetap menunggu brief/wave terpisah.
+
 Referensi yang diperiksa: [KAJO — Portfolio & Agency Website Design (Community)](https://www.figma.com/design/pxo7kcLoWKk24ydqRFrgbA/Kajo---Portfolio---Agency-Website-Design--Community-?node-id=0-1). Inspeksi dilakukan melalui kanvas Figma pada zoom rendah dan menengah. Detail font, token warna, ukuran, dan perilaku interaksi belum diinspeksi sebagai nilai pasti. Rolling Stone dan Thrasher masih referensi arah verbal dari Andri, belum diperiksa halaman spesifiknya.
 
 ## Yang terlihat pada KAJO
