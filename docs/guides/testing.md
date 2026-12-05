@@ -27,6 +27,8 @@ bun run build
 bun run test:api
 ```
 
+Untuk smoke request manual dan membuka koleksi API repo dengan Bruno, ikuti [panduan Bruno lokal](bruno-local.md). Bruno melengkapi dokumentasi/request manual dan tidak menggantikan tes otomatis Playwright.
+
 Jalankan `bun run db:verify:projects` untuk perubahan migrasi proyek dan `bun run db:verify:restore` untuk perubahan backup/storage. Keduanya memakai target test/scratch dan punya aturan tersendiri; lihat script sebelum memakai data lokal yang berharga. Untuk CI atau bug tertentu, simpan output/error dan nama test yang gagal, tanpa menyalin env/credential.
 
 ## Menambah tes API

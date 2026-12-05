@@ -1,0 +1,28 @@
+meta {
+  name: API health
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/health
+  body: none
+  auth: none
+}
+
+tests {
+  test("health route reports a connected database", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.deep.equal({
+      status: "ok",
+      database: "connected"
+    });
+  });
+}
+
+docs {
+  Checks the local app-to-database connection without authentication.
+  Expected HTTP status: 200.
+  Expected JSON: {"status":"ok","database":"connected"}.
+  A 503 response means the database is unavailable; the response does not expose connection details.
+}

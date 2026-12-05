@@ -55,4 +55,6 @@ bun run build
 bun run test:api
 ```
 
+Untuk mengirim request HTTP manual ke aplikasi lokal, lihat [panduan Bruno](bruno-local.md). Koleksi tersimpan pada `api/bruno/`; tes regresi otomatis tetap dijalankan dengan Playwright.
+
 `bun run format` memformat seluruh repo; gunakan dengan sengaja dan review diff. `bun run db:verify:restore` adalah tes operasional yang membuat scratch DB/file lalu membersihkannya; baca runbook sebelum menjalankan pada lingkungan yang berisi data penting.
