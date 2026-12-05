@@ -25,6 +25,15 @@ Use these as preventative checks, then verify each against the active handoff. T
 - Re-read the latest audit section and status before acting. Audit documents can retain earlier prompts and superseded findings. Work only on currently active findings, preserve the audit trail, and stop when the requested wave is ready for review.
 - Keep content factual and database-backed where the brief requires it. Do not fill missing project, outcome, education-period, or contact details with invented values; render partial facts safely or use the brief's validation rules. Evidence: [brief gap audit](../../../docs/agents/brief-gap-audit-2026-12-02.md).
 
+## Beginner documentation
+
+- Put a short reading path and a browser → route → server/module → database/files mental model before command-heavy detail. For each important term, pair a plain definition and brief analogy with the exact project file/endpoint; label synthetic examples and show the result a learner should check.
+- Verify every command against current scripts/config. Explain prerequisites, effects, success output and recovery; keep local setup independent of machine-specific parent files. Treat `.env.local` as private and never ask a beginner to print it.
+- Distinguish source, generated, ignored and persistent data: generated does not mean untracked, ignored does not mean disposable. Preserve database/upload pairs when describing backup and restore, and restore into scratch rather than over the source.
+- Use one real feature journey to connect UI, request, server validation, persistence, public result and test. Recheck audit history versus current decisions rather than repeating stale “open” items. Reference: [beginner documentation audit](../../../docs/agents/beginner-documentation-audit.md) and [active handoff](../../../docs/agents/beginner-documentation-handoff.md).
+- When documenting libraries, enumerate every direct key from both `dependencies` and `devDependencies` in `package.json` with its exact name, role, and real import/config location. Mark CLI-only, indirectly consumed, or configured-but-not-yet-imported packages instead of implying direct runtime use; separately identify external tools.
+- For backup/restore instructions, keep `set -e`/`set -u` in a subshell or standalone script, print the exact scratch identifiers before any risky operation, and put scratch outside the retained archive. Cleanup must use creation flags or strict name/path guards, preserve the backup/source, and include a recovery path that still works after shell variables disappear. Verify failure cleanup with isolated synthetic/mocked inputs when safe; never point a failure test at personal development data.
+
 ## Build preview
 
 - A production preview that exercises owner-only routes must use an isolated test or scratch database, its separate upload root, the synthetic owner's `OWNER_USER_ID`, local `BETTER_AUTH_URL`/`SITE_ORIGIN`, and indexing disabled. Verify that owner UI opens and that anonymous UI and direct API access are denied. Evidence: [Wave 9 tukang handoff](../../../docs/agents/wave-9-tukang-handoff.md).

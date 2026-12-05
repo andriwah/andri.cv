@@ -1,53 +1,99 @@
-# Development manual: FE sampai BE
+# Development FE–BE
 
-Mulai dari [setup lokal](local-a-to-z.md), [peta konteks](../../CONTEXT-MAP.md), dan [cara kerja harian](workflow.md). Dokumen ini menjelaskan cara mengubah fitur pada **struktur aktual**. Sebelum mengedit, baca [standar kode](../agents/coding-standards.md) dan brief terkait; konten personal harus terverifikasi.
+Panduan ini menerangkan bagaimana satu perubahan bergerak dari tampilan sampai data. FE (frontend) adalah bagian browser yang digunakan orang; BE (backend) adalah kode server yang memeriksa hak akses dan data. Lihat [glosarium](glossary.md) bila istilahnya masih baru.
 
-## Siklus perubahan satu fitur
+## Model singkat
 
-1. Tulis perilaku yang diinginkan: siapa yang boleh mengakses, data masuk/keluar, keadaan kosong/gagal, kedua bahasa, dampak SEO dan media.
-2. Cari route dan modul pemilik melalui `CONTEXT-MAP.md`. Jangan menambah folder global atau state global tanpa kebutuhan lintas fitur yang terbukti.
-3. Bila bentuk data berubah, ubah schema Zod/domain dan schema Drizzle yang relevan, lalu buat/review migrasi. Tentukan apakah data draft dan snapshot publikasi sama-sama perlu perubahan.
-4. Implementasikan operasi BE di `modules/<fitur>/server/`; route API hanya memetakan request → auth → parsing/validasi → operasi → respons aman.
-5. Implementasikan FE di komponen modul; route halaman menyiapkan loader, komposisi dan head. Tambah pesan ID/EN pada `messages/` untuk teks UI.
-6. Tambah tes perilaku pada `tests/api/` dan jalankan check sesuai [panduan testing](testing.md).
-7. Periksa `git diff` agar perubahan generated, rahasia, upload, dan artefak lokal tidak ikut commit. Dalam alur mandor/tukang proyek ini, tukang menyerahkan diff/bukti, mandor audit lalu commit bila lulus.
+```text
+React UI → route → validasi dan aturan server → Drizzle → PostgreSQL
+             │                                  └──────→ folder upload
+             └─ response → UI atau HTML halaman publik
+```
 
-## Frontend
+**Analogi:** form adalah meja penerima; route memilih permintaan yang datang; modul server memeriksa formulir dan menjalankan aturan; database menyimpan hasil. Browser tidak pernah terhubung langsung ke database.
 
-**Routing dan SSR.** Tambah halaman dengan file route di `src/routes/` memakai `createFileRoute`. `src/router.tsx` menghubungkan route tree generator dengan URL locale. Loader yang memerlukan database harus memanggil `createServerFn`/fungsi server, seperti `src/modules/profile/server/public-profile.functions.ts`; jangan mengimpor `db.server.ts` ke kode yang dapat masuk bundle browser. Untuk API HTTP, pakai `server.handlers` seperti `src/routes/api/health.ts`.
+## Contoh FE: teks tombol
 
-**Komponen.** UI milik fitur tinggal di `src/modules/<fitur>/components/`. Primitive bersama seperti `Button`, `Input`, `Label`, `Textarea` ada di `src/components/ui/` dan memakai Base UI/shadcn. Komponen publik memakai utility Tailwind v4 serta CSS editorial di `src/styles.css`. Gunakan token/editorial class yang sudah ada; tambahkan CSS ketika utility tidak cukup untuk aturan tipografi/layout yang berulang.
+Misalnya label tombol di editor salah eja.
 
-**Form.** Editor profil dan proyek memakai `useForm` dari TanStack Form, skema Zod untuk validasi form, lalu mengirim request. Pertahankan input ketika server gagal, tampilkan error field dan status, cegah publish saat simpan/upload masih berjalan. Backend tetap memvalidasi semua input; validasi FE bukan batas keamanan.
+1. Cari pemanggilan pesan di komponen, misalnya komponen proyek dalam `src/modules/projects/components/`.
+2. Ubah padanan di `messages/id.json` dan `messages/en.json`.
+3. Jalankan `bun run typecheck`; script ini menjalankan `bun run i18n:compile` lalu TypeScript.
+4. Buka UI dalam kedua bahasa untuk memastikan tombol tampil.
 
-**Rich text.** Artikel proyek memakai Tiptap `StarterKit` di `src/modules/projects/components/rich-editor.tsx`. Simpan sebagai JSON terbatas; server `parseEditorDocument`/skema proyek menyaring node/mark yang diizinkan. Tampilkan JSON tervalidasi lewat komponen React di `project-content.tsx`, bukan HTML mentah.
+Jangan menaruh isi artikel, bio, atau detail pekerjaan di `messages/`. File itu untuk teks antarmuka; konten personal disimpan di CMS/database.
 
-**Bahasa.** Teks tombol/label/status berada di `messages/id.json` dan `messages/en.json`, dipanggil melalui `m` dari `src/paraglide/messages.js`. Konten profil/proyek adalah pasangan nilai ID/EN di database. `vite.config.ts`, `project.inlang/settings.json`, `src/server.ts`, dan `src/router.tsx` mengatur locale. Jika menambah label baru, isi **kedua** file pesan dan jalankan `bun run i18n:compile` atau `bun run typecheck`.
+## Contoh full stack: menyimpan proyek
 
-**SEO dan aksesibilitas.** Route publik membuat `head` melalui `modules/seo/seo.ts`; pastikan judul/deskripsi/canonical/hreflang sesuai data terbit dan locale. Admin/preview/login noindex. Gunakan heading bertingkat, label form, focus visible, skip link, alt gambar, dan uji layar desktop serta 390/320 px bila UI berubah. Motion tambahan belum masuk scope saat ini; akan dibahas pada wave terpisah.
+Editor proyek memperlihatkan bagian FE–BE dengan jelas:
 
-## Backend/API
+1. **Komponen FE:** `src/modules/projects/components/project-admin-editor.tsx` menyusun form ID/EN. TanStack Form menyimpan nilai form sementara.
+2. **Permintaan:** `project-admin-requests.ts` membuat `PUT /api/admin/projects/:projectId` dengan JSON yang berisi `featured`, `coverMediaId`, dan dua item translation.
+3. **Route:** `src/routes/api/admin/projects/$projectId.ts` memastikan pengguna adalah owner, memanggil validasi/simpan, lalu mengembalikan `{"saved":true}` bila berhasil.
+4. **Aturan dan validasi:** `src/modules/projects/schemas.ts` memeriksa locale, panjang judul/ringkasan, format slug, dan bentuk body editor. `saveProjectDraft` di `src/modules/projects/server/projects.server.ts` menerapkan aturan proyek.
+5. **Data:** Drizzle menulis draft ke PostgreSQL melalui koneksi server di `src/database/db.server.ts`.
+6. **Respons FE:** UI menunjukkan status atau error per field. Server tetap memvalidasi meskipun browser sudah melakukan validasi.
 
-**Database.** `src/database/schema.ts` mendefinisikan tabel bisnis; `auth-schema.ts` tabel auth; `db.server.ts` membuat pool `pg` dan Drizzle. Pakai transaksi saat satu aksi menyentuh beberapa tabel, misalnya publish. Dalam model proyek, `project_drafts` dan `project_publications` terpisah; `projects` menyimpan status/urutan/media, `project_slug_history` mendukung redirect. Profil juga punya `profile_drafts` dan `profile_publications`. Simpan data terbit lengkap agar edit draft tidak bocor ke publik.
+**Hasil yang diharapkan:** setelah Save, owner dapat membuka preview privat. Daftar publik tetap tidak menampilkan perubahan sampai Publish. `tests/api/projects.spec.ts` memeriksa batas ini menggunakan teks sintetis pada database test.
 
-**Migrasi.** Setelah schema berubah, jalankan `bun run db:generate`, baca SQL dan snapshot yang dibuat, lalu `bun run db:migrate` untuk dev dan `bun run db:migrate:test` untuk test. Perubahan data lama yang rumit mungkin perlu SQL manual yang direview. Jangan mengedit migrasi yang sudah diterapkan di environment bersama; buat migrasi baru. Verifikasi migrasi dengan `bun run db:verify:projects` bila menyentuh model proyek.
+## Halaman publik dan server rendering
 
-**Auth.** Better Auth menyimpan kredensial dan sesi di PostgreSQL. `getOwnerAccess` mengecek sesi dan mencocokkan `session.user.id` dengan `OWNER_USER_ID`; semua endpoint admin perlu memakainya. Tidak ada signup publik. Password di-hash oleh Better Auth, bukan JWT sebagai enkripsi password. Jangan percaya proteksi route browser sebagai satu-satunya otorisasi.
+Route halaman memakai TanStack Router. File `src/routes/projects.$slug.tsx` menyiapkan detail proyek; operasi server mengambil data publik dari `project_publications` lewat `getPublishedProject` di `src/modules/projects/server/projects.server.ts`. React kemudian merender HTML/body. Slug lama bisa diarahkan ke slug aktif melalui riwayat slug.
 
-**Endpoint.** Contoh peta operasi: `GET/PUT /api/admin/profile`, `POST /api/admin/profile/publish`; `GET/POST /api/admin/projects`, `GET/PUT/DELETE /api/admin/projects/:id`, `POST .../publish` atau `.../unpublish`, `PUT/POST /api/admin/projects/order`; `GET/POST /api/admin/media` dan `GET/DELETE /api/admin/media/:id`. Baca file route yang sesuai sebelum mengubah kontrak request/response. Respons kegagalan harus aman dan tidak menampilkan SQL, secret, path server, atau rincian internal.
+`GET /api/projects/id` adalah endpoint JSON terpisah, ditangani `src/routes/api/projects/$locale.ts`. Route memeriksa locale, lalu memanggil `listPublishedProjects('id')`. `GET /api/health` ditangani `src/routes/api/health.ts`; saat sehat, status HTTP `200` dan JSON `{"status":"ok","database":"connected"}` menunjukkan query `SELECT 1` berhasil. Jika DB tidak tersedia, hasilnya `503` dengan pesan umum.
 
-**Media.** `modules/media/server/media.server.ts` menguji tipe/ukuran/signature dan memakai `sharp` untuk memvalidasi gambar. File disimpan via `integrations/filesystem/local-media.server.ts` di `UPLOAD_DIR`; metadata disimpan di tabel `media_assets`. Cover menerima JPG/PNG/WebP dengan batas saat ini 5 MiB, 6000 px per dimensi dan 24 juta piksel; CV PDF maksimal 10 MiB. Saat mengubah format/batas, ubah validasi, UI, tes, dan dokumen bersama. Jangan menaruh upload runtime di `public/`.
+Loader halaman yang perlu database memanggil `createServerFn`/fungsi server. Jangan mengimpor `src/database/db.server.ts` ke komponen yang berjalan di browser; modul itu memegang koneksi dan credential database.
 
-**Kegagalan.** Letakkan `try/catch` di batas database, filesystem, HTTP, dan auth yang dapat mengubah error menjadi hasil aman. Operasi murni tidak perlu `try/catch`. Operasi privat harus gagal tertutup saat database/auth tidak tersedia. Tes jalur gagal, terutama akses tanpa sesi/non-owner, input invalid, publish tidak lengkap, dan media tidak sah.
+## Form, JSON, dan rich text
 
-## Perintah kerja cepat
+TanStack Form menjaga nilai field, status submit, dan validasi browser. Zod memeriksa bentuk data. Backend menjalankan validasi lagi karena request bisa dibuat di luar form.
+
+Body proyek adalah dokumen JSON Tiptap, bukan HTML bebas. `src/modules/projects/components/rich-editor.tsx` mengedit dokumen. `parseEditorDocument` di `src/modules/projects/schemas.ts` membatasi node dan mark yang boleh disimpan. `project-content.tsx` merender dokumen tervalidasi sebagai elemen React.
+
+Jika error server muncul, hubungkan ke field yang tepat dan pertahankan input. Tes perubahan field di route/komponen yang sesuai, termasuk error dan status loading.
+
+## Dua jenis bahasa
+
+Ada dua jalur yang berbeda:
+
+- **UI copy:** teks tombol/label di `messages/id.json` dan `messages/en.json`, dibaca dengan fungsi pesan `m` dari Paraglide. Compiler menulis runtime ke `src/paraglide/`; jangan edit hasil generated itu.
+- **Konten CMS:** profil dan proyek punya nilai `id` dan `en` di PostgreSQL. Simpan keduanya, lihat preview untuk masing-masing bahasa, lalu publish.
+
+`vite.config.ts`, `project.inlang/settings.json`, `src/server.ts`, dan `src/router.tsx` bekerja bersama untuk memilih locale/URL. Contoh halaman publiknya `/id/projects` dan `/en/projects`.
+
+## Backend dan database
+
+**Drizzle ORM** adalah cara TypeScript membaca/menulis PostgreSQL dengan query bertipe. **Drizzle Kit** mengelola file migrasi. Schema tabel bisnis ada di `src/database/schema.ts`; schema Better Auth ada di `src/database/auth-schema.ts`.
+
+Jika menambah kolom:
 
 ```bash
-bun run dev --host 127.0.0.1
-bun run i18n:compile
 bun run db:generate
 bun run db:migrate
 bun run db:migrate:test
+```
+
+Pertama edit schema dan generate migrasi; baca SQL di `drizzle/` sebelum menjalankan migrasi. `db:migrate` mengubah `andri_dev`, sedangkan script `db:migrate:test` memakai `DATABASE_URL_TEST`. Jangan menggunakan `drizzle push` sebagai alur repo ini.
+
+Untuk tindakan yang menyentuh beberapa tabel, server dapat menggunakan transaksi. Contoh publish proyek menyalin dua locale dari draft ke snapshot bersama dalam satu transaksi. Tes untuk perubahan schema harus mencakup DB test; verifier proyek ada sebagai `bun run db:verify:projects`.
+
+## Login dan batas owner
+
+Better Auth menangani email/password, hash password, cookie, dan session. Signup publik dimatikan. Otorisasi CMS adalah pemeriksaan tambahan: ID sesi harus cocok dengan `OWNER_USER_ID` di `src/modules/auth/server/owner-access.server.ts`. Setiap endpoint admin memeriksa server-side; redirect browser saja bukan perlindungan.
+
+Saat mengubah route admin, periksa anonymous, login valid non-owner, serta owner pada endpoint langsung dan UI. Tes auth ada di `tests/api/auth.spec.ts`.
+
+## Upload media
+
+File gambar/PDF tidak disimpan di PostgreSQL: byte-nya berada di `UPLOAD_DIR_DEV`, sedangkan metadata/reference ada di tabel `media_assets`. Adapter `src/integrations/filesystem/local-media.server.ts` membatasi file ke folder runtime privat. Jangan menaruh upload di `public/`, `src/`, atau `dist/`.
+
+Cover menerima JPG/PNG/WebP dengan ukuran maks 5 MiB dan 6000 px per sisi/24 juta piksel. PDF CV maksimal 10 MiB. Upload test memakai `UPLOAD_DIR_TEST`, yang harus berbeda dari development. Database dan root upload harus dibackup sebagai pasangan.
+
+## Pemeriksaan dan bacaan terkait
+
+Untuk perubahan kode, pilih cek berdasarkan dampak:
+
+```bash
 bun run check
 bun run typecheck
 bun run lint
@@ -55,6 +101,4 @@ bun run build
 bun run test:api
 ```
 
-Untuk mengirim request HTTP manual ke aplikasi lokal, lihat [panduan Bruno](bruno-local.md). Koleksi tersimpan pada `api/bruno/`; tes regresi otomatis tetap dijalankan dengan Playwright.
-
-`bun run format` memformat seluruh repo; gunakan dengan sengaja dan review diff. `bun run db:verify:restore` adalah tes operasional yang membuat scratch DB/file lalu membersihkannya; baca runbook sebelum menjalankan pada lingkungan yang berisi data penting.
+Tes lengkap menggunakan DB/upload test. Hentikan server dev terlebih dahulu karena Playwright memulai server sendiri. Baca [testing](testing.md), [workflow](workflow.md), dan [folder/config](folders-and-config.md) untuk memilih cakupan serta menemukan file.

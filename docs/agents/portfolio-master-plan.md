@@ -1,6 +1,6 @@
 # Rencana induk rewrite portfolio Andri
 
-Status: keputusan teknis utama tercatat; Wave 9 regresi akhir lokal lulus. Beberapa keputusan konten dan brief motion tetap menunggu Andri. Diperbarui 4 Desember 2026. Dokumen ini adalah titik awal tukang, bukan izin untuk langsung menghapus aplikasi lama.
+Status snapshot 5 Desember 2026: Wave 1–9 telah diimplementasikan; [audit Wave 9](./wave-9-audit.md) menyatakan regresi akhir lokal **LULUS**. Ini bukan persetujuan konten personal, motion, atau deployment. Keputusan aplikasi utama sudah berjalan di source; keputusan terbuka saat ini terutama persetujuan konten/aset dan rencana produksi. Dokumen ini mencatat keputusan dan sejarah implementasi, bukan izin untuk memperluas scope tanpa handoff.
 
 ## Tujuan
 
@@ -8,24 +8,23 @@ Bangun ulang portfolio Andri Wahyudi sebagai Software Engineer. Tampilkan profil
 
 ## Keputusan yang sudah disetujui
 
-| Area                             | Keputusan                                                                         |
-| -------------------------------- | --------------------------------------------------------------------------------- |
-| Framework                        | TanStack Start + React                                                            |
-| Inisialisasi dan package manager | Bun, lockfile Bun di repo                                                         |
-| Tampilan publik                  | Tailwind CSS + CSS custom                                                         |
-| UI admin                         | shadcn/ui sesuai kebutuhan                                                        |
-| Form dan validasi                | TanStack Form + Zod; validasi tetap di server                                     |
-| Editor proyek                    | Tiptap core + StarterKit                                                          |
-| Bahasa UI                        | Paraglide JS; konten terjemahan dalam database                                    |
-| Database                         | PostgreSQL + Drizzle ORM + Drizzle Kit                                            |
-| Autentikasi                      | Better Auth; admin khusus satu pemilik, tanpa registrasi publik                   |
-| State                            | Mulai tanpa Redux/Zustand; state lokal, URL, dan server sesuai pemilik data       |
-| Tes                              | Playwright untuk E2E browser dan API; MCP untuk inspeksi interaktif bila tersedia |
-| Pengerjaan                       | Fokus lokal; target hosting VPS di kemudian hari                                  |
-| Media                            | Filesystem lokal, kemudian direktori persisten di VPS                             |
-| Motion                           | Wave tersendiri setelah brief lanjutan Andri; tidak termasuk Wave 9               |
+| Area                             | Keputusan                                                                   |
+| -------------------------------- | --------------------------------------------------------------------------- |
+| Framework                        | TanStack Start + React                                                      |
+| Inisialisasi dan package manager | Bun, lockfile Bun di repo                                                   |
+| Tampilan publik                  | Tailwind CSS + CSS custom                                                   |
+| UI admin                         | shadcn/ui sesuai kebutuhan                                                  |
+| Form dan validasi                | TanStack Form + Zod; validasi tetap di server                               |
+| Editor proyek                    | Tiptap core + StarterKit                                                    |
+| Database                         | PostgreSQL + Drizzle ORM + Drizzle Kit                                      |
+| Autentikasi                      | Better Auth email/password; admin satu owner, signup publik ditutup         |
+| State                            | Mulai tanpa Redux/Zustand; state lokal, URL, dan server sesuai pemilik data |
+| Tes                              | Playwright untuk HTTP/browser; MCP untuk inspeksi interaktif bila tersedia  |
+| Pengerjaan                       | Fokus lokal; target hosting VPS di kemudian hari                            |
+| Media                            | Filesystem lokal, kemudian direktori persisten di VPS                       |
+| Motion                           | Wave tersendiri setelah brief lanjutan Andri; tidak termasuk Wave 9         |
 
-Portfolio memakai konten terverifikasi. Jabatan saat ini: Officer Software Engineer — Enterprise di PT JAGA / Assist.id. Pekerjaan full stack dengan React, LoopBack, dan MongoDB dimulai November 2026. Copy publik tidak menyebut jumlah klien. Migrasi logika nomor antrean pasien ke backend untuk alur umum, BPJS, dan VClaim menjadi kandidat studi kasus setelah detail kontribusi dan izin publikasi jelas.
+Fakta yang diberikan/terverifikasi dipakai sebagai bahan perencanaan, tetapi belum otomatis menjadi copy publik yang disetujui. Ringkasan fakta dan gap publikasi ada di [kesiapan konten](./portfolio-content-readiness.md). Migrasi logika nomor antrean pasien ke backend untuk alur umum, BPJS, dan VClaim tetap kandidat studi kasus setelah detail kontribusi serta izin publikasi jelas.
 
 ## Fitur versi pertama
 
@@ -34,27 +33,31 @@ Portfolio memakai konten terverifikasi. Jabatan saat ini: Officer Software Engin
 - Admin: login/logout pemilik, editor konten terstruktur, CRUD proyek, media/CV, dua bahasa, draft, preview privat, publish/unpublish, urutan proyek, dan metadata SEO dasar.
 - Penyimpanan: PostgreSQL untuk konten dan metadata media; file upload di direktori runtime terpisah dari source/build. Draft dan media privat tidak disajikan sebagai static public.
 
-## Urutan handoff untuk tukang
+## Urutan rencana awal dan implementasi historis
+
+Rangkaian berikut mempertahankan milestone plan awal; pelaksanaannya kemudian dipecah menjadi Wave 1–9. Ini sejarah scope, bukan daftar keputusan yang masih terbuka. Periksa audit masing-masing wave melalui [indeks dokumen agen](./README.md) sebelum memakai hasilnya sebagai bukti.
 
 1. Audit aplikasi lama dan tooling agent; catat apa yang dipertahankan sebelum rewrite. Simpan perubahan pengguna yang sudah ada.
 2. Finalkan keputusan terbuka di bawah. Buat spesifikasi konten, desain, auth, bahasa, dan model publikasi yang dapat diuji.
 3. Scaffold TanStack Start dengan Bun; siapkan struktur modul yang disetujui, PostgreSQL development/test, Drizzle, dan check build/typecheck/lint.
 4. Buktikan satu alur vertikal: pemilik login → buat proyek → simpan draft → preview → publish → lihat di situs publik. Simpan tes Playwright untuk perilaku penting.
-5. Bangun halaman publik dan admin lengkap dengan konten nyata, terjemahan, media, dan SEO. Lakukan review visual pada desktop dan mobile setelah halaman sampel statis.
+5. Bangun halaman publik dan admin dengan terjemahan, media, dan SEO. Konten personal yang tampil tetap memerlukan verifikasi dan persetujuan sesuai brief.
 6. Wave 9: regresi akhir aplikasi lokal untuk Playwright E2E/API, akses privat, responsif, aksesibilitas, SEO, build lokal, dan pemulihan data.
 7. Setelah brief lanjutan Andri, rencanakan motion sebagai wave tersendiri lalu uji ulang area yang terpengaruh.
 8. Rencana VPS, provisioning, dan deployment dilakukan setelah aplikasi lokal siap dan diminta Andri.
 
-## Keputusan yang masih terbuka
+## Keputusan dan bahan yang masih terbuka
 
-1. **Bahasa:** pasangan yang dimaksud kemungkinan Indonesia/Inggris, tetapi Andri belum mengonfirmasi bahasa utama, URL locale, fallback, dan syarat publish bila satu terjemahan belum lengkap.
-2. **Login pemilik:** metode Better Auth (misalnya email/password atau OAuth), identitas akun pemilik, bootstrap pertama, pemulihan akses, dan pengujian akun nonpemilik.
-3. **Desain final:** terang/gelap, kadar pengaruh Thrasher, font, palet/aksen, aset profil dan proyek. Lihat brief KAJO. Screenshot/detail referensi Rolling Stone dan Thrasher belum diperiksa.
-4. **Konten proyek:** izin untuk studi kasus healthcare, kontribusi pribadi, screenshot aman, hasil yang dapat dibuktikan; materi KostHub dan proyek lain. Copy hero/profil masih draf.
-5. **Aturan editorial:** format detail proyek, pemisahan draft dari versi terbit, slug/redirect, dan tampilan konten yang belum lengkap. Ini rekomendasi mandor yang perlu dijadikan spesifikasi sebelum implementasi fitur terkait.
-6. **Operasional lokal:** jalankan PostgreSQL lokal secara native atau Docker; pilih aturan ukuran/jenis upload, lokasi storage runtime, seed, dan backup test. Target VPS sudah dipilih, spesifikasi server belum.
+Keputusan implementasi tidak lagi dianggap terbuka hanya karena pernah berstatus usulan pada saat plan pertama ditulis.
+
+1. **Persetujuan konten:** copy hero/profil ID/EN, bahasa utama/fallback, proyek yang layak dipublikasikan, kontribusi pribadi, stack, hasil/izin publikasi dan tautan. Baca [kesiapan konten](./portfolio-content-readiness.md); jangan menganggap isi database dev sudah final.
+2. **Aset dan kontak:** foto profil, screenshot proyek yang aman, CV PDF final, status kontak/tautan, pilihan nomor/WhatsApp, dan domain publik. Jangan menampilkan data yang belum diberi izin.
+3. **Visual/motion:** arah visual dasar dan fondasi editorial sudah diterapkan dari brief; keputusan motion masih menunggu brief Andri. Referensi bukan izin menambah animasi sebelum wave terpisah.
+4. **Operasional produksi:** target VPS pernah dipilih sebagai arah, tetapi ukuran server, domain/SSL, secret production, storage persisten, backup terjadwal, monitoring, migrasi/cutover, dan deployment belum dispesifikasikan. Wave 9 hanya mengesahkan regresi lokal.
 
 ## Dokumen pendukung
+
+- [Indeks dokumen agen](./README.md): acuan saat ini, keputusan terbuka, dan arsip audit/wave.
 
 - [Brief konten dan keputusan produk](./portfolio-content-brief.md): fakta Andri, copy draf, admin, library, testing, media, serta keputusan bertahap.
 - [Arsitektur folder](./portfolio-architecture.md): penempatan routes/modul, kode server, state, dan migrasi.

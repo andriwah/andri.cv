@@ -1,6 +1,34 @@
 # Semua folder, artefak lokal, dan file konfigurasi
 
-Inventaris ini melengkapi [CONTEXT-MAP](../../CONTEXT-MAP.md). Dibuat dari checkout pada 4 Desember 2026. “Ignored” berarti tidak dilacak Git; **bukan** berarti aman dihapus. Folder/tool dapat muncul atau hilang setelah install/build/test. Periksa `git status --ignored --short` dan `.gitignore` sebelum membersihkan apa pun.
+Inventaris ini melengkapi [CONTEXT-MAP](../../CONTEXT-MAP.md). Diperiksa pada 5 Desember 2026. “Ignored” berarti tidak dilacak Git; **bukan** berarti aman dihapus. Folder/tool dapat muncul atau hilang setelah install/build/test. Periksa `git status --ignored --short` dan `.gitignore` sebelum membersihkan apa pun.
+
+## Kalau ingin mengubah sesuatu, mulai dari sini
+
+| Tujuan                                   | File/folder yang dibuka lebih dulu                                                                      | Hindari mulai dari                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Mengubah tombol, label, atau pesan error | `messages/id.json`, `messages/en.json`, lalu komponen yang memakai key                                  | `src/paraglide/` (hasil generate)                      |
+| Mengubah halaman atau layout             | Route terkait di `src/routes/`, komponen fitur `src/modules/<fitur>/components/`, lalu `src/styles.css` | `dist/` (hasil build)                                  |
+| Mengubah validasi/aturan API             | `src/routes/api/`, schema dan operasi server dalam modul terkait, tes pada `tests/api/`                 | Hanya mengubah form browser                            |
+| Menambah kolom database                  | `src/database/schema.ts`, lalu buat dan tinjau SQL pada `drizzle/`                                      | Mengedit snapshot SQL yang lama tanpa memahami migrasi |
+| Mengubah request manual                  | Handler API yang sebenarnya, tes, lalu file `.bru` di `api/bruno/`                                      | Mengira route baru otomatis membuat request Bruno      |
+| Mengganti setup lokal                    | `package.json`, `.env.example`, `vite.config.ts`, Compose, atau config yang relevan                     | `.env.local` pribadi atau `.codex/` mesin tertentu     |
+
+## Manual, generated, dan ignored adalah hal berbeda
+
+“Generated” menerangkan **cara file dibuat**; “ignored” menerangkan **apakah Git melacaknya**. File hasil generate bisa tetap dilacak dan harus direview. File ignored bisa berisi data penting.
+
+| Contoh                                                             | Dibuat/diedit bagaimana                      | Status Git dan perlakuan                                                                                     |
+| ------------------------------------------------------------------ | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `src/routes/`, komponen `src/modules/`, `messages/*.json`, dokumen | Ditulis manusia                              | Source yang ditinjau dan dilacak.                                                                            |
+| `src/routeTree.gen.ts`                                             | Dibuat TanStack dari file route              | Dilacak Git; jangan edit manual. Perubahan route dapat memperbaruinya.                                       |
+| `drizzle/*.sql`, `drizzle/meta/*.json`                             | Dibuat Drizzle Kit setelah perubahan schema  | Dilacak Git; manusia meninjau SQL/snapshot sebelum migrasi/commit.                                           |
+| `src/paraglide/`                                                   | Dibuat dari pesan/config Inlang              | Folder lokal generated dan diabaikan; edit `messages/`, lalu compile.                                        |
+| `.env.local`                                                       | Dibuat dari `.env.example`, lalu diisi lokal | Diabaikan Git dan rahasia; simpan mode `0600`. Jangan menghapus/menampilkan untuk troubleshooting.           |
+| `.tools/state/uploads/dev/` dan `/test/`                           | Ditulis aplikasi/tes                         | Diabaikan Git, tetapi berisi data runtime. Dev dan test harus tetap terpisah; backup file dev yang bernilai. |
+| `node_modules/`, `dist/`, `test-results/`, `playwright-report/`    | Install, build, atau tes                     | Diabaikan dan dapat dibuat ulang, kecuali laporan/screenshot diperlukan sebagai bukti lokal.                 |
+| `.playwright-mcp/`                                                 | Sesi inspeksi browser MCP                    | Diabaikan; dapat memuat screenshot atau isi halaman, jadi tinjau sebelum dibagikan.                          |
+
+**Analogi:** `src/routeTree.gen.ts` seperti daftar ruangan yang dicetak dari denah sumber: hasil cetaknya dilacak agar perubahan route tampak di review, tetapi edit sumbernya tetap di file route. `.env.local` seperti kunci gudang: tidak dilacak Git, tetapi tetap harus dijaga, bukan dibuang sembarangan.
 
 ## Folder aplikasi dan repo
 
@@ -66,7 +94,7 @@ Rincian `.tools/` yang diabaikan Git: `.tools/bin/` menampung binary RTK; `.tool
 | `playwright.config.ts` | Lokasi tes, 1 worker, base URL, empat server test, pemisahan upload dan DB.                                                                    |
 | `docker-compose.yml`   | PostgreSQL 17 lokal, port loopback, healthcheck, named volume, init script test DB.                                                            |
 | `components.json`      | Konfigurasi CLI shadcn: gaya base-nova, alias path, CSS Tailwind, ikon Lucide.                                                                 |
-| `README.md`            | Ringkasan singkat setup dan keputusan historis; panduan lengkap ada di `docs/guides/`.                                                         |
+| `README.md`            | Pintu masuk proyek, jalur baca, quick start, dan tautan panduan lengkap di `docs/guides/`.                                                     |
 | `CONTEXT-MAP.md`       | Navigasi arsitektur aktual dan tautan ke seluruh panduan.                                                                                      |
 | `AGENTS.md`            | Aturan kerja agent lokal; saat ini ignored oleh Git. Tidak mengubah runtime web.                                                               |
 | `RTK.md`               | Integrasi output command RTK untuk agent; saat ini ignored oleh Git.                                                                           |

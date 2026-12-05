@@ -1,86 +1,82 @@
 # Cara kerja di proyek ini
 
-Panduan ini menjawab **apa yang dilakukan setiap hari dan urutannya**. Ia melengkapi [setup lokal](local-a-to-z.md), [peta kode](../../CONTEXT-MAP.md), [development FE/BE](development.md), dan [testing](testing.md). Jalankan semua perintah dari root repo. Saat mengikuti pola mandor–tukang, keputusan/scope datang dari handoff wave; tukang mengerjakan source dan tes; mandor mengaudit lalu commit setelah lulus. Anda tetap dapat bekerja manual sendiri dengan langkah teknis yang sama.
+Panduan ini menunjukkan urutan yang dipakai saat mengedit portfolio. Jika istilah seperti route atau draft masih baru, buka [glosarium](glossary.md). Semua command dijalankan dari root repo; setup pertama ada di [panduan lokal](local-a-to-z.md).
 
-## Pilih jalur pekerjaan lebih dahulu
+## Pilih perubahan berdasarkan tujuan
 
-| Tujuan                                                                | Ubah di mana                                                                       | Butuh migrasi?                                                           | Verifikasi utama                                                                  |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| Memperbarui profil, pekerjaan, pendidikan, kontak, atau current stack | CMS `/admin/profile`                                                               | Tidak                                                                    | Save → preview ID/EN → publish → cek `/id` dan `/en`.                             |
-| Menambah/mengubah artikel proyek, cover, SEO proyek, urutan           | CMS `/admin/projects`                                                              | Tidak                                                                    | Save draft → preview → publish; untuk urutan gunakan aksi terapkan urutan publik. |
-| Mengganti teks tombol, label, pesan error UI                          | `messages/id.json` dan `messages/en.json`                                          | Tidak                                                                    | `bun run typecheck` lalu cek kedua bahasa.                                        |
-| Mengubah layout/komponen halaman                                      | `src/routes/`, `src/modules/*/components/`, `src/components/ui/`, `src/styles.css` | Tidak, kecuali bentuk data berubah                                       | Browser desktop/mobile, aksesibilitas, Playwright relevan.                        |
-| Mengubah aturan/response API                                          | `src/routes/api/`, `src/modules/*/server/`, `schemas.ts`                           | Tergantung bentuk tabel                                                  | Tes API untuk sukses, input salah, tanpa sesi/non-owner, dan gagal DB.            |
-| Menambah kolom/tabel database                                         | `src/database/schema.ts` dan migrasi `drizzle/`                                    | Ya                                                                       | Review SQL, migrate dev+test, tes data lama dan baru.                             |
-| Mengubah struktur isi profil yang tersimpan sebagai JSON              | `src/modules/profile/schemas.ts`, server, form/tampilan, tes                       | Mungkin tidak untuk kolom DB; **tetap perlu** strategi membaca JSON lama | Cek data lama, draft, preview, publish, kedua locale.                             |
-| Mengubah login, owner, upload, publikasi, atau SEO                    | Modul terkait, route, config, tes                                                  | Tergantung perubahan                                                     | Periksa batas akses dan data publik secara langsung.                              |
+| Yang ingin dilakukan                    | Tempat utama                                                                       | Bagaimana memeriksa                                                            |
+| --------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Mengubah narasi profil/pendidikan/stack | CMS `/admin/profile`                                                               | Save → preview ID/EN → publish → baca halaman ID/EN.                           |
+| Mengubah artikel proyek                 | CMS `/admin/projects`                                                              | Save draft → preview ID/EN → publish → cek detail publik.                      |
+| Mengubah label tombol atau pesan error  | `messages/id.json` dan `messages/en.json`                                          | `bun run typecheck`, lalu periksa kedua bahasa.                                |
+| Mengubah layout atau interaksi          | `src/routes/`, `src/modules/*/components/`, `src/components/ui/`, `src/styles.css` | Periksa browser, keyboard, tes terkait, dan ukuran layar yang terdampak.       |
+| Mengubah endpoint atau validasi         | `src/routes/api/` dan modul `src/modules/<fitur>/`                                 | Tes API untuk sukses, input tidak valid, akses privat, dan error yang relevan. |
+| Mengubah tabel database                 | `src/database/schema.ts` dan `drizzle/`                                            | Generate/review migrasi; terapkan ke DB development dan test.                  |
+| Mengubah media upload                   | `src/modules/media/` dan `src/integrations/filesystem/`                            | Tes upload, baca, akses draft/publik, dan cleanup pada upload test.            |
 
-**Konten CMS dan teks UI berbeda.** `messages/*.json` hanya untuk label antarmuka. Narasi profil dan proyek ada di PostgreSQL. Mengedit source pesan tidak mengubah konten yang sudah dipublikasikan; menyimpan draft CMS tidak mengubah snapshot terbit.
+**Konten berbeda dari UI copy.** Kata “Simpan” di tombol berasal dari Paraglide. Judul dan isi sebuah proyek berasal dari database. Mengubah pesan tombol tidak mengubah artikel; menyimpan artikel sebagai draft tidak mengubah snapshot publik.
 
-## Sesi kerja manual: dari mulai sampai selesai
+## Jejak proyek dari draft ke halaman publik
 
-1. **Periksa posisi.** Jalankan `git status --short --branch` dan `git log -1 --oneline`. Ketahui perubahan yang sudah ada sebelum mengedit. Baca handoff/audit wave aktif bila bekerja bersama tukang/mandor. Jangan menimpa perubahan orang lain.
-2. **Nyalakan lingkungan.** Pastikan `.env.local` tersedia di root repo, jalankan `bun run db:up`, lalu `bun run dev --host 127.0.0.1`. Migrasi dev/test dijalankan saat setup pertama atau setelah schema berubah, bukan setiap refresh halaman.
-3. **Tetapkan hasil yang dapat dilihat.** Catat route/halaman/endpoint yang berubah, perilaku sukses, kondisi kosong/gagal, bahasa ID/EN, akses owner, dan dampak SEO/media. Untuk konten pribadi, verifikasi fakta serta izin publikasi.
-4. **Ikuti jalur kode.** Mulai dari route, lanjut ke komponen atau server modul, schema Zod, database/integrasi bila relevan. Letakkan operasi data di server dan state UI lokal di komponen. Gunakan tipe konkret, named arrow function, dan `try/catch` pada batas operasi yang benar.
-5. **Kerjakan satu alur utuh.** Misalnya field baru harus muncul di editor, tervalidasi di server, tersimpan, tampil di preview dan publikasi, ada di kedua locale bila relevan, serta tertutup dari pembaca publik sebelum publish.
-6. **Uji bertahap.** Jalankan tes terdekat selama mengerjakan; sebelum serah terima jalankan `bun run check`, `bun run typecheck`, `bun run lint`, `bun run build`, dan `bun run test:api` jika perubahan menyentuh perilaku app/API. Tes Playwright memakai server sendiri: hentikan dev server pribadi dulu agar port 3000–3003 bebas. Gunakan tes tambahan migrasi/restore sesuai risiko.
-7. **Review hasil nyata.** Buka halaman ID/EN, desktop/mobile, status error dan fokus. Untuk API, cek status/body dan efek datanya. Test hijau tanpa assertion untuk invariant yang diminta belum cukup.
-8. **Review diff.** Jalankan `git diff --check`, `git status --short`, `git diff --stat`, dan baca `git diff` untuk file yang diubah. Pastikan env, file upload, screenshot test, `dist/`, dan perubahan generated yang tidak disengaja tidak ikut.
-9. **Serahkan/commit sesuai mode kerja.** Jika bekerja sebagai tukang dalam wave, tulis `docs/agents/<task>-tukang-handoff.md` menurut template, sertakan bukti dan berhenti untuk audit mandor. Mandor menulis audit, meminta revisi jika perlu, lalu membuat commit lokal setelah lulus. Jika Anda bekerja manual tanpa wave, commit hanya perubahan yang sudah Anda review dan anggap selesai; push/deploy adalah langkah terpisah.
+Contoh tes menggunakan teks sintetis: `Contoh proyek sintetis` untuk ID dan `Synthetic example project` untuk EN. Slug di tes dibuat unik agar tidak bentrok. Contoh ini menerangkan perilaku; jangan mengirim body sintetis ke database development.
 
-Saat inventaris ini dibuat, `.github/workflows/` belum memiliki workflow CI. Karena itu gate di langkah 6 harus dijalankan lokal; jangan menganggap push atau commit akan otomatis menjalankan tes.
+| Tahap              | Yang terlihat                                                                     | Yang terjadi di kode/data                                                                                                                                                 |
+| ------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sebelum Save       | Editor menampilkan judul ID dan EN; halaman publik tidak menampilkan proyek baru. | Form berada di `project-admin-editor.tsx`. Nilai belum dikirim.                                                                                                           |
+| Sesudah Save draft | Preview privat menampilkan teks dua bahasa; daftar publik tetap sama.             | `project-admin-requests.ts` mengirim PUT. `src/routes/api/admin/projects/$projectId.ts` memeriksa owner dan memanggil `saveProjectDraft`; data masuk ke `project_drafts`. |
+| Sesudah Publish    | Pengunjung dapat membaca `/id/projects/<slug-id>` dan `/en/projects/<slug-en>`.   | Route publish memanggil `publishProject`, yang memvalidasi dua locale lalu menyalin nilai ke `project_publications` dalam transaksi.                                      |
 
-Tiga batas operasional saat ini: file env aktif adalah `.env.local` dan harus disiapkan di setiap checkout; `test:api` menjalankan suite penuh karena wrapper belum meneruskan filter tes; dan database baru tidak memiliki seed konten portfolio pribadi. Jika nanti ingin mengubah dua batas terakhir, jadikan pekerjaan tukang terpisah dengan tes dan audit, bukan mengasumsikan panduan ini sudah menyediakan otomasi tersebut.
+**Analogi:** naskah editor boleh berubah kapan saja; edisi yang sudah dibagikan tetap sama sampai diganti dengan publish baru. Padanan teknisnya adalah dua tabel draft/publikasi terpisah. `tests/api/projects.spec.ts` memeriksa bahwa publik tidak melihat marker sintetis sebelum publish lalu melihat kedua locale sesudahnya.
 
-## Jejak satu request: publik dan admin
+Halaman yang membaca data:
 
-### Pembaca membuka detail proyek
+- Route HTML daftar: `src/routes/projects.index.tsx`.
+- Route HTML detail: `src/routes/projects.$slug.tsx`.
+- Route JSON daftar: `src/routes/api/projects/$locale.ts`.
+- Route JSON detail: `src/routes/api/projects/$locale/$slug.ts`.
+- Aturan simpan/publish: `src/modules/projects/server/projects.server.ts`.
+- Bentuk tabel: `src/database/schema.ts`.
 
-1. Browser meminta `/id/projects/:slug` atau `/en/projects/:slug`. `vite.config.ts`/Paraglide mengelola URL locale; route internal `src/routes/projects.$slug.tsx` memuat data lewat server function.
-2. Operasi `modules/projects/server/projects.server.ts` membaca **publikasi**, bukan draft. Bila slug lama, route dapat redirect ke slug aktif yang tersimpan dalam riwayat.
-3. Route membuat title, description, canonical/hreflang/Open Graph melalui `modules/seo/seo.ts`; `project-content.tsx` merender body Tiptap JSON tervalidasi.
-4. Cover diambil melalui `/api/media/:mediaId` hanya jika media itu diizinkan oleh referensi publikasi. Bila data tidak ada/tidak tersedia, route menangani fallback aman.
+Proyek harus memiliki terjemahan ID dan EN untuk publish. Jika data hanya tersimpan sebagai draft, pengunjung tidak dapat membaca draft lewat API publik. Pada database baru tidak ada proyek contoh yang otomatis ditambahkan.
 
-### Pemilik menyimpan lalu menerbitkan proyek
+## Alur profil
 
-1. Browser login lewat `/api/auth/*`; Better Auth mengeluarkan sesi. `/admin` dan setiap `/api/admin/*` mengecek sesi **dan** `OWNER_USER_ID` di server.
-2. `ProjectAdminEditor` memakai TanStack Form + Zod untuk input. Save mengirim `PUT /api/admin/projects/:id`; endpoint memvalidasi ulang dan memanggil `saveProjectDraft`.
-3. Preview admin membaca draft melalui endpoint privat. Publik tetap membaca snapshot yang terakhir terbit.
-4. `POST /api/admin/projects/:id/publish` memeriksa kedua terjemahan, body, cover/alt bila ada, slug, dan konflik; transaksi menyalin data ke publikasi. Perubahan slug terbit mempertahankan riwayat redirect.
-5. `POST .../unpublish` menyembunyikan proyek dari pembacaan publik. Draft tetap dapat diedit; urutan draft proyek dan urutan yang diterapkan ke publik juga merupakan dua aksi berbeda.
+Profil mengikuti pola yang sama:
 
-## Aturan perubahan data
+1. Edit dua bahasa dalam `/admin/profile`.
+2. Save draft ke `PUT /api/admin/profile`; data berada pada `profile_drafts`.
+3. Preview privat menggunakan `GET /api/admin/profile/preview`.
+4. Publish melalui `POST /api/admin/profile/publish`; snapshot publik tersimpan pada `profile_publications`.
+5. Halaman publik membaca snapshot, bukan isi form yang belum diterbitkan.
 
-- **Schema SQL:** ubah `src/database/schema.ts`, jalankan `bun run db:generate`, baca SQL di `drizzle/`, jalankan `bun run db:migrate` dan `bun run db:migrate:test`, lalu uji data lama serta kosong. Jangan memakai `drizzle push` untuk alur repo ini.
-- **Data terbit:** perubahan draft tidak boleh langsung terlihat publik. Setiap field baru perlu keputusan eksplisit: apakah ada di draft, snapshot publikasi, UI preview, API publik, SEO, dan tes.
-- **Upload:** file berada di `UPLOAD_DIR_DEV`, metadata di PostgreSQL. Backup/restore keduanya bersama. Jangan letakkan file runtime di `public/`, `src/`, atau `dist/`.
-- **Auth:** jangan mengandalkan redirect `/admin` saja. Setiap endpoint privat memeriksa owner; login non-owner tidak memperoleh akses. Kegagalan database/auth harus tidak membuka data draft.
-- **Konten:** hanya profil/proyek/hasil yang benar dan aman dipublikasikan. Studi kasus enterprise healthcare perlu batas informasi dan izin sebelum ditulis sebagai fakta publik.
+Contoh server ada di `src/routes/api/admin/profile.ts`, `src/routes/api/admin/profile/publish.ts`, dan `src/modules/profile/server/profile.server.ts`. Tes perilaku ada di `tests/api/profile.spec.ts`.
 
-## Peta endpoint untuk mencari implementasi
+## Siklus perubahan kode
 
-| Endpoint                                               | Metode               | Akses/tujuan                                                |
-| ------------------------------------------------------ | -------------------- | ----------------------------------------------------------- |
-| `/api/health`                                          | GET                  | Publik, status database generik.                            |
-| `/api/auth/*`                                          | GET/POST             | Handler Better Auth; login/sesi.                            |
-| `/api/projects/:locale`, `/api/projects/:locale/:slug` | GET                  | JSON proyek terbit per bahasa.                              |
-| `/api/media/:mediaId`                                  | GET                  | Media yang boleh tersedia publik.                           |
-| `/api/admin/private-check`                             | GET                  | Pemeriksaan akses owner.                                    |
-| `/api/admin/profile`                                   | GET/PUT              | Baca/simpan draft profil.                                   |
-| `/api/admin/profile/preview`, `/publish`               | GET / POST           | Preview privat / terbitkan profil.                          |
-| `/api/admin/projects`                                  | GET/POST             | Daftar draft / buat proyek.                                 |
-| `/api/admin/projects/:id`                              | GET/PUT/DELETE       | Baca/simpan/hapus proyek; aturan hapus ada di modul server. |
-| `/api/admin/projects/:id/preview/:locale`              | GET                  | Preview privat per bahasa.                                  |
-| `/api/admin/projects/:id/publish`, `/unpublish`        | POST                 | Terbitkan / tarik proyek.                                   |
-| `/api/admin/projects/order`                            | PUT/POST             | Simpan urutan draft / terapkan urutan publik.               |
-| `/api/admin/media`, `/api/admin/media/:id`             | GET/POST; GET/DELETE | Daftar/upload; baca/hapus media owner.                      |
+1. Tulis hasil yang diharapkan, termasuk siapa yang boleh mengakses, apa yang terjadi jika data kosong, dan bagaimana ID/EN berbeda.
+2. Temukan route dan modul dari [peta kode](../../CONTEXT-MAP.md). Jangan mulai dengan membuat folder baru jika pemilik fitur sudah ada.
+3. Jika perubahan hanya teks UI, edit kedua file `messages/`. Jika data CMS berubah, periksa apakah draft dan publikasi perlu sama-sama diperbarui.
+4. Untuk perubahan data, validasi input dengan Zod di client demi umpan balik dan di server demi keamanan. Jika tabel berubah, edit schema Drizzle dan buat migrasi.
+5. Tambahkan atau sesuaikan tes di `tests/api/`. Gunakan data sintetis yang bisa dibersihkan.
+6. Jalankan pemeriksaan sesuai risiko. Untuk perubahan aplikasi, biasanya `bun run check`, `bun run typecheck`, `bun run lint`, `bun run build`, dan tes Playwright terkait.
+7. Baca diff, termasuk file baru dan status Git. Pastikan `.env.local`, upload, output tes, dan generated file yang tidak dimaksudkan tidak ikut.
 
-Semua `/api/admin/*` memerlukan owner pada server. Kontrak field dan status rinci ada pada file route, `schemas.ts`, serta tes terkait; saat mengubah API, perbarui ketiganya. URL publik HTML berada di [CONTEXT-MAP](../../CONTEXT-MAP.md).
+**Analogi perubahan FE–BE:** menambah field form seperti menambah kolom pada formulir dan jalur pengarsipan. Field perlu tampil (FE), diterima dan diperiksa (Zod/server), disimpan dengan bentuk yang tepat (Drizzle/database), lalu punya assertion tes. Mengubah hanya komponen form belum menyelesaikan alur.
 
-## Jika pekerjaan macet
+## Pemisahan aman dev dan test
 
-- App tidak start: mulai dari [tabel masalah setup](local-a-to-z.md#10-jika-gagal), lalu baca error server tanpa membagikan env.
-- Tes gagal: baca [panduan testing](testing.md#saat-tes-gagal), pastikan target adalah `andri_test` dan port suite bebas.
-- Database/migrasi perlu dipulihkan: gunakan [runbook backup/restore](../runbooks/local-portfolio-backup-restore.md); jangan menghapus volume untuk mempercepat perbaikan.
-- Hasil visual/UX belum jelas: kembali ke [brief desain](../agents/portfolio-design-brief.md) dan keputusan wave terbaru. Motion menunggu brief terpisah dari Andri.
+`andri_dev` adalah database kerja lokal yang mungkin berisi data yang ingin dipertahankan. `andri_test` untuk akun dan konten sintetis Playwright. `bun run test:api` memaksa server tes ke `DATABASE_URL_TEST` dan memakai `UPLOAD_DIR_TEST` yang berbeda.
+
+GET health/public bisa dipakai untuk smoke baca. Jangan menjalankan create/save/publish/delete/upload contoh sebagai smoke pada dev; perubahan konten berulang dibuktikan dengan `bun run test:api`. Bruno adalah klien HTTP manual, bukan mekanisme isolasi otomatis. Detail alurnya di [panduan Bruno](bruno-local.md).
+
+## Saat ada masalah
+
+- App tidak start: ikuti [tabel bantuan setup](local-a-to-z.md#10-jika-gagal).
+- GET health membalas `503`: periksa service/migrasi DB; jangan menafsirkan sebagai data kosong.
+- Proyek baru tidak terlihat publik: periksa apakah draft sudah dipublish dan kedua locale valid.
+- Tes mengganggu port: hentikan server pribadi pada 3000–3003 sebelum runner.
+- Perlu membuktikan backup: jalankan runbook di [scratch](../runbooks/local-portfolio-backup-restore.md), bukan menimpa DB sumber.
+
+## Baca berikutnya
+
+[Peta kode](../../CONTEXT-MAP.md) · [Development FE–BE](development.md) · [Testing](testing.md) · [Library](libraries.md) · [Folder/config](folders-and-config.md)

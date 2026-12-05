@@ -1,5 +1,23 @@
 # Membuat dan menjalankan testing
 
+## Mulai dari arti tes
+
+Tes adalah program kecil yang mencoba perilaku aplikasi lalu membandingkan hasilnya dengan yang diharapkan. **Analogi:** seperti daftar periksa sebelum pintu dibuka; padanan teknisnya adalah langkah request/browser dan `expect(...)` yang memeriksa respons atau tampilan.
+
+- **Tes HTTP/API** mengirim request tanpa mengklik halaman. Contohnya `tests/api/health.spec.ts` meminta `GET /api/health` dan memeriksa status serta JSON.
+- **Tes browser/E2E** membuka halaman sungguhan, berinteraksi seperti pengguna, lalu memeriksa hasil. Contoh profil ada di `tests/api/profile.spec.ts`.
+- **Playwright Test** menjalankan tes yang tersimpan di file. **Playwright MCP** adalah alat agent untuk menjelajahi browser secara interaktif; snapshot/screenshot MCP sendiri bukan tes regresi yang dapat diulang.
+
+Route health dapat dicoba tanpa akun. Setelah server hidup, buka `http://127.0.0.1:3000/api/health`; hasil sehat adalah HTTP `200` dan `{"status":"ok","database":"connected"}`. Saat koneksi tidak tersedia, respons aman adalah HTTP `503` dan `{"status":"error","database":"unavailable"}`. Contoh assertion yang benar-benar ada di repo:
+
+```ts
+const response = await request.get('/api/health')
+expect(response.status()).toBe(200)
+expect(await response.json()).toEqual({ status: 'ok', database: 'connected' })
+```
+
+Sumbernya [`tests/api/health.spec.ts`](../../tests/api/health.spec.ts); route server ada di [`src/routes/api/health.ts`](../../src/routes/api/health.ts). Untuk membaca/mencoba endpoint secara manual, Bruno memakai HTTP langsung. Jangan gunakan database development untuk mutasi agar “menguji” request; rincian aman ada di [panduan Bruno](bruno-local.md).
+
 ## Apa yang sudah ada
 
 `@playwright/test` dipakai untuk tes HTTP **dan** browser dalam `tests/api/*.spec.ts`. Nama folder `api` tidak berarti semua tes hanya API: `profile.spec.ts` dan beberapa file lain memakai `page`, viewport, dan screenshot. `tests/auth/local-database-target.test.ts` adalah tes skrip keamanan lokal yang dijalankan oleh wrapper. Playwright MCP berguna untuk inspeksi interaktif, tetapi bukti regresi berulang harus ada di file tes runner.

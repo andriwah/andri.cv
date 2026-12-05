@@ -1,99 +1,94 @@
-# CONTEXT MAP — portfolio Andri
+# Peta kode portfolio Andri
 
-Dokumen ini adalah peta kode **yang ada saat ini** (4 Desember 2026), bukan rencana struktur baru. Mulai dari [panduan lokal](docs/guides/local-a-to-z.md) jika baru pertama menjalankan proyek. Keputusan produk dan batas peran mandor/tukang tetap ada di `docs/agents/portfolio-master-plan.md` dan `docs/agents/mandor-workflow.md`.
+Peta ini menjelaskan kode yang ada pada 5 Desember 2026. Jika baru belajar istilahnya, buka [glosarium](docs/guides/glossary.md); jika belum pernah menjalankan repo, mulai di [setup lokal](docs/guides/local-a-to-z.md).
 
-## Satu layar
+## Model mental satu menit
+
+Bayangkan pengunjung memesan dari meja depan, lalu staf mengambil informasi dari ruang kerja:
 
 ```text
-Browser publik / admin
-  └─ src/routes/ (halaman, loader, endpoint HTTP)
-       ├─ src/modules/{profile,projects,media,auth,seo}/ (UI, validasi, aturan)
-       │    ├─ src/database/ (Drizzle + PostgreSQL)
-       │    └─ src/integrations/filesystem/ (byte upload lokal)
-       ├─ src/components/ui/ (primitive shadcn/Base UI)
-       ├─ messages/{id,en}.json → src/paraglide/ (teks UI)
-       └─ src/styles.css (Tailwind v4 + token/aturan editorial)
+Browser pengunjung / admin
+        │ URL atau permintaan HTTP
+        ▼
+src/routes/       alamat halaman dan endpoint API
+        │
+        ▼
+src/modules/      aturan fitur, validasi, dan operasi server
+       ├────────── PostgreSQL melalui Drizzle: data dan snapshot terbit
+       └────────── filesystem lokal: byte gambar/PDF yang diunggah
 ```
 
-**Alur publik:** URL `/id` atau `/en` dilokalkan oleh Paraglide; loader/server function membaca **snapshot terbit** dari database, lalu route merender halaman React dan metadata SEO. Konten profil dan proyek belum otomatis muncul hanya karena database kosong: pemilik perlu mengisi, menyimpan draft, lalu menerbitkan.
+Route adalah **alamat tujuan**—seperti nomor ruang. Modul server adalah **petugas yang menjalankan aturan**. Database adalah **buku catatan permanen**. File upload berada di folder tersendiri. Kode browser tidak boleh membawa koneksi database.
 
-**Alur admin:** `/login` memakai Better Auth. Route `/admin` dan seluruh endpoint `/api/admin/*` memeriksa sesi serta ID yang cocok dengan `OWNER_USER_ID`. Form memvalidasi di client untuk umpan balik cepat, tetapi endpoint mengulang validasi Zod dan otorisasi. Save mengubah draft; preview membaca draft secara privat; publish menyalin snapshot lengkap ke data publik.
+`messages/id.json` dan `messages/en.json` memuat kata-kata UI, misalnya label tombol. Narasi profil dan artikel proyek berasal dari PostgreSQL. Folder `src/paraglide/` adalah hasil compiler pesan; jangan mengeditnya manual.
 
-**Alur media:** upload admin → validasi format/ukuran di modul media → byte di direktori upload runtime → metadata di PostgreSQL. Route media publik hanya melayani aset yang memang direferensikan publikasi; media draft tetap privat. Direktori upload dan database harus dibackup sebagai pasangan.
+## Cerita 1: pengunjung meminta daftar proyek
 
-## Peta folder dan berkas penting
+Contoh GET yang bisa dibaca tanpa login: `GET /api/projects/id`.
 
-| Lokasi                                                        | Fungsi dan aturan penempatan                                                                                                                                                           |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/routes/`                                                 | Route file TanStack: halaman publik/admin, loader, SEO head, dan handler HTTP. Jaga route tipis; letakkan aturan fitur di `modules/`. Nama `$slug`/`$projectId` berarti parameter URL. |
-| `src/routes/api/`                                             | Endpoint JSON dan media. `admin/` privat; `projects/` dan `media/` hanya data terbit; `auth/$` delegasi ke Better Auth; `health` cek database.                                         |
-| `src/modules/auth/`                                           | Client Better Auth, login/logout, pemeriksaan owner, server function proteksi admin, pemulihan password.                                                                               |
-| `src/modules/profile/`                                        | Skema dan editor profil, tampilan beranda/tentang, operasi draft/publish profil.                                                                                                       |
-| `src/modules/projects/`                                       | Skema proyek dan dokumen Tiptap, daftar/detail publik, editor dan aksi admin, urutan/hapus, operasi draft/publish/slug.                                                                |
-| `src/modules/media/`                                          | Picker, jenis media, validasi/upload/baca/hapus metadata dan kontrol akses media.                                                                                                      |
-| `src/modules/seo/`                                            | Metadata, canonical/hreflang, sitemap, robots, konfigurasi indexing.                                                                                                                   |
-| `src/modules/admin/`                                          | Shell/navigasi admin.                                                                                                                                                                  |
-| `src/components/ui/`                                          | Komponen primitive yang dipakai lintas fitur, dibangun dari shadcn/Base UI; bukan tempat aturan bisnis.                                                                                |
-| `src/database/`                                               | `schema.ts` tabel konten, `auth-schema.ts` tabel Better Auth, `db.server.ts` pool `pg` dan instance Drizzle. Jangan impor koneksi database dari komponen client.                       |
-| `src/integrations/filesystem/`                                | Adapter baca/tulis/hapus byte media pada filesystem lokal.                                                                                                                             |
-| `src/lib/`                                                    | Utilitas lintas modul yang benar-benar dipakai; saat ini helper `cn`.                                                                                                                  |
-| `src/styles.css`                                              | Import Tailwind/shadcn, token CSS, gaya editorial dan aturan responsif. Utility Tailwind juga dipakai langsung di komponen.                                                            |
-| `src/router.tsx`                                              | Router dan normalisasi URL locale.                                                                                                                                                     |
-| `src/server.ts`                                               | Entry server TanStack Start dan middleware locale Paraglide.                                                                                                                           |
-| `src/routeTree.gen.ts`                                        | Route tree otomatis; jangan edit manual.                                                                                                                                               |
-| `src/paraglide/`                                              | Runtime pesan otomatis dari Inlang/Paraglide; diabaikan Git, jangan edit manual.                                                                                                       |
-| `src/assets/`, `src/config/`, `src/styles/`                   | Direktori yang tersedia untuk kebutuhan baru; saat ini tidak menjadi sumber utama aset/konfigurasi/gaya. Jangan membuat abstraksi hanya untuk mengisinya.                              |
-| `public/`                                                     | Aset statis bawaan aplikasi, saat ini favicon. Jangan taruh upload admin di sini.                                                                                                      |
-| `messages/`                                                   | JSON pesan antarmuka Indonesia/Inggris; berbeda dari konten profil/proyek yang tersimpan di database.                                                                                  |
-| `project.inlang/`                                             | Konfigurasi locale dan cache compiler Paraglide (cache diabaikan Git).                                                                                                                 |
-| `drizzle/`                                                    | SQL migrasi dan metadata/jurnal yang dihasilkan Drizzle Kit. Review SQL sebelum menerapkan.                                                                                            |
-| `docker/` dan `docker-compose.yml`                            | PostgreSQL 17 lokal; init script membuat `andri_test` saat volume baru dibuat.                                                                                                         |
-| `scripts/auth/`                                               | Provision/recover owner lokal, seed akun sintetis test, dan runner Playwright terisolasi.                                                                                              |
-| `scripts/database/`                                           | Migrasi test serta verifikasi migrasi/restore.                                                                                                                                         |
-| `scripts/media/`                                              | Cleanup orphan media lokal.                                                                                                                                                            |
-| `scripts/rtk`, `scripts/te*`                                  | Tool agent lokal; bukan dependensi runtime web.                                                                                                                                        |
-| `tests/api/`                                                  | Spesifikasi Playwright HTTP dan browser.                                                                                                                                               |
-| `tests/auth/`                                                 | Tes keamanan target database untuk skrip auth.                                                                                                                                         |
-| `tests/fixtures/`                                             | Akun dan state sintetis untuk tes.                                                                                                                                                     |
-| `docs/agents/`                                                | Brief, keputusan, standar, handoff, audit, dan prompt tukang.                                                                                                                          |
-| `docs/runbooks/`                                              | Prosedur operasi lokal, termasuk backup/restore.                                                                                                                                       |
-| `docs/guides/`                                                | Panduan kerja manual A–Z, development, testing, dan library.                                                                                                                           |
-| `.agents/skills/`, `.codex/`, `.tools/`                       | Skill/hook/tooling agent lokal; sebagian instalasi dan state diabaikan Git. Lihat `docs/agents/tooling.md` bila tersedia lokal.                                                        |
-| `.env.example`                                                | Template nilai lokal tanpa rahasia. File aktif `.env.local` berada di root repo, diabaikan Git, dan harus bermode `0600`.                                                              |
-| `dist/`, `node_modules/`, `test-results/`, `.playwright-mcp/` | Artefak build/dependency/test/inspeksi, bukan source; diabaikan Git.                                                                                                                   |
+1. Request menuju `src/routes/api/projects/$locale.ts`. Bagian `$locale` pada nama file berarti bagian URL yang nilainya berubah, di sini `id` atau `en`.
+2. Route memeriksa bahasa lewat `localeParamSchema` di `src/modules/projects/schemas.ts`.
+3. Handler memanggil `listPublishedProjects(locale)` di `src/modules/projects/server/projects.server.ts`.
+4. Fungsi itu membaca `project_publications` dan hanya mengikutkan proyek yang berstatus terbit di tabel `projects`.
+5. Jika belum ada proyek terbit, hasil yang benar adalah HTTP `200` dengan array kosong `[]`. Jika database tidak tersedia, route membalas `503` dengan error aman—bukan array kosong palsu.
 
-Folder global seperti `stores/`, `providers/`, `middlewares/`, `hooks/`, `utils/`, `schemas/`, dan `api/` di bawah `src` **tidak ada sebagai kewajiban**. State dan skema tinggal dekat modul pemilik; tambah folder hanya jika penggunaan nyata memerlukannya.
+Halaman HTML daftar proyek menggunakan route `src/routes/projects.index.tsx`. Detail halaman berada di `src/routes/projects.$slug.tsx`; padanan JSON detail ditangani `src/routes/api/projects/$locale/$slug.ts`. Kedua jalur publik membaca snapshot terbit, bukan draft.
 
-## Peta route
+## Cerita 2: pemilik menyimpan draft dua bahasa
 
-| URL                                                       | Sumber                                     | Isi/akses                                                   |
-| --------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------- |
-| `/id`, `/en`; `/id/about`, `/en/about`                    | `index.tsx`, `about.tsx`                   | Profil/beranda publik.                                      |
-| `/id/projects`, `/en/projects`; `.../:slug`               | `projects.index.tsx`, `projects.$slug.tsx` | Daftar/detail proyek terbit; slug lama dapat redirect.      |
-| `/login`                                                  | `login.tsx`                                | Login pemilik.                                              |
-| `/admin`, `/admin/profile`, `/admin/projects` dan anaknya | `admin*.tsx`                               | Editor, preview, urutan, dan publikasi privat.              |
-| `/api/auth/*`                                             | `api/auth/$.ts`                            | Handler Better Auth.                                        |
-| `/api/admin/*`                                            | `api/admin/`                               | Operasi privat; cek owner pada server untuk setiap request. |
-| `/api/projects/:locale[/:slug]`                           | `api/projects/`                            | JSON proyek terbit.                                         |
-| `/api/media/:mediaId`                                     | `api/media/`                               | Media yang boleh diakses publik.                            |
-| `/api/health`                                             | `api/health.ts`                            | Status database umum.                                       |
-| `/robots.txt`, `/sitemap.xml`                             | route sejenis                              | SEO publik menurut konfigurasi indexing dan publikasi.      |
+Contoh ini mengikuti alur tes sintetis `tests/api/projects.spec.ts`; slug dibuat unik oleh tes dan tidak mengasumsikan ada data pribadi di database.
 
-`vite.config.ts` mengubah URL publik ke prefix locale. Nama file route di atas adalah bentuk internal TanStack, jadi jangan menyimpulkan URL publik dari nama file saja.
+1. Pemilik membuka `/admin/projects/new`. Halaman dibentuk oleh `src/routes/admin.projects.new.tsx` dan komponen proyek di `src/modules/projects/components/`.
+2. Form menyiapkan satu judul/ringkasan untuk `id` dan satu untuk `en`. Saat membuat proyek, `project-admin-requests.ts` mengirim `POST /api/admin/projects`; server mengembalikan ID proyek.
+3. Setelah kedua terjemahan diisi, form mengirim `PUT /api/admin/projects/:projectId`. Route `src/routes/api/admin/projects/$projectId.ts` memeriksa sesi owner, memvalidasi input lewat skema proyek, lalu memanggil `saveProjectDraft`.
+4. `saveProjectDraft` berada di `src/modules/projects/server/projects.server.ts`. Ia menyimpan nilai privat ke `project_drafts`; definisi tabel ada di `src/database/schema.ts`. Respons sukses adalah `{"saved":true}`.
+5. Preview admin membaca draft. Daftar/halaman publik tetap membaca `project_publications`, sehingga save saja belum mengubah yang dilihat pengunjung.
+6. Tombol Publish memanggil `POST /api/admin/projects/:projectId/publish`. `publishProject` memvalidasi dua bahasa dan menyalin nilai draft ke `project_publications` dalam transaksi database. Baru setelah itu halaman publik dapat membacanya.
 
-## Jalur baca saat mengubah fitur
+**Analogi:** draft seperti naskah editor, snapshot seperti edisi yang sudah dibagikan. Menyunting naskah tidak mengubah edisi lama. Di proyek ini, itu diwujudkan oleh tabel `project_drafts` dan `project_publications` yang berbeda. Tes memeriksa daftar publik tetap tidak memuat proyek sebelum publish dan memuat kedua locale sesudah publish.
 
-1. **Halaman/UX:** route terkait → komponen di modul → pesan `messages/id.json` dan `messages/en.json` → `src/styles.css`/primitive UI.
-2. **Data/API:** route API → `modules/<fitur>/schemas.ts` → `modules/<fitur>/server/` → `src/database/schema.ts` → migrasi `drizzle/`.
-3. **Auth:** `admin.tsx` dan endpoint admin → `owner-access.server.ts` → `auth.server.ts` → tabel `auth-schema.ts`.
-4. **Media:** picker/endpoint → `media.server.ts` → adapter filesystem → tabel `media_assets`.
-5. **SEO:** head route → `modules/seo/seo.ts` → konfigurasi/sitemap server → snapshot publikasi.
+Untuk percobaan otomatis, `bun run test:api` memakai `andri_test` dan upload test, bukan `andri_dev`. Jangan menjalankan body mutasi contoh Bruno di database development sebagai smoke.
 
-## Baca berikutnya
+## Peta halaman dan endpoint
 
-- [Setup dan operasi lokal A–Z](docs/guides/local-a-to-z.md)
-- [Cara development FE dan BE](docs/guides/development.md)
-- [Cara kerja harian dan alur perubahan](docs/guides/workflow.md)
-- [Cara membuat dan menjalankan tes](docs/guides/testing.md)
-- [Semua library dan penerapannya](docs/guides/libraries.md)
-- [Semua folder, artefak ignored, dan konfigurasi](docs/guides/folders-and-config.md)
+| Alamat yang dilihat pengguna                      | File route/source                                | Artinya                                                    |
+| ------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
+| `/id`, `/en`                                      | `src/routes/index.tsx`                           | Beranda dalam bahasa pilihan.                              |
+| `/id/about`, `/en/about`                          | `src/routes/about.tsx`                           | Halaman profil/tentang.                                    |
+| `/id/projects`, `/en/projects`                    | `src/routes/projects.index.tsx`                  | Daftar proyek terbit.                                      |
+| `/id/projects/:slug`, `/en/projects/:slug`        | `src/routes/projects.$slug.tsx`                  | Detail proyek terbit.                                      |
+| `/login`, `/admin/profile`, `/admin/projects`     | `src/routes/login.tsx`, `src/routes/admin.*.tsx` | Login dan CMS privat.                                      |
+| `/api/health`                                     | `src/routes/api/health.ts`                       | Pemeriksaan koneksi database tanpa detail rahasia.         |
+| `/api/projects/:locale[/:slug]`                   | `src/routes/api/projects/`                       | Data proyek terbit berbentuk JSON.                         |
+| `/api/media/:mediaId`                             | `src/routes/api/media/$mediaId.ts`               | Berkas media yang direferensikan publikasi.                |
+| `/api/admin/projects...`, `/api/admin/profile...` | `src/routes/api/admin/`                          | Draft, preview, publikasi; setiap request memeriksa owner. |
+| `/api/admin/media...`                             | `src/routes/api/admin/media.ts`, `$mediaId.ts`   | Upload dan kelola media privat.                            |
+| `/api/auth/*`                                     | `src/routes/api/auth/$.ts`                       | Endpoint Better Auth yang dipakai login/sesi.              |
+| `/robots.txt`, `/sitemap.xml`                     | `src/routes/robots[.]txt.ts`, `sitemap[.]xml.ts` | Kebijakan perayapan dan daftar halaman terbit.             |
+
+`vite.config.ts` memetakan route halaman ke prefiks `/id` dan `/en`. File `src/routeTree.gen.ts` dibuat generator TanStack Router; jangan mengeditnya manual.
+
+## Saat mengubah bagian tertentu
+
+| Perubahan                 | Mulai dari                                                                                                                              |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Label/tombol bahasa ID/EN | `messages/id.json`, `messages/en.json`; kompilasi melalui `bun run typecheck`.                                                          |
+| Layout atau interaksi     | Route halaman → komponen di `src/modules/<fitur>/components/` → `src/styles.css` atau utility Tailwind.                                 |
+| Input proyek              | `project-admin-editor.tsx` → `project-admin-requests.ts` → route API → `schemas.ts` → `projects.server.ts`.                             |
+| Validasi/response API     | `src/routes/api/<fitur>/` → `src/modules/<fitur>/schemas.ts` → `server/` → tes yang relevan di `tests/api/`.                            |
+| Kolom database            | `src/database/schema.ts` → `bun run db:generate` → review file SQL di `drizzle/` → migrasi dev dan test.                                |
+| Cover/CV                  | `src/modules/media/` → `src/integrations/filesystem/local-media.server.ts` → database `media_assets`; backup database dan file bersama. |
+| Login/otorisasi           | `src/modules/auth/server/owner-access.server.ts`, `auth.server.ts`, route admin, dan `tests/api/auth.spec.ts`.                          |
+| Backup/restore            | [Runbook backup/restore](docs/runbooks/local-portfolio-backup-restore.md); verifikasi contoh di scratch/test.                           |
+
+## Indeks panduan
+
+- [Baca istilah dasar](docs/guides/glossary.md)
+- [Jalankan proyek dari nol](docs/guides/local-a-to-z.md)
+- [Ikuti workflow harian](docs/guides/workflow.md)
+- [Pahami alur FE–BE](docs/guides/development.md)
+- [Buat tes](docs/guides/testing.md)
+- [Gunakan Bruno](docs/guides/bruno-local.md)
+- [Pilih library](docs/guides/libraries.md)
+- [Temukan folder dan config](docs/guides/folders-and-config.md)
+- [Pelajari keputusan/arsip agent](docs/agents/README.md)

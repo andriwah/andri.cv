@@ -2,6 +2,16 @@
 
 Koleksi request manual disimpan di [`api/bruno/`](../../api/bruno/). Panduan ini mengikuti Bruno desktop Flatpak `v4.3.0` yang terpasang pada mesin kerja. UI/docs Bruno dapat berubah pada versi lain.
 
+## Istilah yang diperlukan sebelum klik Send
+
+- **HTTP** adalah format request/response antara program. **Analogi:** seperti bertanya kepada petugas dan menerima jawaban; di sini Bruno bertanya kepada server lokal.
+- **Method** menyatakan jenis tindakan: GET biasanya membaca, POST membuat, PUT mengubah, DELETE menghapus. Selalu periksa handler karena arti akhirnya mengikuti route.
+- **Status** adalah angka hasil seperti `200` (berhasil), `401` (belum login), `403` (login tetapi tidak berizin), atau `503` (server/database tidak tersedia).
+- **Environment** adalah kumpulan variabel seperti `baseUrl`; `{{baseUrl}}` di request diganti dengan nilai dari **Local**. Bukan file env aplikasi dan tidak memasok password aplikasi.
+- **Cookie sesi** adalah penanda login yang disimpan Bruno setelah sign-in. Jangan menyalin nilainya atau memasukkannya ke file koleksi.
+
+Contoh read-only yang aman: buka **Public / API health**, pilih **Local**, lalu klik **Send** setelah server hidup. Request-nya `GET {{baseUrl}}/api/health`, tanpa body/login; route hanya menjalankan `SELECT 1`. Database sehat memberi `200` dan `{"status":"ok","database":"connected"}`. Jika service tidak tersedia, hasilnya `503` dan `{"status":"error","database":"unavailable"}`. Kontrak ini juga ditulis di [`Health.bru`](../../api/bruno/Public/Health.bru) dan dites di [`health.spec.ts`](../../tests/api/health.spec.ts). Tidak ada perubahan data.
+
 **Urutan membaca:** bagian B–C untuk mulai memakai Bruno, D untuk login dan membaca API admin, F untuk menambahkan endpoint baru ke koleksi, G untuk menghasilkan HTML dokumentasi. Jika Anda baru membuat route API di kode, langsung baca bagian F.
 
 ## A. Cara kerja dan batas
@@ -12,7 +22,7 @@ Koleksi mencakup endpoint publik, tiga alur Better Auth yang dipakai aplikasi, d
 
 ## B. Siapkan aplikasi lokal
 
-Pastikan `.env.local` ada di root repo, diabaikan Git, dan berizin `0600`. Jangan cetak isinya ke terminal, chat, request, atau dokumentasi. Lihat [panduan env lokal](../agents/local-env-in-repo-handoff.md) bila belum tersedia.
+Pastikan `.env.local` ada di root repo, diabaikan Git, dan berizin `0600`. Jangan cetak isinya ke terminal, chat, request, atau dokumentasi. Ikuti [setup lokal](local-a-to-z.md) bila file belum tersedia.
 
 Periksa dan jalankan Bruno:
 
@@ -44,7 +54,7 @@ Health lokal yang sehat membalas HTTP `200` dengan `{"status":"ok","database":"c
 
 1. Jalankan Bruno: `flatpak run --user com.usebruno.Bruno`.
 2. Dari **Open Collection**, pilih folder repo `api/bruno/`, lalu konfirmasi koleksi yang ditemukan.
-3. Pilih environment **Local**. `baseUrl` mengarah ke `http://127.0.0.1:3000`; `locale` awalnya `id`.
+3. Pilih environment **Local**. `baseUrl` mengarah ke `http://127.0.0.1:3000`; `locale` awalnya `id`. Nilai ini terlihat di `api/bruno/environments/Local.bru`.
 4. Mulai dari **Public / API health**, lalu coba **Published projects list**. Ganti `locale` ke `en` di environment untuk bahasa Inggris.
 5. Detail proyek memakai `slug`; media memakai `mediaId`. Nilai awalnya adalah placeholder sintetis yang sengaja tidak menunjuk data. Untuk GET publik atau admin yang read-only, gunakan ID/slug yang memang perlu dibaca. Jangan mengganti placeholder lalu mengirim request yang mengubah konten pada Local.
 6. Setelah **Send**, periksa status, headers, body, serta tab tes. `200` dengan daftar kosong berarti request berhasil tanpa proyek terbit. `404` berarti locale/slug/ID tidak tersedia atau konten belum terbit. `503` pada route yang mengakses database berarti service sedang tidak tersedia; jangan menganggapnya sebagai daftar kosong.
@@ -78,6 +88,8 @@ Urutan dependensi yang dibuktikan tes proyek adalah create → ambil ID dari res
 ## F. Tambah atau ubah request dari source
 
 **Jawaban singkat: tidak otomatis.** Membuat route di `src/routes/api/` membuat endpoint tersedia di aplikasi setelah server dev memuat perubahan, tetapi tidak membuat file request Bruno. Koleksi ini adalah file terpisah di `api/bruno/`; saat ini tidak ada generator atau sinkronisasi OpenAPI dari source code yang diatur pada proyek. Anda atau tukang harus menambahkan request Bruno dan memperbarui dokumentasinya setiap kali kontrak API berubah. Mandor bisa merencanakan dan mengaudit perubahan itu.
+
+Contoh request yang sudah menjadi pola: `Public / API health` adalah GET dengan URL `{{baseUrl}}/api/health`, header `Accept: application/json`, tanpa auth/body, dan assertion status/body di tab **Tests**. Untuk endpoint baru, tiru struktur dan dokumentasi `Health.bru`, lalu ganti method/path, auth, body, status, dan side effect **sesuai handler yang dibaca**. Jangan menyalin assertion health ke endpoint lain tanpa memeriksa kontraknya.
 
 Contoh alur saat Anda membuat endpoint baru:
 
