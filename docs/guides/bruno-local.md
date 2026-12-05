@@ -2,6 +2,8 @@
 
 Koleksi request manual disimpan di [`api/bruno/`](../../api/bruno/). Panduan ini mengikuti Bruno desktop Flatpak `v4.3.0` yang terpasang pada mesin kerja. UI/docs Bruno dapat berubah pada versi lain.
 
+**Urutan membaca:** bagian B–C untuk mulai memakai Bruno, D untuk login dan membaca API admin, F untuk menambahkan endpoint baru ke koleksi, G untuk menghasilkan HTML dokumentasi. Jika Anda baru membuat route API di kode, langsung baca bagian F.
+
 ## A. Cara kerja dan batas
 
 Bruno mengirim HTTP ke aplikasi yang berjalan di `127.0.0.1:3000`; Bruno tidak tersambung langsung ke PostgreSQL dan tidak membaca route source secara otomatis. Folder `api/bruno/` berisi file teks `.bru`/`bruno.json` yang dapat ditinjau di Git. Request manual melengkapi tes otomatis Playwright; Bruno bukan test runner pengganti.
@@ -75,15 +77,19 @@ Urutan dependensi yang dibuktikan tes proyek adalah create → ambil ID dari res
 
 ## F. Tambah atau ubah request dari source
 
-Saat API berubah:
+**Jawaban singkat: tidak otomatis.** Membuat route di `src/routes/api/` membuat endpoint tersedia di aplikasi setelah server dev memuat perubahan, tetapi tidak membuat file request Bruno. Koleksi ini adalah file terpisah di `api/bruno/`; saat ini tidak ada generator atau sinkronisasi OpenAPI dari source code yang diatur pada proyek. Anda atau tukang harus menambahkan request Bruno dan memperbarui dokumentasinya setiap kali kontrak API berubah. Mandor bisa merencanakan dan mengaudit perubahan itu.
 
-1. Temukan handler di `src/routes/api/`.
-2. Baca modul server, schema Zod, dan tes Playwright terkait sebelum menulis request.
-3. Koleksi ini hanya mencakup endpoint HTTP `/api` yang dipakai langsung serta tiga endpoint Better Auth yang digunakan aplikasi. `sitemap.xml`, `robots.txt`, halaman, dan TanStack server functions bukan operasi koleksi ini.
-4. Letakkan request di folder Public, Auth, atau Admin yang sesuai. Isi method/URL, variabel, auth, query/body/multipart, contoh respons valid atau field schema, error penting, efek samping, dan file route source yang tepat di tab **Docs** request.
-5. Tambahkan catatan umum di **Docs** koleksi/folder bila berlaku untuk beberapa request. Folder memakai `folder.bru`; dokumentasi itu digabungkan ke HTML docs bersama dokumentasi request.
-6. Gunakan contoh sintetis yang lolos schema. Jangan mengarang proyek/fakta personal dan jangan memasukkan cookie, password, token, data klien, atau path sensitif.
-7. Periksa method/path/status/body/header/error terhadap handler aktual, buka request di Bruno, tinjau `git diff` dan `git diff --check`, lalu jalankan `bun run test:api` untuk tes otomatis terkait.
+Contoh alur saat Anda membuat endpoint baru:
+
+1. Temukan file route baru di `src/routes/api/`, misalnya pola yang sudah ada pada [`src/routes/api/health.ts`](../../src/routes/api/health.ts). Baca method pada `server.handlers` (`GET`, `POST`, dan seterusnya). Nama file route TanStack menentukan path URL; `$projectId` berarti parameter path yang harus diganti nilai UUID saat request dikirim. Baca modul server, schema Zod, serta tes Playwright terkait untuk mengetahui input, output, error, autentikasi, dan efek samping. Jangan menyimpulkan kontrak hanya dari nama route.
+2. Pastikan koleksi `api/bruno/` sudah dibuka. Di Bruno, pilih folder yang tepat (Public, Auth, atau Admin), buka menu `···` pada koleksi/folder, pilih **New Request**, lalu isi nama, tipe HTTP, method, dan URL. Untuk contoh health yang sudah ada, URL-nya `{{baseUrl}}/api/health`; untuk route baru, ganti path menurut handler sebenarnya. Simpan request ke folder koleksi, bukan sebagai request sementara di Workspace Home. Bruno akan menulis file `.bru` di folder repo tersebut.
+3. Pilih environment **Local** agar `{{baseUrl}}` menjadi `http://127.0.0.1:3000`. Tambahkan variabel path/query dengan nama jelas bila perlu. Nilai contoh harus sintetis; jangan simpan ID nyata, password, cookie, atau token dalam file `.bru`/environment yang dilacak Git.
+4. Lengkapi tab **Headers**, **Params**, **Body**, dan **Auth** sesuai route. GET tanpa body tidak perlu JSON. Untuk JSON, pakai contoh yang valid menurut schema; untuk upload, gunakan multipart dan pilih file sintetis. Endpoint admin memakai cookie owner yang didapat lewat alur login bagian D, bukan header Cookie yang ditulis di koleksi.
+5. Di tab **Docs** request, tulis fungsi endpoint, method/path, prasyarat auth, variabel, contoh body, status dan bentuk respons sukses/error, header penting, efek samping, serta path file route/modul/schema/tes yang menjadi sumbernya. Dokumentasi umum yang berlaku untuk banyak endpoint dapat ditulis pada Docs koleksi atau `folder.bru`. Lihat [`Public/Health.bru`](../../api/bruno/Public/Health.bru) sebagai contoh request dan dokumentasi yang disimpan di Git.
+6. Tambahkan assertion hanya untuk hasil yang stabil. Contoh health memeriksa HTTP 200 dan body `{"status":"ok","database":"connected"}`. Jangan membuat assertion `200` untuk detail proyek yang mungkin belum terbit. Jangan mengirim request mutasi konten ke Local hanya untuk mengecek apakah file Bruno berfungsi; ikuti batas pada bagian E.
+7. Simpan, buka ulang request di Bruno, lalu periksa file baru dengan `git status` dan `git diff` (file baru yang belum tracked dibaca langsung sebelum staging). Cocokkan method/path/status/body/header/error dengan handler aktual. Jalankan `git diff --check`, `bun run check`, dan tes Playwright terkait. Kirim perubahan file `.bru` dan kode route dalam review yang sama agar dokumentasi tidak tertinggal.
+
+Koleksi ini mencakup endpoint HTTP `/api` yang dipakai langsung serta tiga endpoint Better Auth yang digunakan aplikasi. `sitemap.xml`, `robots.txt`, halaman, dan TanStack server functions bukan operasi koleksi ini. Jika kelak proyek menghasilkan spesifikasi OpenAPI, Bruno dapat [mengimpor atau menyinkronkan request dari spesifikasi tersebut](https://docs.usebruno.com/get-started/import-export-data/import-collections); kemampuan itu **belum diatur di repo ini** dan tidak terjadi hanya dengan membuat file route baru.
 
 ## G. Buat dokumentasi HTML
 
