@@ -118,13 +118,13 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     await expect(
       page.locator('.editorial-header nav').getByRole('link', { name: 'Tentang', exact: true }),
     ).toHaveAttribute('href', '/id/about')
-    await expect(page.getByRole('link', { name: 'Let’s Talk', exact: true })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Mari Bicara', exact: true })).toHaveAttribute(
       'href',
       `mailto:${syntheticProfile.contact.email}`,
     )
     await expect(page.locator('#contact')).toHaveCount(1)
     await page.goto(`${appUrl}/id/projects`)
-    await expect(page.getByRole('link', { name: 'Let’s Talk', exact: true })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Mari Bicara', exact: true })).toHaveAttribute(
       'href',
       `mailto:${syntheticProfile.contact.email}`,
     )
@@ -280,7 +280,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     const indonesianSkipLink = page.getByRole('link', { name: 'Langsung ke konten' })
     await expect(indonesianSkipLink).toHaveAttribute('href', '#main-content')
     await expect(page.locator('#main-content')).toHaveCount(1)
-    await expect(page.getByRole('link', { name: 'Let’s Talk', exact: true })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Mari Bicara', exact: true })).toHaveAttribute(
       'href',
       `mailto:${syntheticProfile.contact.email}`,
     )

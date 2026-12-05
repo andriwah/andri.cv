@@ -515,7 +515,10 @@ test('published cover snapshots stay stable until republish and render without o
   await expect(homeCover).toHaveAttribute('alt', 'New EN cover')
   await page.goto(`${appUrl}/en/projects/${enSlug}`)
   await expect(page.locator(`img[src="/api/media/${secondId}"]`)).toBeVisible()
-  await expect(page.locator('img')).toHaveAttribute('alt', 'New EN cover')
+  await expect(page.locator(`img[src="/api/media/${secondId}"]`)).toHaveAttribute(
+    'alt',
+    'New EN cover',
+  )
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 })
     const overflow = await page.evaluate(

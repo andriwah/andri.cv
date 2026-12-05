@@ -419,7 +419,7 @@ test('Wave 10 responsive navigation, Journal, theme persistence, and public medi
       )
       await expect(page.locator('.public-navigation-menu > a[href="/id"]')).toHaveCount(1)
       await expect(page.locator('.public-navigation-menu > a[href="/id/projects"]')).toHaveCount(1)
-      await expect(page.getByRole('link', { name: 'Let’s Talk' })).toHaveAttribute(
+      await expect(page.getByRole('link', { name: 'Mari Bicara' })).toHaveAttribute(
         'href',
         `mailto:${profile.contact.email}`,
       )
@@ -465,12 +465,15 @@ test('Wave 10 responsive navigation, Journal, theme persistence, and public medi
       await page.setViewportSize({ width: 1440, height: 1000 })
       await page.goto(`${appUrl}/id`)
       await expect(page.getByRole('heading', { name: profile.homeDisplayTitle.id })).toBeVisible()
-      const identityBadge = page.locator('.editorial-identity-badge')
+      const identityBadge = page.locator('.editorial-hero .editorial-identity-badge')
       await expect(identityBadge).toContainText('Identitas publik uji · Wilayah uji')
       await expect(identityBadge.locator('[aria-hidden="true"]')).toHaveText('🇮🇩')
       await expect(page.locator('.editorial-hero')).not.toContainText(profile.location)
-      const desktopBadgeBox = await readElementPosition(page, '.editorial-identity-badge')
-      const desktopMapBox = await readElementPosition(page, '.editorial-map')
+      const desktopBadgeBox = await readElementPosition(
+        page,
+        '.editorial-hero .editorial-identity-badge',
+      )
+      const desktopMapBox = await readElementPosition(page, '.editorial-hero .editorial-map')
       const desktopTitleBox = await readElementPosition(page, '#home-title')
       expect(desktopBadgeBox.bottom).toBeLessThanOrEqual(desktopMapBox.y)
       expect(desktopMapBox.x).toBeGreaterThan(desktopTitleBox.x)
@@ -478,7 +481,10 @@ test('Wave 10 responsive navigation, Journal, theme persistence, and public medi
       await expect(homeImages).toHaveCount(2)
       await expect(homeImages.nth(0)).toHaveAttribute('alt', profile.homeImageOneAlt.id)
       await expect(homeImages.nth(1)).toHaveAttribute('alt', profile.homeImageTwoAlt.id)
-      await expect(page.locator('.editorial-map img')).toHaveAttribute('src', '/indonesia-map.svg')
+      await expect(page.locator('.editorial-hero .editorial-map img')).toHaveAttribute(
+        'src',
+        '/indonesia-map.svg',
+      )
       await expect(page.locator('.editorial-wordmark img')).toHaveCount(1)
       await expect(page.locator('.editorial-wordmark img').first()).toHaveAttribute(
         'src',
@@ -490,7 +496,7 @@ test('Wave 10 responsive navigation, Journal, theme persistence, and public medi
       const galleryColumnsDesktop = await page
         .locator('.editorial-home-images')
         .evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length)
-      expect(galleryColumnsDesktop).toBe(2)
+      expect(galleryColumnsDesktop).toBe(12)
       const heroTitleWrap = await page
         .locator('#home-title')
         .evaluate((element) => getComputedStyle(element).overflowWrap)
@@ -537,14 +543,17 @@ test('Wave 10 responsive navigation, Journal, theme persistence, and public medi
           .locator('.editorial-home-images')
           .evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length)
         expect(galleryColumnsMobile).toBe(1)
-        const badgeBox = await readElementPosition(page, '.editorial-identity-badge')
-        const mapBox = await readElementPosition(page, '.editorial-map')
+        const badgeBox = await readElementPosition(
+          page,
+          '.editorial-hero .editorial-identity-badge',
+        )
+        const mapBox = await readElementPosition(page, '.editorial-hero .editorial-map')
         const titleBox = await readElementPosition(page, '#home-title')
         expect(badgeBox.bottom).toBeLessThanOrEqual(mapBox.y)
         expect(mapBox.bottom).toBeLessThanOrEqual(titleBox.y)
         const mobileMenu = page.locator('button[aria-controls="public-navigation-id"]')
         await mobileMenu.click()
-        await expect(page.locator('.public-navigation-menu')).toContainText('Let’s Talk')
+        await expect(page.locator('.editorial-header')).toContainText('Mari Bicara')
         await expect(page.locator('.public-navigation-menu > a[href="/id/jurnal"]')).toBeVisible()
         await page.keyboard.press('Escape')
         await expect(mobileMenu).toBeFocused()
@@ -555,7 +564,8 @@ test('Wave 10 responsive navigation, Journal, theme persistence, and public medi
       }
 
       await page.emulateMedia({ colorScheme: 'light' })
-      await page.getByRole('button', { name: 'Ganti tema' }).click()
+      await page.setViewportSize({ width: 1440, height: 1000 })
+      await page.locator('button[aria-label="Ganti tema"]:visible').click()
       await expect(page.locator('html')).toHaveClass(/dark/)
       const darkFallbackStyle = await page
         .locator('.editorial-logo-dark-fallback')
@@ -577,7 +587,7 @@ test('Wave 10 responsive navigation, Journal, theme persistence, and public medi
       await expect(page.locator('html')).toHaveClass(/dark/)
       await page.goto(`${appUrl}/en`)
       await expect(page.getByRole('heading', { name: profile.homeDisplayTitle.en })).toBeVisible()
-      await expect(page.locator('.editorial-identity-badge')).toContainText(
+      await expect(page.locator('.editorial-hero .editorial-identity-badge')).toContainText(
         'Synthetic public identity · Synthetic test region',
       )
       await expect(page.locator('.editorial-home-images img').nth(0)).toHaveAttribute(

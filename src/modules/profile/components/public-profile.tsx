@@ -4,8 +4,8 @@ import { m } from '../../../paraglide/messages.js'
 import { selectHomeProjects } from '../../projects/home-projects'
 import type { HomeProject } from '../../projects/home-projects'
 
-import { countryFlagEmoji } from '../country-flag'
 import type { ProfileContent, ProfileLocale, ProfileMediaReferences } from '../schemas'
+import { PublicIdentityMap } from './public-identity-map'
 import { PublicNavigation } from './public-navigation'
 
 const ProfileContact = ({
@@ -141,21 +141,6 @@ const ProjectSection = ({
   )
 }
 
-const PublicIdentityBadge = ({
-  profile,
-  locale,
-}: {
-  profile: ProfileContent
-  locale: ProfileLocale
-}) => (
-  <p className="editorial-identity-badge m-0 inline-flex items-center rounded-full border border-editorial-rule px-4 py-2 text-sm font-semibold text-editorial-ink-soft">
-    <span aria-hidden="true">{countryFlagEmoji(profile.countryFlagCode)}</span>
-    <span className="ml-2">
-      {profile.publicIdentity[locale]} · {profile.publicCountry[locale]}
-    </span>
-  </p>
-)
-
 export const PublicHome = ({
   profile,
   projects,
@@ -171,10 +156,7 @@ export const PublicHome = ({
 }) => {
   const cvMediaId = mediaReferences.cvMediaId ?? null
   const selectedProjects = selectHomeProjects(projects)
-  const homeTitle =
-    profile?.homeDisplayTitle[locale].trim() ||
-    profile?.name.trim() ||
-    m.profile_unpublished({}, { locale })
+  const homeTitle = profile?.homeDisplayTitle[locale].trim() || profile?.name.trim() || 'ANDRI'
   const mediaUrl = (mediaId: string) =>
     `${isPreview ? '/api/admin/media/' : '/api/media/'}${encodeURIComponent(mediaId)}`
   const [homeImagesAvailable, setHomeImagesAvailable] = useState({ first: true, second: true })
@@ -200,17 +182,16 @@ export const PublicHome = ({
         />
         <main id="main-content">
           <section
-            className="editorial-hero border-b border-editorial-rule py-[clamp(4rem,9vh,7.5rem)]"
+            className="editorial-hero border-b border-editorial-rule pt-[clamp(1.75rem,3.5vw,3rem)] pb-[clamp(2.5rem,5vw,4rem)]"
             aria-labelledby="home-title"
           >
-            <div className="editorial-hero-display grid min-h-[min(620px,calc(76svh-6.5rem))] grid-cols-[minmax(0,1fr)_minmax(10rem,0.55fr)] items-center gap-[clamp(1rem,5vw,5rem)] max-[760px]:min-h-0 max-[760px]:grid-cols-1 max-[760px]:gap-5">
-              <div className="editorial-identity-map col-start-2 row-start-1 grid content-center justify-items-end gap-[clamp(1.5rem,4vw,3.5rem)] max-[760px]:col-start-1 max-[760px]:row-start-1 max-[760px]:justify-items-start max-[760px]:gap-3">
-                {profile && <PublicIdentityBadge profile={profile} locale={locale} />}
-                <figure className="editorial-map m-0 w-full max-w-[30rem]">
-                  <img src="/indonesia-map.svg" alt="" aria-hidden="true" />
-                </figure>
-              </div>
-              <div className="col-start-1 row-start-1 max-[760px]:col-start-1 max-[760px]:row-start-2">
+            <div className="editorial-hero-display grid grid-cols-[minmax(0,1fr)_minmax(10rem,0.55fr)] items-center gap-[clamp(1rem,5vw,5rem)] max-[900px]:grid-cols-1 max-[900px]:gap-5">
+              <PublicIdentityMap
+                profile={profile}
+                locale={locale}
+                className="col-start-2 row-start-1 grid content-center justify-items-center gap-[clamp(1rem,3vw,2.5rem)] max-[900px]:col-start-1 max-[900px]:row-start-1"
+              />
+              <div className="col-start-1 row-start-1 max-[900px]:col-start-1 max-[900px]:row-start-2">
                 <h1 id="home-title">{homeTitle}</h1>
                 <div className="editorial-hero-bottom flex items-end justify-between gap-8 max-[760px]:items-start max-[760px]:flex-col max-[760px]:gap-5">
                   <div>
@@ -219,6 +200,12 @@ export const PublicHome = ({
                     )}
                     {profile?.intro[locale] && (
                       <p className="editorial-intro">{profile.intro[locale]}</p>
+                    )}
+                    {!profile?.headline[locale] && !profile?.intro[locale] && (
+                      <p className="editorial-intro">
+                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod
+                        tempor incididunt ut labore et dolore magna aliqua.
+                      </p>
                     )}
                     {profile && (
                       <>
@@ -234,39 +221,41 @@ export const PublicHome = ({
                       </>
                     )}
                   </div>
-                  <a className="editorial-arrow-link" href="#work">
-                    {m.view_projects({}, { locale })} <span aria-hidden="true">↘</span>
-                  </a>
                 </div>
               </div>
             </div>
-            {(mediaReferences.homeImageOneMediaId && homeImagesAvailable.first) ||
-            (mediaReferences.homeImageTwoMediaId && homeImagesAvailable.second) ? (
-              <div className="editorial-home-images mt-[clamp(3rem,7vw,6rem)] grid grid-cols-2 gap-4 max-[760px]:grid-cols-1">
-                {mediaReferences.homeImageOneMediaId && homeImagesAvailable.first && (
-                  <img
-                    src={mediaUrl(mediaReferences.homeImageOneMediaId)}
-                    alt={profile?.homeImageOneAlt[locale] ?? ''}
-                    className="aspect-[4/3] h-auto w-full object-cover"
-                    loading="lazy"
-                    onError={() =>
-                      setHomeImagesAvailable((current) => ({ ...current, first: false }))
-                    }
-                  />
-                )}
-                {mediaReferences.homeImageTwoMediaId && homeImagesAvailable.second && (
-                  <img
-                    src={mediaUrl(mediaReferences.homeImageTwoMediaId)}
-                    alt={profile?.homeImageTwoAlt[locale] ?? ''}
-                    className="aspect-[4/3] h-auto w-full object-cover"
-                    loading="lazy"
-                    onError={() =>
-                      setHomeImagesAvailable((current) => ({ ...current, second: false }))
-                    }
-                  />
-                )}
-              </div>
-            ) : null}
+            <div className="editorial-home-images mt-[clamp(1.75rem,3.5vw,2.75rem)] grid grid-cols-12 gap-0 max-[760px]:grid-cols-1 max-[760px]:gap-3">
+              {mediaReferences.homeImageOneMediaId && homeImagesAvailable.first ? (
+                <img
+                  src={mediaUrl(mediaReferences.homeImageOneMediaId)}
+                  alt={profile?.homeImageOneAlt[locale] ?? ''}
+                  className="col-span-4 h-[clamp(18rem,32vw,34rem)] w-full rounded-none object-cover max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
+                  loading="lazy"
+                  onError={() =>
+                    setHomeImagesAvailable((current) => ({ ...current, first: false }))
+                  }
+                />
+              ) : (
+                <div className="col-span-4 flex h-[clamp(18rem,32vw,34rem)] w-full items-center justify-center rounded-none border border-editorial-rule bg-editorial-paper-raised text-sm font-medium text-editorial-muted max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]">
+                  No image
+                </div>
+              )}
+              {mediaReferences.homeImageTwoMediaId && homeImagesAvailable.second ? (
+                <img
+                  src={mediaUrl(mediaReferences.homeImageTwoMediaId)}
+                  alt={profile?.homeImageTwoAlt[locale] ?? ''}
+                  className="col-span-8 h-[clamp(18rem,32vw,34rem)] w-full rounded-none object-cover max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
+                  loading="lazy"
+                  onError={() =>
+                    setHomeImagesAvailable((current) => ({ ...current, second: false }))
+                  }
+                />
+              ) : (
+                <div className="col-span-8 flex h-[clamp(18rem,32vw,34rem)] w-full items-center justify-center rounded-none border border-l-0 border-editorial-rule bg-editorial-paper-raised text-sm font-medium text-editorial-muted max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3] max-[760px]:border-l">
+                  No image
+                </div>
+              )}
+            </div>
           </section>
           {!isPreview && <ProjectSection projects={selectedProjects} locale={locale} />}
           <section

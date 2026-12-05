@@ -1,6 +1,6 @@
 # Rencana induk rewrite portfolio Andri
 
-Status snapshot 5 Desember 2026: Wave 1–10 telah diimplementasikan dan lulus audit lokal ([audit Wave 9](./wave-9-audit.md); [audit Wave 10](./wave-10-audit.md)). Ini bukan persetujuan konten personal, motion, atau deployment. Keputusan aplikasi utama sudah berjalan di source; keputusan terbuka saat ini terutama persetujuan konten/aset dan rencana produksi. Dokumen ini mencatat keputusan dan sejarah implementasi, bukan izin untuk memperluas scope tanpa handoff.
+Status snapshot 5 Desember 2026: Wave 1–11 telah diimplementasikan dan lulus audit lokal ([audit Wave 9](./wave-9-audit.md); [audit Wave 10](./wave-10-audit.md); [audit Wave 11](./wave-11-audit.md)). Ini bukan persetujuan konten personal, motion, atau deployment. Keputusan aplikasi utama sudah berjalan di source; keputusan terbuka saat ini terutama persetujuan konten/aset dan rencana produksi. Dokumen ini mencatat keputusan dan sejarah implementasi, bukan izin untuk memperluas scope tanpa handoff.
 
 ## Tujuan
 
@@ -83,6 +83,8 @@ Keputusan implementasi tidak lagi dianggap terbuka hanya karena pernah berstatus
 - [Audit Wave 9](./wave-9-audit.md): lulus setelah inspeksi build preview detail/editor dua bahasa, perbaikan skip link, gate, dan cleanup scratch.
 - [Handoff Wave 10](./wave-10-handoff.md): identitas CMS (logo teks/gambar, judul display, badge identitas di atas SVG peta, dua gambar Home), navigasi responsif, tema terang/gelap, dan indeks Jurnal kosong.
 - [Audit Wave 10](./wave-10-audit.md): lulus setelah perbaikan fallback logo tema gelap, duplikasi `id`/kontras `MediaPicker`, tampilan error gambar Home duplikat, tipografi judul hero desktop, dan format handoff.
+- [Handoff Wave 11](./wave-11-handoff.md): fallback visual editorial saat publikasi kosong, header tanpa divider dengan urutan CTA (`Mari Bicara` / `Let’s Talk`) → `ID/EN` → `ThemeToggle`, menu mengambang mobile, badge/peta rata tengah, dan grid gambar 4:8.
+- [Audit Wave 11](./wave-11-audit.md): lulus setelah revisi grid 4:8, tipografi subheadline hero, pemindahan peta/badge mobile ke atas `#home-title` rata tengah responsif, gaya tautan CTA hover `→`, dan penghapusan garis divider header.
 
 ## Batas peran dan status
 

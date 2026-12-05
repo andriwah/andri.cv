@@ -264,13 +264,13 @@ const assertPublicNavigationTargets = async (page: Page) => {
     await expect(menuButton).toHaveAttribute('aria-expanded', 'true')
     await expect(page.locator('.public-navigation-menu a').first()).toBeFocused()
   }
-  const targets = await page.locator('.public-navigation-menu a').evaluateAll((links) =>
+  const targets = await page.locator('.public-navigation-menu a:visible').evaluateAll((links) =>
     links.map((link) => {
       const bounds = link.getBoundingClientRect()
       return { width: bounds.width, height: bounds.height }
     }),
   )
-  expect(targets.length).toBeGreaterThanOrEqual(5)
+  expect(targets.length).toBeGreaterThanOrEqual(4)
   for (const target of targets) {
     expect(target.width).toBeGreaterThanOrEqual(44)
     expect(target.height).toBeGreaterThanOrEqual(44)
@@ -597,8 +597,8 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
       await expect(page.getByText(emptyCopy)).toBeVisible()
       await assertHeadingHierarchy(page)
       await assertPublicNavigationTargets(page)
-      const contactLink = page.locator('.public-navigation-menu').getByRole('link', {
-        name: 'Let’s Talk',
+      const contactLink = page.locator('.editorial-header').getByRole('link', {
+        name: locale === 'id' ? 'Mari Bicara' : 'Let’s Talk',
       })
       await expect(contactLink).toHaveAttribute('href', 'mailto:empty-state@example.invalid')
       await expect(page.locator('#contact')).toHaveCount(1)

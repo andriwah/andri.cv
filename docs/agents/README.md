@@ -33,7 +33,7 @@ Stack dan keputusan aplikasi yang **sudah dipakai** tercatat di [rencana induk](
 
 ## Hasil implementasi dan arsip audit
 
-Semua wave di bawah adalah catatan riwayat. Status Wave 9 (**LULUS** untuk regresi lokal) tercatat di [audit Wave 9](wave-9-audit.md), dan Wave 10 (**LULUS** untuk identitas CMS & beranda editorial) tercatat di [audit Wave 10](wave-10-audit.md). Temuan audit dan prompt lama tetap disimpan di dokumennya.
+Semua wave di bawah adalah catatan riwayat. Status Wave 9 (**LULUS** untuk regresi lokal) tercatat di [audit Wave 9](wave-9-audit.md), Wave 10 (**LULUS** untuk identitas CMS & beranda editorial) di [audit Wave 10](wave-10-audit.md), dan Wave 11 (**LULUS** untuk layout hero 4:8, header tanpa divider & fallback visual) di [audit Wave 11](wave-11-audit.md). Temuan audit dan prompt lama tetap disimpan di dokumennya.
 
 | Urutan | Scope utama                                    | Handoff                                       | Audit                     |
 | ------ | ---------------------------------------------- | --------------------------------------------- | ------------------------- |
@@ -47,5 +47,6 @@ Semua wave di bawah adalah catatan riwayat. Status Wave 9 (**LULUS** untuk regre
 | 8      | Urutan/hapus proyek dan pemulihan lokal        | [Wave 8](wave-8-handoff.md)                   | [Audit](wave-8-audit.md)  |
 | 9      | Regresi akhir build lokal                      | [Wave 9](wave-9-handoff.md)                   | [Audit](wave-9-audit.md)  |
 | 10     | Identitas CMS, tema, beranda & Jurnal kosong   | [Wave 10](wave-10-handoff.md)                 | [Audit](wave-10-audit.md) |
+| 11     | Layout hero 4:8, CTA hover, & fallback visual  | [Wave 11](wave-11-handoff.md)                 | [Audit](wave-11-audit.md) |
 
 Perubahan setelah wave juga punya catatan sendiri: [audit gap brief](brief-gap-audit-2026-12-02.md), [audit ulang brief](brief-gap-recheck-audit.md), [audit Bruno lengkap](bruno-complete-api-final-audit.md), [audit env lokal dalam repo](local-env-in-repo-audit.md), serta [audit dokumentasi pemula](beginner-documentation-audit.md). Status audit dokumentasi pemula masih perlu diperbarui oleh mandor setelah memeriksa [handoff tukang](beginner-documentation-tukang-handoff.md).

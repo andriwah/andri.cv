@@ -311,7 +311,8 @@ textarea {
   width: 100%;
   max-width: 32rem;
   color: var(--editorial-accent);
-  justify-self: end;
+  justify-self: center;
+  margin-inline: auto;
 }
 .editorial-map img {
   display: block;
@@ -373,7 +374,7 @@ textarea {
 }
 .editorial-hero h1 {
   max-width: 15ch;
-  margin: 1.5rem 0 2rem;
+  margin: 0 0 0.85rem;
   font-size: clamp(3.2rem, 9.5vw, 7.5rem);
   font-weight: 850;
   letter-spacing: -0.095em;
@@ -387,18 +388,22 @@ textarea {
   font-weight: 700;
   letter-spacing: -0.055em;
 }
-.editorial-intro,
+.editorial-intro {
+  max-width: 34ch;
+  margin: 0.45rem 0 0;
+  color: var(--editorial-ink);
+  font-size: clamp(1.25rem, 2.3vw, 2.25rem);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1.18;
+}
 .editorial-current-role {
   max-width: 57ch;
   margin: 0.45rem 0 0;
   color: var(--editorial-copy-soft);
-  font-size: 1rem;
+  font-size: 0.82rem;
   line-height: 1.65;
 }
-.editorial-current-role {
-  font-size: 0.82rem;
-}
-.editorial-arrow-link,
 .editorial-section-heading > a,
 .editorial-about-copy > a {
   display: inline-flex;
@@ -414,7 +419,6 @@ textarea {
   text-decoration: none;
   white-space: nowrap;
 }
-.editorial-arrow-link span,
 .editorial-section-heading > a span {
   color: var(--editorial-accent);
   font-size: 1.15rem;
@@ -624,13 +628,15 @@ textarea {
   .editorial-hero h1 {
     max-width: 8ch;
     margin: 1.5rem 0;
+    margin: 0 0 0.7rem;
     font-size: clamp(3.6rem, 15.3vw, 7.4rem);
     line-height: 0.82;
   }
   .editorial-map {
-    width: min(42vw, 9rem);
-    max-width: 9rem;
-    justify-self: start;
+    width: min(72vw, 18rem);
+    max-width: 18rem;
+    justify-self: center;
+    margin-inline: auto;
   }
   .editorial-section-heading h2,
   .editorial-about-copy h2,
