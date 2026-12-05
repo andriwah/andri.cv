@@ -25,13 +25,15 @@ Observasi dan usulan penerapan KAJO ada di [brief desain portfolio](./portfolio-
 
 ### Hero — Indonesia
 
+Koreksi 5 Desember 2026: pada hero Home, lokasi kota pada contoh copy di bawah diganti badge di atas SVG peta: bendera Indonesia + `Software Engineer · Indonesia`. Kota `Pekanbaru` tetap merupakan data profil yang terverifikasi dan boleh dipakai di About, tetapi tidak tampil sebagai eyebrow hero. Keputusan visual dan CMS mengikuti [Wave 10](./wave-10-handoff.md).
+
 ANDRI WAHYUDI
 
 Software Engineer
 
 Saya membangun aplikasi web untuk kebutuhan operasional nyata, dengan pengalaman di sistem klinik dan rumah sakit. Saat ini saya bekerja full stack menggunakan React, LoopBack, dan MongoDB.
 
-Pekanbaru, Indonesia · Bekerja di PT JAGA / Assist.id
+Badge di atas peta: 🇮🇩 Software Engineer · Indonesia
 
 CTA: Lihat proyek · Hubungi saya
 
@@ -43,7 +45,7 @@ Software Engineer
 
 I build web applications for everyday operations, with experience in clinic and hospital systems. My current full-stack work uses React, LoopBack, and MongoDB.
 
-Pekanbaru, Indonesia · Currently at PT JAGA / Assist.id
+Badge above the map: 🇮🇩 Software Engineer · Indonesia
 
 CTA: View projects · Get in touch
 

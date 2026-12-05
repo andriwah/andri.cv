@@ -4,6 +4,8 @@ Status: usulan arah visual untuk ditinjau Andri sebelum slicing. Dibuat 2 Desemb
 
 ## Pembaruan brief 5 Desember 2026 — identitas template
 
+Koreksi visual terbaru Andri: peta Indonesia tetap SVG dekoratif. **Di atas peta ada badge UI terpisah** dengan bendera Indonesia dan teks `Software Engineer · Indonesia` (padanan bahasa Indonesia/Inggris tetap memakai identitas publik ini). Pada hero Home, hapus label `Pekanbaru, Indonesia`; lokasi rinci tidak dihapus dari profil/About. Badge ini mengikuti data CMS agar pemilik template dapat mengubah peran dan negara. Lihat kontrak [Wave 10](./wave-10-handoff.md).
+
 Keputusan terbaru Andri mengungguli usulan lama di bawah. Header publik tidak lagi memakai wordmark dan jabatan yang ditulis permanen di kode. **Logo header memiliki pilihan Teks atau Gambar di CMS**: pemilik dapat menulis teks logo atau mengunggah gambar logo, lalu memilih mode yang ditampilkan. Dengan begitu orang yang meng-clone portfolio ini dapat mengganti identitas situs tanpa mengedit source. Logo yang diterbitkan harus muncul konsisten pada halaman publik ID/EN; aset gambar draft tetap privat. `ANDRI` adalah contoh teks/logo milik Andri, bukan nilai wajib template.
 
 Desain logo perlu terbaca pada mode terang dan gelap. Rekomendasi mandor: jika mode Gambar dipilih tetapi gambar belum tersedia, tampilkan teks logo CMS agar header tetap jelas; teks logo tidak memuat jabatan. Jumlah varian upload (satu logo adaptif atau dua varian tema), format yang diterima, dan perilaku bila teks juga kosong akan diputuskan saat grooming implementasi. Pilihan logo CMS memerlukan perubahan model data, media, editor admin, publikasi, tampilan header, dan tes; perubahan ini belum diimplementasikan.

@@ -17,11 +17,12 @@ Status: **sketsa untuk divalidasi Andri**, diperbarui 5 Desember 2026. Ini peta 
 │  tanpa jabatan di logo                                               mailto: email profil CMS    │
 ├────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                                    │
-│  [label kecil / konteks CMS]                                                                       │
+│  [tidak ada label kota Pekanbaru, Indonesia pada hero]                                              │
 │                                                                                                    │
 │  ┌─────────────────────────────────────────────────────┐  ┌───────────────────────────────────┐  │
 │  │                                                     │  │                                   │  │
-│  │  JUDUL BESAR                                        │  │     PETA INDONESIA (SVG)          │  │
+│  │  JUDUL BESAR                                        │  │  [🇮🇩 Software Engineer · Indonesia]│  │
+│  │                                                     │  │     PETA INDONESIA (SVG)          │  │
 │  │  DARI CMS                                           │  │     warna menyesuaikan tema       │  │
 │  │  [tipografi display, padat, seperti REF #1]         │  │                                   │  │
 │  │                                                     │  └───────────────────────────────────┘  │
@@ -50,6 +51,7 @@ Ponsel; menu tertutup
 ┌─────────────────────────────────────┐
 │ [LOGO CMS]   [LET'S TALK] [☼/☾] [☰] │
 ├─────────────────────────────────────┤
+│ [🇮🇩 Software Engineer · Indonesia]   │
 │ [SVG PETA INDONESIA — KECIL]         │
 │ JUDUL BESAR DARI CMS                │
 │ [teks pendukung]                     │
@@ -72,7 +74,7 @@ Saat burger dibuka — komposisi REF #2
 └─────────────────────────────────────┘
 ```
 
-Pada tablet panel dapat tampil sebagai kartu lebar seperti referensi; pada ponsel panel memakai lebar yang tersedia. Header tablet dan ponsel sama-sama memakai burger. Di tablet, SVG boleh tetap di sisi judul jika ruang memadai; jika tidak, susun di atas seperti ponsel. Di ponsel, urutan tetap adalah **SVG kecil → judul besar → teks pendukung → gambar 1 → gambar 2**. Tombol burger harus menyebut keadaan buka/tutup bagi pembaca layar, dapat dibuka/ditutup dengan keyboard, dan mengembalikan fokus ke tombol ketika ditutup. `LET'S TALK` tetap menuju email, tidak membuka halaman Contact.
+Pada tablet panel dapat tampil sebagai kartu lebar seperti referensi; pada ponsel panel memakai lebar yang tersedia. Header tablet dan ponsel sama-sama memakai burger. Di tablet, SVG boleh tetap di sisi judul jika ruang memadai; jika tidak, susun di atas seperti ponsel. Di ponsel, urutan tetap adalah **badge identitas → SVG kecil → judul besar → teks pendukung → gambar 1 → gambar 2**. Badge adalah UI terpisah dari file SVG peta; pada konten Andri berisi bendera Indonesia dan `Software Engineer · Indonesia`. Hapus label kota `Pekanbaru, Indonesia` dari hero tanpa menghapus data lokasi profil. Tombol burger harus menyebut keadaan buka/tutup bagi pembaca layar, dapat dibuka/ditutup dengan keyboard, dan mengembalikan fokus ke tombol ketika ditutup. `LET'S TALK` tetap menuju email, tidak membuka halaman Contact.
 
 ## Peta halaman dan konten
 
