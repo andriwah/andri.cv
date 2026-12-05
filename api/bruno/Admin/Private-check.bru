@@ -1,0 +1,23 @@
+meta {
+  name: Check owner access
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/admin/private-check
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+Auth: cookie sesi owner diperlukan; path/query/body: none.
+Success response, 200: {"privateOperation":"allowed"}.
+Error response: 401 {"error":"unauthorized"} anonim; 403 {"error":"forbidden"} user non-owner; 503 {"error":"temporarily_unavailable"} bila pemeriksaan auth/store gagal.
+Headers: application/json; route ini tidak menetapkan cache-control khusus. Side effect: hanya memeriksa izin.
+Source route: src/routes/api/admin/private-check.ts. Modul: src/modules/auth/server/owner-access.server.ts. Tes: tests/api/auth.spec.ts.
+}

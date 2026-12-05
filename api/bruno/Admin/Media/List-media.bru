@@ -1,0 +1,23 @@
+meta {
+  name: List owner media
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/admin/media
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+Auth: sesi owner diperlukan. Query kind opsional menerima project_image atau cv_pdf; path/body: none.
+Success response, 200: [] atau array ringkasan media. Setiap item: id:string UUID, kind, originalName:string, mimeType:string, byteSize:number, width/height:number|null, createdAt:ISO timestamp.
+Error response: 400 {"error":"Jenis media tidak ditemukan."} untuk kind invalid; 500 {"error":"Daftar media tidak dapat dimuat."} jika listOwnerMedia melempar; auth error 401/403/503 memakai envelope error standar.
+Headers: application/json; cache-control: private, no-store. Side effect: read-only; hanya ringkasan owner.
+Source route: src/routes/api/admin/media.ts. Modul: src/modules/media/server/media.server.ts. Tes: tests/api/media.spec.ts.
+}

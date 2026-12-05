@@ -1,0 +1,23 @@
+meta {
+  name: Delete owner media
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/media/{{mediaId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+Auth: sesi owner diperlukan. Path mediaId UUID dari daftar owner; query/body: none.
+Success response, 200: {"deleted":true}.
+Error response: 404 {"error":"Media tidak ditemukan."}; 409 {"error":"Media masih digunakan."}; 500 {"error":"Media tidak dapat dihapus."}; auth 401/403/503.
+Headers: application/json; cache-control: private, no-store. Side effect: menghapus row dan file lokal bila tidak dirujuk oleh draft/snapshot profil atau proyek. Endpoint destruktif.
+Source route: src/routes/api/admin/media/$mediaId.ts. Modul: src/modules/media/server/media.server.ts, src/integrations/filesystem/local-media.server.ts. Tes: tests/api/media.spec.ts.
+}

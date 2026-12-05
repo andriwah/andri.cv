@@ -1,0 +1,23 @@
+meta {
+  name: Preview project draft by locale
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/admin/projects/{{projectId}}/preview/{{locale}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+Auth: sesi owner diperlukan. Path projectId UUID dan locale=id|en; body/query: none.
+Success response, 200 field schema: projectId:UUID, featured:boolean, coverMedia:null|{id:UUID,width:number,height:number}, translation:ProjectDraftTranslation. Translation stored fields: id,projectId,locale,title,summary,slug,coverAlt,seoTitle,seoDescription,body:EditorDocument,updatedAt; fallback translation memiliki publishedSlug:string|null dan nilai konten kosong. Draft preview tidak memakai snapshot.
+Error response: 404 {"error":"Bahasa tidak ditemukan."} atau {"error":"Proyek tidak ditemukan."}; 500 {"error":"Preview tidak dapat dimuat."}; auth 401/403/503.
+Headers: application/json; cache-control: private, no-store. Side effect: read-only dan tidak publish.
+Source route: src/routes/api/admin/projects/$projectId/preview/$locale.ts. Schema/modul: src/modules/projects/schemas.ts, src/modules/projects/server/projects.server.ts. Tes: tests/api/projects.spec.ts, tests/api/project-order-delete.spec.ts.
+}

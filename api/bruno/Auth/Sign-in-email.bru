@@ -1,0 +1,31 @@
+meta {
+  name: Owner sign in (email)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/auth/sign-in/email
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "email": "{{?Owner email (prompt only)}}",
+    "password": "{{?Owner password (prompt only)}}",
+    "rememberMe": false
+  }
+}
+
+docs {
+Auth: none. JSON body: email:string, password:string, rememberMe:boolean optional; callbackURL:string optional bila dikirim. Prompt Bruno hanya sementara dan jangan simpan nilainya.
+Success response, 200: Better Auth v1.7.29 field schema: redirect:boolean; token:string (rahasia sesi); user:{id:string,name:string,email:string,emailVerified:boolean,image:string|null,createdAt:ISO timestamp,updatedAt:ISO timestamp}; url hanya disertakan bila callbackURL diberikan. Headers: application/json dan Set-Cookie sesi; jangan salin/arsipkan nilai cookie.
+Error response dari versi terpasang memakai {message:string,code:string}; invalid email 400 {"message":"Invalid email","code":"INVALID_EMAIL"}; kredensial salah 401 {"message":"Invalid email or password","code":"INVALID_EMAIL_OR_PASSWORD"}. Sign-up publik dimatikan.
+Side effect: membuat sesi untuk user yang berhasil login. Sesi valid belum membuktikan owner; lanjutkan get-session lalu private-check.
+Source route: src/routes/api/auth/$.ts. Konfigurasi: src/modules/auth/server/auth.server.ts. Better Auth terpasang v1.7.29. Tes: tests/api/auth.spec.ts.
+}

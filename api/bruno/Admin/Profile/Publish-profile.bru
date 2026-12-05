@@ -1,0 +1,23 @@
+meta {
+  name: Publish profile draft
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/admin/profile/publish
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+Auth: sesi owner diperlukan; path/query/body: none. Operasi memakai draft profil saat ini.
+Success response, 200: {"success":true}.
+Error response, 400: {"errors":[{"locale":"id","field":"profile","message":"Isi profil sebelum publish."}]} atau array issue validasi dengan bentuk {locale:"id|en",field:string,message:string}. Error tak terduga 500 {"error":"Profil tidak dapat diterbitkan."}; auth 401/403/503.
+Headers: application/json; cache-control: private, no-store. Side effect: menyalin draft lengkap ID/EN menjadi snapshot publik; lakukan hanya setelah review draft pada test.
+Source route: src/routes/api/admin/profile/publish.ts. Modul/schema: src/modules/profile/server/profile.server.ts, src/modules/profile/schemas.ts. Tes: tests/api/profile.spec.ts.
+}

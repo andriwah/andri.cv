@@ -1,0 +1,23 @@
+meta {
+  name: Published project detail
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/projects/{{locale}}/{{slug}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+Auth: none. Path locale=id|en dan slug; query/body: none. Slug Local adalah placeholder sintetis.
+Success response, 200: field schema ProjectPublicationLocale — id:string UUID; featured:boolean; coverMediaId:string|null; coverWidth/coverHeight:number|null; coverAlt/title/summary/slug/seoTitle/seoDescription:string; body: EditorDocument. Contoh body valid: {"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Synthetic example"}]}]}.
+Error response: 404 {"error":"not_found"} untuk locale/slug tidak ada atau slug masih draft; 503 {"error":"temporarily_unavailable"} bila query gagal.
+Headers: application/json; cache-control: no-store. Side effect: hanya membaca snapshot terbit, bukan draft.
+Source route: src/routes/api/projects/$locale/$slug.ts. Modul/schema: src/modules/projects/server/projects.server.ts, src/modules/projects/schemas.ts. Tes: tests/api/projects.spec.ts, tests/api/seo.spec.ts.
+}

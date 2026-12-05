@@ -1,0 +1,23 @@
+meta {
+  name: Unpublish project
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/admin/projects/{{projectId}}/unpublish
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+Auth: sesi owner diperlukan. Path projectId dari list/create; body/query: none.
+Success response, 200: {"unpublished":true}.
+Error response: 404 {"error":"Proyek tidak ditemukan."}; 500 {"error":"Proyek tidak dapat ditarik dari publikasi."}; auth 401/403/503.
+Headers: application/json; cache-control: private, no-store. Side effect: menyembunyikan snapshot publik dan mempertahankan draft serta slug history.
+Source route: src/routes/api/admin/projects/$projectId/unpublish.ts. Modul: src/modules/projects/server/projects.server.ts. Tes: tests/api/projects.spec.ts, tests/api/project-order-delete.spec.ts.
+}

@@ -1,0 +1,31 @@
+meta {
+  name: API health
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/health
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("health route reports a connected database", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.deep.equal({ status: "ok", database: "connected" });
+  });
+}
+
+docs {
+Auth: none. Path/query/body: none.
+Success response, 200: {"status":"ok","database":"connected"}.
+Error response, 503: {"status":"error","database":"unavailable"}.
+Headers: application/json. Route tidak menambahkan cache-control khusus.
+Side effect: hanya menjalankan SELECT 1; tidak menulis data.
+Source route: src/routes/api/health.ts. Tes: tests/api/health.spec.ts.
+}

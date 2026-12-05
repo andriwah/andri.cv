@@ -1,0 +1,78 @@
+meta {
+  name: Save bilingual project draft (synthetic example)
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/admin/projects/{{projectId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "featured": false,
+    "coverMediaId": null,
+    "translations": [
+      {
+        "locale": "id",
+        "title": "Contoh proyek sintetis",
+        "summary": "Ringkasan sintetis untuk dokumentasi request.",
+        "slug": "{{?Unique Indonesian slug (lowercase-hyphen)}}",
+        "coverAlt": "Gambar sintetis untuk uji lokal",
+        "seoTitle": "Contoh proyek API",
+        "seoDescription": "Metadata sintetis untuk pengujian lokal.",
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Synthetic example only; replace with reviewed content in an isolated test."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "locale": "en",
+        "title": "Synthetic example project",
+        "summary": "Synthetic summary for request documentation.",
+        "slug": "{{?Unique English slug (lowercase-hyphen)}}",
+        "coverAlt": "Synthetic image for local testing",
+        "seoTitle": "API example project",
+        "seoDescription": "Synthetic metadata for local testing.",
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Synthetic example only; replace with reviewed content in an isolated test."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
+
+docs {
+Auth: sesi owner diperlukan. JSON body harus featured:boolean, translations tepat dua item dengan locale id dan en, dan optional coverMediaId:UUID|null; setiap translation berisi title,summary,slug,coverAlt,seoTitle,seoDescription,body EditorDocument. Body request adalah contoh sintetis.
+Success response, 200: {"saved":true}.
+Error response, 400: {"error":"validation_failed","fields":[{"locale":"id","field":"title","message":"Judul maksimal 120 karakter."}]}; 404 {"error":"Proyek tidak ditemukan."}; 409 conflict terstruktur: {"error":"validation_failed","fields":[{"locale":"id","field":"slug","message":"Slug sudah digunakan."}]}; unique-constraint fallback 409 {"error":"Slug bahasa tersebut sudah digunakan."}; 500 {"error":"Draft tidak dapat disimpan."}; auth 401/403/503.
+Headers: application/json; cache-control: private, no-store. Side effect: mengganti draft ID/EN saja, bukan publikasi; slug harus lowercase-hyphen unik. Jangan kirim contoh ke dev.
+Source route: src/routes/api/admin/projects/$projectId.ts. Schema/modul: src/modules/projects/schemas.ts, src/modules/projects/server/projects.server.ts. Tes: tests/api/projects.spec.ts, tests/api/project-order-delete.spec.ts.
+}

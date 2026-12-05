@@ -1,0 +1,23 @@
+meta {
+  name: Publish project draft
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/admin/projects/{{projectId}}/publish
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+Auth: sesi owner diperlukan. Path projectId dari list/create; body/query: none.
+Success response, 200: {"published":true}.
+Error response, 400: {"error":"validation_failed","fields":[{"locale":"id","field":"title","message":"Lengkapi judul Bahasa Indonesia sebelum publish."}]}; 409 memakai bentuk fields sama untuk slug aktif/terreservasi; 404 {"error":"Proyek tidak ditemukan."}; 500 {"error":"Proyek tidak dapat dipublikasikan."}; auth 401/403/503.
+Headers: application/json; cache-control: private, no-store. Side effect: menyalin draft bilingual, featured dan cover ke snapshot publik. Tinjau dulu pada database test.
+Source route: src/routes/api/admin/projects/$projectId/publish.ts. Modul/schema: src/modules/projects/server/projects.server.ts, src/modules/projects/schemas.ts. Tes: tests/api/projects.spec.ts, tests/api/project-order-delete.spec.ts.
+}

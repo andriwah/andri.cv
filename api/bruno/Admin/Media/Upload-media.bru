@@ -1,0 +1,28 @@
+meta {
+  name: Upload owner media
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/admin/media
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+body:multipart-form {
+  kind: project_image
+  file: @file()
+}
+
+docs {
+Auth: sesi owner diperlukan. Multipart body wajib berisi kind (project_image|cv_pdf) dan file; query/path: none.
+Success response, 201: ringkasan media dengan field id:UUID, kind, originalName, mimeType, byteSize:number, width/height:number|null, createdAt:ISO timestamp. Image: 5 MiB, 24 juta piksel, tiap sisi maksimal 6000 px; PDF: 10 MiB dan signature PDF valid.
+Error response examples: 400 {"error":"File atau jenis media tidak valid."}; oversized request 413 {"error":"Ukuran request melewati batas."}, oversized file 413 {"error":"Ukuran file melewati batas."}; ekstensi/MIME tidak didukung 415 {"error":"Jenis file tidak didukung."}; kegagalan tak terduga 500 {"error":"Media tidak dapat disimpan."}; auth 401/403/503.
+Headers: application/json; cache-control: private, no-store. Jangan set Content-Type multipart manual. Side effect: menulis file dan row database; workflow manual mutasi via Bruno belum didukung, lihat panduan.
+Source route: src/routes/api/admin/media.ts. Modul: src/modules/media/server/media.server.ts, src/integrations/filesystem/local-media.server.ts. Tes: tests/api/media.spec.ts.
+}

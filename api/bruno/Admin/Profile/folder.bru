@@ -1,0 +1,10 @@
+meta {
+  name: Profile
+  seq: 4
+}
+
+docs {
+  Profile draft writes replace the current draft. Publish snapshots the current draft for public display; preview reads the private draft. Use bun run test:api for mutation verification; manual profile mutations from Bruno are not supported by this repo workflow.
+  The example body is synthetic and can overwrite a profile; do not send it to development.
+  Source: src/routes/api/admin/profile.ts, src/routes/api/admin/profile/preview.ts, src/routes/api/admin/profile/publish.ts, src/modules/profile/schemas.ts.
+}

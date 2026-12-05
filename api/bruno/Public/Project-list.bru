@@ -1,0 +1,23 @@
+meta {
+  name: Published projects list
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/projects/{{locale}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+Auth: none. Path locale menerima id atau en; query/body: none.
+Success response, 200: [] adalah contoh valid saat belum ada publikasi. Bentuk setiap item: id:string UUID; featured:boolean; coverMediaId:string|null; coverWidth/coverHeight:number|null; coverAlt/title/summary/slug/seoTitle/seoDescription:string.
+Error response: 404 {"error":"not_found"} untuk locale tidak valid; 503 {"error":"temporarily_unavailable"} bila query gagal.
+Headers: application/json; cache-control: no-store. Side effect: hanya membaca snapshot terbit; draft/deleted tidak masuk.
+Source route: src/routes/api/projects/$locale.ts. Modul: src/modules/projects/server/projects.server.ts; schema: src/modules/projects/schemas.ts. Tes: tests/api/projects.spec.ts, tests/api/seo.spec.ts.
+}

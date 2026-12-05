@@ -1,0 +1,11 @@
+meta {
+  name: Media
+  seq: 6
+}
+
+docs {
+  Upload requires multipart keys kind and file. Manual upload is not supported by this collection workflow; use synthetic fixtures in bun run test:api and its isolated upload directory. No file path is stored here.
+  Images are limited to 5 MiB, 24 million pixels, and 6000 px per dimension. PDFs are limited to 10 MiB and must have a PDF signature.
+  Delete returns 409 while media is referenced by a project or profile. Do not use the admin GET binary request to download sensitive CV content.
+  Source: src/routes/api/admin/media.ts, src/routes/api/admin/media/$mediaId.ts, src/modules/media/server/media.server.ts.
+}

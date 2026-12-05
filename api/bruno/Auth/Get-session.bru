@@ -1,0 +1,23 @@
+meta {
+  name: Current session
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/auth/get-session
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+Auth: tidak ada header auth yang ditulis; Bruno dapat mengirim cookie jar miliknya untuk origin yang sama. Path/query/body: none.
+Success response, 200: null bila tak ada sesi; atau {session:Session,user:User}. Session fields: id,expiresAt,token,createdAt,updatedAt,ipAddress,userAgent,userId; User fields: id,name,email,emailVerified,image,createdAt,updatedAt. Tanggal diserialisasi sebagai ISO string; token adalah data sensitif. Headers: cache-control: no-store, pragma: no-cache, content-type: application/json.
+Error response: Better Auth v1.7.29 memakai schema {message:string,code:string} untuk error API yang tidak ditangani sebagai null.
+Side effect: read-only. Sesi mengidentifikasi user, bukan hak owner; periksa private-check.
+Source route: src/routes/api/auth/$.ts. Konfigurasi: src/modules/auth/server/auth.server.ts. Kontrak dari Better Auth v1.7.29. Tes: tests/api/auth.spec.ts.
+}

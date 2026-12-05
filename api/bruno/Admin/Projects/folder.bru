@@ -1,0 +1,11 @@
+meta {
+  name: Projects
+  seq: 5
+}
+
+docs {
+  The Playwright test flow creates an empty draft, captures its returned ID, saves bilingual content, previews privately, then verifies publish/public/unpublish. Do not send project-content mutations from Bruno Local.
+  Order PUT requires every active project ID exactly once. Order POST applies the stored order to published projects. Both are verified through bun run test:api.
+  Delete can physically remove an unpublished draft; a previously published project is tombstoned and its slug history remains reserved.
+  Source route files: src/routes/api/admin/projects.ts, src/routes/api/admin/projects/$projectId.ts, src/routes/api/admin/projects/order.ts, src/routes/api/admin/projects/$projectId/publish.ts, src/routes/api/admin/projects/$projectId/unpublish.ts, src/routes/api/admin/projects/$projectId/preview/$locale.ts. Module: src/modules/projects/server/projects.server.ts.
+}

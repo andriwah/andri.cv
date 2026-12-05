@@ -1,0 +1,23 @@
+meta {
+  name: Apply draft order to published projects
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/admin/projects/order
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+Auth: sesi owner diperlukan; body/path/query: none. Memakai urutan draft yang tersimpan.
+Success response, 200: {"applied":true,"publishedProjectCount":0}; angka sesuai banyak project terbit.
+Error response: 500 {"error":"Urutan proyek terbit tidak dapat diperbarui."}; auth 401/403/503.
+Headers: application/json; cache-control: private, no-store. Side effect: mengubah urutan seluruh project terbit mengikuti draft; jangan jalankan di development.
+Source route: src/routes/api/admin/projects/order.ts. Modul: src/modules/projects/server/projects.server.ts. Tes: tests/api/projects.spec.ts, tests/api/project-order-delete.spec.ts.
+}

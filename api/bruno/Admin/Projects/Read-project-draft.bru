@@ -1,0 +1,23 @@
+meta {
+  name: Read project draft
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/admin/projects/{{projectId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+Auth: sesi owner diperlukan. Path projectId UUID dari create/list; query/body: none.
+Success response, 200: project row + draftCover:null|{id:UUID,width:number,height:number} + translations untuk id dan en; row fields sama seperti GET /api/admin/projects. Stored draft translation fields: id,projectId,locale,title,summary,slug,body,coverAlt,seoTitle,seoDescription,updatedAt. Tanpa row draft, fallback memakai nilai kosong dan publishedSlug:string|null.
+Error response: 404 {"error":"Proyek tidak ditemukan."}; 500 {"error":"Draft proyek tidak dapat dimuat."}; auth 401/403/503.
+Headers: application/json; cache-control: private, no-store. Side effect: read-only; draft dan snapshot publik terpisah.
+Source route: src/routes/api/admin/projects/$projectId.ts. Schema/modul: src/modules/projects/schemas.ts, src/modules/projects/server/projects.server.ts. Tes: tests/api/projects.spec.ts, tests/api/project-order-delete.spec.ts.
+}

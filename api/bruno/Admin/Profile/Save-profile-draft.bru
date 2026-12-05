@@ -1,0 +1,73 @@
+meta {
+  name: Replace profile draft (synthetic example)
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/api/admin/profile
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "name": "Synthetic Example",
+    "location": "Example City",
+    "headline": {
+      "id": "Headline contoh sintetis",
+      "en": "Synthetic example headline"
+    },
+    "intro": {
+      "id": "Pengantar contoh untuk uji lokal.",
+      "en": "Synthetic introductory text for local testing."
+    },
+    "employer": "Example Organization",
+    "role": {
+      "id": "Peran contoh",
+      "en": "Example role"
+    },
+    "companyPeriod": {
+      "id": "2020–2021",
+      "en": "2020–2021"
+    },
+    "fullStackSince": "2020",
+    "contribution": {
+      "id": "Kontribusi contoh sintetis.",
+      "en": "Synthetic example contribution."
+    },
+    "education": [
+      {
+        "institution": "Example Institute",
+        "program": {
+          "id": "Program contoh",
+          "en": "Example program"
+        },
+        "period": {
+          "id": "2020–2021",
+          "en": "2020–2021"
+        }
+      }
+    ],
+    "stack": [
+      "Example Stack"
+    ],
+    "contact": {
+      "email": "",
+      "linkedin": "",
+      "github": ""
+    }
+  }
+}
+
+docs {
+Auth: sesi owner diperlukan. JSON body mengikuti profileDraftInputSchema; contoh di body request adalah data sintetis, bukan fakta Andri. Path/query: none.
+Success response, 200: {"success":true}.
+Error response, 400: {"errors":[{"locale":"id","field":"cvMediaId","message":"Pilih file PDF yang valid."}]} atau daftar issue schema dengan fields yang sama. Error tak terduga 500 {"error":"Profil draft tidak dapat disimpan."}; auth 401/403/503.
+Headers: application/json; cache-control: private, no-store. Side effect: mengganti satu-satunya draft; cvMediaId tak dikirim mempertahankan nilai lama, null menghapus relasi. Jangan kirim contoh ke dev.
+Source route: src/routes/api/admin/profile.ts. Modul/schema: src/modules/profile/server/profile.server.ts, src/modules/profile/schemas.ts. Tes: tests/api/profile.spec.ts.
+}

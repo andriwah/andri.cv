@@ -1,0 +1,23 @@
+meta {
+  name: Read profile draft
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/admin/profile
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+Auth: sesi owner diperlukan; path/query/body: none.
+Success response, 200: field schema ProfileAdminDraft = ProfileContent + cvMediaId:string UUID|null. ProfileContent fields: name,location,employer:string; headline/intro/role/companyPeriod/contribution:{id:string,en:string}; fullStackSince:string; education:array(max 2) of {institution,program:{id,en},period:{id,en}}; stack:string[]; contact:{email,linkedin,github}; cvMediaId:UUID|null.
+Error response: 500 {"error":"Profil draft tidak dapat dimuat."}; auth 401/403/503.
+Headers: application/json; cache-control: private, no-store. Side effect: read-only; respons adalah draft, bukan publikasi.
+Source route: src/routes/api/admin/profile.ts. Modul/schema: src/modules/profile/server/profile.server.ts, src/modules/profile/schemas.ts. Tes: tests/api/profile.spec.ts.
+}

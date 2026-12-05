@@ -1,0 +1,23 @@
+meta {
+  name: Sign out current session
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/auth/sign-out
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+Auth: cookie jar sesi Bruno pada origin ini; body/query: none. Better Auth menerima body opsional, tetapi request ini tidak mengirimnya.
+Success response, 200: {"success":true}. Headers: application/json; Set-Cookie menghapus cookie sesi. Ini bentuk dari Better Auth v1.7.29.
+Error response bila request ditolak oleh Better Auth mengikuti {message:string,code:string}; handler Better Auth menangkap error baca/hapus sesi tertentu, jadi 200 sendiri tidak membuktikan storage sehat.
+Headers: Set-Cookie menghapus cookie sesi. Side effect: mencoba menghapus sesi aktif dan menghapus cookie Bruno; cookie browser terpisah. Sesudah logout, private-check dari cookie jar Bruno yang sama harus menghasilkan 401 sampai sign-in lagi.
+Source route: src/routes/api/auth/$.ts. Konfigurasi: src/modules/auth/server/auth.server.ts. Kontrak Better Auth v1.7.29. Tes: tests/api/auth.spec.ts.
+}

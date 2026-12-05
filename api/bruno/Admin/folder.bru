@@ -1,0 +1,11 @@
+meta {
+  name: Admin
+  seq: 3
+}
+
+docs {
+  Except private-check (which may be sent anonymously to confirm 401), Admin endpoints require a valid owner session; a signed-in non-owner receives 403. For Andri's Local smoke, sign in through the Auth prompt, then send private-check before read-only Admin GETs.
+  Never run the whole collection or Collection Runner: this group includes draft overwrite, upload, publish, reorder, and delete operations.
+  Manual portfolio-content mutations through this folder are not supported: Local points at development, and the repository does not provide a Bruno Test environment plus isolated standalone server. Use bun run test:api for mutation verification; do not edit Local or run Collection Runner. Auth sign-in/out are documented separately and change session state only.
+  Source route files: src/routes/api/admin/private-check.ts, src/routes/api/admin/media.ts, src/routes/api/admin/media/$mediaId.ts, src/routes/api/admin/profile.ts, src/routes/api/admin/profile/preview.ts, src/routes/api/admin/profile/publish.ts, src/routes/api/admin/projects.ts, src/routes/api/admin/projects/$projectId.ts, src/routes/api/admin/projects/order.ts, src/routes/api/admin/projects/$projectId/publish.ts, src/routes/api/admin/projects/$projectId/unpublish.ts, src/routes/api/admin/projects/$projectId/preview/$locale.ts. Owner check: src/modules/auth/server/owner-access.server.ts.
+}

@@ -1,0 +1,29 @@
+meta {
+  name: Create empty project draft
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/admin/projects
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "featured": false
+  }
+}
+
+docs {
+Auth: sesi owner diperlukan. JSON body: {"featured":false}; field featured boolean opsional dan default false. Path/query: none.
+Success response, 201: {"id":"00000000-0000-4000-8000-000000000001"} adalah contoh UUID sintetis, bukan ID record lokal yang tersedia.
+Error response: 400 {"error":"Data proyek tidak valid."}; 500 {"error":"Proyek tidak dapat dibuat."}; auth 401/403/503.
+Headers: application/json; cache-control: private, no-store. Side effect: membuat draft kosong dan menambahkan sort order draft; mutasi manual Bruno belum didukung, gunakan Playwright test.
+Source route: src/routes/api/admin/projects.ts. Schema/modul: src/modules/projects/schemas.ts, src/modules/projects/server/projects.server.ts. Tes: tests/api/projects.spec.ts, tests/api/project-order-delete.spec.ts.
+}

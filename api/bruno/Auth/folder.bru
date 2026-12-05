@@ -1,0 +1,12 @@
+meta {
+  name: Auth
+  seq: 2
+}
+
+docs {
+  Sign-in uses one-time prompt variables for email and password; Bruno does not write those values into the collection.
+  In Local, Andri may deliberately send owner sign-in, GET get-session, GET private-check, read-only Admin GETs, then sign out. Sign-in creates and sign-out revokes an auth session in development; neither changes portfolio content. Do not use Collection Runner for this sequence.
+  Bruno keeps its own cookie store. Do not copy browser cookies into requests. A successful login proves a session, not owner access. Do not copy, export, or share session tokens/cookies.
+  Signup is disabled. A successful private-check confirms the configured owner; sign-out invalidates only the current Bruno session.
+  Source: src/routes/api/auth/$.ts and src/modules/auth/server/auth.server.ts.
+}

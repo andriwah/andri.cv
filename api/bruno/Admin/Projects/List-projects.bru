@@ -1,0 +1,23 @@
+meta {
+  name: List owner project drafts
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/admin/projects
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+Auth: sesi owner diperlukan; path/query/body: none.
+Success response, 200: [] atau array project row dalam urutan draft. Row fields: id:UUID, featured/publishedFeatured/published:boolean, draftCoverMediaId/publishedCoverMediaId:UUID|null, sortOrder/publishedSortOrder:number, createdAt/updatedAt:ISO timestamp, deletedAt/publishedAt:ISO timestamp|null, translations:[{locale,title,slug,coverAlt}].
+Error response: 500 {"error":"Daftar proyek tidak dapat dimuat."}; auth 401/403/503.
+Headers: application/json; cache-control: private, no-store. Side effect: read-only; gunakan ID dari row untuk request lanjutan hanya dengan target test yang sengaja disiapkan.
+Source route: src/routes/api/admin/projects.ts. Modul/schema: src/modules/projects/server/projects.server.ts, src/modules/projects/schemas.ts. Tes: tests/api/projects.spec.ts, tests/api/project-order-delete.spec.ts.
+}

@@ -1,0 +1,23 @@
+meta {
+  name: Preview profile draft
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/admin/profile/preview
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+Auth: sesi owner diperlukan; path/query/body: none.
+Success response, 200: schema sama dengan ProfileAdminDraft pada GET /api/admin/profile (ProfileContent + cvMediaId UUID|null); sumbernya draft privat, bukan snapshot publik.
+Error response: 500 {"error":"Preview profil tidak dapat dimuat."}; auth 401/403/503.
+Headers: application/json; cache-control: private, no-store. Side effect: read-only.
+Source route: src/routes/api/admin/profile/preview.ts. Modul/schema: src/modules/profile/server/profile.server.ts, src/modules/profile/schemas.ts. Tes: tests/api/profile.spec.ts.
+}

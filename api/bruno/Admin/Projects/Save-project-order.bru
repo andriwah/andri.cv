@@ -1,0 +1,31 @@
+meta {
+  name: Save complete draft project order
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/api/admin/projects/order
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "projectIds": [
+      "{{projectId}}"
+    ]
+  }
+}
+
+docs {
+Auth: sesi owner diperlukan. JSON body schema: {"projectIds":["00000000-0000-4000-8000-000000000001"]}; array harus mencakup semua active draft project UUID tepat sekali. [] hanya valid bila tidak ada project aktif. Path/query: none.
+Success response, 200: {"saved":true}.
+Error response: 400 {"error":"Urutan proyek tidak valid."}; 409 {"error":"Daftar proyek berubah. Muat ulang sebelum mengurutkan."}; 500 {"error":"Urutan draft proyek tidak dapat disimpan."}; auth 401/403/503.
+Headers: application/json; cache-control: private, no-store. Side effect: hanya mengubah urutan draft. Placeholder satu ID harus diganti dengan seluruh daftar; jangan kirim ke dev.
+Source route: src/routes/api/admin/projects/order.ts. Schema/modul: src/modules/projects/schemas.ts, src/modules/projects/server/projects.server.ts. Tes: tests/api/projects.spec.ts, tests/api/project-order-delete.spec.ts.
+}

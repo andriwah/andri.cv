@@ -1,0 +1,23 @@
+meta {
+  name: Published media
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/media/{{mediaId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: */*
+}
+
+docs {
+Auth: none. Path mediaId harus UUID media yang direferensikan oleh cover/profil terbit; default Local adalah placeholder.
+Success response, 200: binary bytes. Headers: content-type mengikuti mimeType aset, content-length adalah ukuran byte, content-disposition inline untuk cover dan attachment (filename CV cv.pdf), cache-control: no-store, x-content-type-options: nosniff.
+Error response, 404: body kosong untuk UUID invalid, media hilang/draft/tidak direferensikan, atau kegagalan baca internal; endpoint menyamakan kondisi tersebut.
+Side effect: read-only; tidak mengembalikan JSON.
+Source route: src/routes/api/media/$mediaId.ts. Modul: src/modules/media/server/media.server.ts. Tes: tests/api/media.spec.ts.
+}
