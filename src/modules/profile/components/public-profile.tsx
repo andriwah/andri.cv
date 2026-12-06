@@ -182,7 +182,7 @@ export const PublicHome = ({
             className="editorial-hero pt-[clamp(1.75rem,3.5vw,3rem)] pb-[clamp(1.5rem,3vw,2.25rem)]"
             aria-labelledby="home-title"
           >
-            <div className="editorial-hero-display grid grid-cols-[minmax(0,1fr)_minmax(10rem,0.55fr)] items-center gap-[clamp(1rem,5vw,5rem)] max-[900px]:grid-cols-1 max-[900px]:gap-5">
+            <div className="editorial-hero-display grid grid-cols-[minmax(0,1fr)_minmax(10rem,0.65fr)] items-center gap-[clamp(1rem,5vw,5rem)] max-[900px]:grid-cols-1 max-[900px]:gap-5">
               <PublicIdentityMap
                 profile={profile}
                 locale={locale}

@@ -31,7 +31,13 @@ test('Wave 11 unpublished fallback renders 4:8 gallery, centered badge, compact 
 
     await page.emulateMedia({ colorScheme: 'light' })
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto(`${appUrl}/id`)
+    const homeResponse = await page.goto(`${appUrl}/id`)
+    const homeHtml = await homeResponse?.text()
+    const serverRenderedMenuButton = homeHtml?.match(
+      /<button\b[^>]*aria-controls="public-navigation-id"[^>]*>/,
+    )?.[0]
+    expect(serverRenderedMenuButton).toBeDefined()
+    expect(serverRenderedMenuButton).toMatch(/\sdisabled(?:="")?(?:\s|>)/)
 
     await expect(page.locator('.editorial-wordmark')).toHaveText('ANDRI')
     await expect(page.locator('#home-title')).toHaveText('ANDRI')
@@ -145,6 +151,13 @@ test('Wave 11 unpublished fallback renders 4:8 gallery, centered badge, compact 
     })
 
     await page.keyboard.press('Escape')
+    await expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+    await expect(menuButton).toBeFocused()
+
+    await page.keyboard.press('Enter')
+    await expect(menuButton).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.locator('#public-navigation-id a').first()).toBeFocused()
+    await menuButton.click()
     await expect(menuButton).toHaveAttribute('aria-expanded', 'false')
     await expect(menuButton).toBeFocused()
 

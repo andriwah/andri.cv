@@ -120,8 +120,13 @@ export const PublicNavigation = ({
   isPreview = false,
 }: PublicNavigationProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isHydrated, setIsHydrated] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const menuId = `public-navigation-${locale}`
+
+  useEffect(() => {
+    setIsHydrated(true)
+  }, [])
 
   useEffect(() => {
     if (!isMenuOpen) return
@@ -235,6 +240,7 @@ export const PublicNavigation = ({
           className="hidden min-h-11 min-w-11 items-center gap-1.5 rounded-full border-editorial-rule bg-editorial-paper-raised px-3 text-xs font-semibold text-editorial-ink hover:bg-editorial-hover max-[900px]:inline-flex max-[420px]:px-0"
           variant="outline"
           type="button"
+          disabled={!isHydrated}
           aria-controls={menuId}
           aria-expanded={isMenuOpen}
           aria-label={

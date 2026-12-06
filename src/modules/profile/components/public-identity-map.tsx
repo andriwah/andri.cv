@@ -42,7 +42,9 @@ export const PublicIdentityMap = ({
     <PublicIdentityBadge profile={profile} locale={locale} compact={compact} />
     <figure
       className={
-        compact ? 'editorial-map m-0 w-20 max-w-full' : 'editorial-map m-0 w-full max-w-[30rem]'
+        compact
+          ? 'editorial-map m-0 w-20 max-w-full'
+          : 'editorial-map editorial-map-home m-0 w-full max-w-[35.5rem]'
       }
     >
       <img

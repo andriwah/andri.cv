@@ -313,6 +313,9 @@ textarea {
   justify-self: center;
   margin-inline: auto;
 }
+.editorial-map-home {
+  max-width: 35.5rem;
+}
 .editorial-map img {
   display: block;
   width: 100%;
@@ -589,9 +592,9 @@ textarea {
     font-size: clamp(3.6rem, 15.3vw, 7.4rem);
     line-height: 0.82;
   }
-  .editorial-map {
-    width: min(72vw, 18rem);
-    max-width: 18rem;
+  .editorial-map.editorial-map-home {
+    width: min(77vw, 19.5rem);
+    max-width: 19.5rem;
     justify-self: center;
     margin-inline: auto;
   }
