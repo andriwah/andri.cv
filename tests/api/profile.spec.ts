@@ -264,8 +264,10 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
 
     await page.getByRole('link', { name: /Private preview|Preview privat/ }).click()
     await expect(page).toHaveURL(`${appUrl}/admin/profile/preview`)
-    await expect(page.getByText(draftMarker)).toBeVisible()
     const previewRegion = page.locator('.profile-preview-region')
+    const previewIntro = previewRegion.locator('.editorial-hero .editorial-intro')
+    await expect(previewIntro).toContainText(draftMarker)
+    await expect(previewIntro).toBeVisible()
     const adminDocumentLanguage = await page.locator('html').getAttribute('lang')
     await expect(previewRegion).toHaveAttribute('lang', 'id')
     await expect(previewRegion.locator('.skip-link')).toHaveAttribute('href', '#main-content')
@@ -401,8 +403,32 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     for (const width of [1440, 1024, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 900 })
       await page.goto(`${appUrl}/id`)
-      if (width === 1440)
-        await expect(page.getByText('Belum ada proyek yang dipublikasikan.')).toBeVisible()
+      if (width === 1440) {
+        const publishedProjectsResponse = await request.get(`${appUrl}/api/projects/id`)
+        expect(publishedProjectsResponse.status()).toBe(200)
+        expect(await publishedProjectsResponse.json()).toEqual([])
+
+        const placeholderCards = page.locator(
+          '#work [data-testid="home-project-card"][data-project-kind="placeholder"]',
+        )
+        await expect(placeholderCards).toHaveCount(4)
+        await expect(placeholderCards.locator('h3')).toHaveText([
+          'Lorem Ipsum 01',
+          'Lorem Ipsum 02',
+          'Lorem Ipsum 03',
+          'Lorem Ipsum 04',
+        ])
+        await expect(placeholderCards.locator('a[href]')).toHaveCount(0)
+        await expect(page.locator('#work a[data-testid="home-project-link"]')).toHaveCount(0)
+        await expect(page.locator('h1')).toContainText(syntheticProfile.name)
+
+        const projectsCta = page.locator('#work [data-testid="home-projects-cta"]')
+        await expect(projectsCta).toHaveAttribute('href', '/id/projects')
+        await projectsCta.click()
+        await expect(page).toHaveURL(`${appUrl}/id/projects`)
+        await expect(page.getByRole('heading', { name: 'Proyek', exact: true })).toBeVisible()
+        await page.goto(`${appUrl}/id`)
+      }
       const dimensions = await page.evaluate(() => ({
         bodyWidth: document.body.scrollWidth,
         viewportWidth: window.innerWidth,

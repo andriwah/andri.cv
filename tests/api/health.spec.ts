@@ -25,14 +25,30 @@ test('health route returns a safe error when its isolated test server cannot con
   })
 })
 
-test('public project pages return a safe HTTP 503 when their database is unavailable', async ({
+test('public pages return a safe HTTP 503 when their database is unavailable', async ({
+  page,
   request,
 }) => {
-  for (const path of ['/id/projects', '/id/projects/unavailable-project']) {
+  for (const [path, unavailableCopy] of [
+    ['/id', 'sementara tidak dapat dimuat'],
+    ['/en', 'temporarily unavailable'],
+    ['/id/projects', 'sementara tidak dapat dimuat'],
+    ['/id/projects/unavailable-project', 'sementara tidak dapat dimuat'],
+  ]) {
     const response = await request.get(`${unavailableServerUrl}${path}`)
     expect(response.status()).toBe(503)
     const body = await response.text()
-    expect(body).toContain('sementara tidak dapat dimuat')
+    expect(body).toContain(unavailableCopy)
     expect(body).not.toMatch(/postgresql|connection refused|ECONNREFUSED|andri_test/i)
+  }
+
+  for (const locale of ['id', 'en'] as const) {
+    const response = await page.goto(`${unavailableServerUrl}/${locale}`)
+    expect(response?.status()).toBe(503)
+    await expect(page.locator('#work [role="alert"]')).toBeVisible()
+    await expect(page.locator('#work .editorial-project-card')).toHaveCount(0)
+    await expect(page.locator('#work')).not.toContainText(
+      /postgresql|connection refused|ECONNREFUSED|andri_test/i,
+    )
   }
 })

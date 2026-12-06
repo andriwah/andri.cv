@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Locator, Page } from '@playwright/test'
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { mkdir, rm } from 'node:fs/promises'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import { resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -15,7 +15,7 @@ import type { PoolClient } from 'pg'
 import { testNonOwner, testOwner } from '../fixtures/auth-accounts'
 import { waitForStartHydration } from '../fixtures/public-page'
 import { emptyProfileDraft } from '../../src/modules/profile/schemas'
-import { selectHomeProjects } from '../../src/modules/projects/home-projects'
+import { buildHomeProjectCards, selectHomeProjects } from '../../src/modules/projects/home-projects'
 
 const appUrl = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3000'
 const testDatabaseUrl = process.env.DATABASE_URL_TEST
@@ -43,6 +43,7 @@ const database = new Pool({ connectionString: testDatabaseUrl })
 const projectIds: string[] = []
 const mediaIds = new Set<string>()
 const screenshotRoot = resolve(process.cwd(), '.tools/state/wave-8/screenshots')
+const homeScreenshotRoot = resolve(process.cwd(), '.tools/state/wave-14/after-controls-right')
 let initialProjectOrder: ProjectOrderSnapshot[] = []
 const syntheticCover = await sharp({
   create: { width: 96, height: 54, channels: 3, background: { r: 39, g: 59, b: 72 } },
@@ -124,6 +125,9 @@ const readPublishedProjects = async (context: APIRequestContext, locale: Locale)
   return parsePublishedProjects(await response.json())
 }
 
+const homeProjectFallbackSrc = (position: number) =>
+  `/home-project-${String(position).padStart(2, '0')}.webp`
+
 const makeTranslation = (locale: Locale, slug: string, title: string, coverAlt: string) => ({
   locale,
   title,
@@ -192,8 +196,19 @@ const createProject = async (
   return { id: projectId, title: draft.title, slugs: draft.slugs }
 }
 
-const readPageSlugs = async (page: Page, locale: Locale, marker: string) =>
-  page.locator('main a[href]').evaluateAll(
+const readPageSlugs = async (
+  page: Page,
+  locale: Locale,
+  marker: string,
+  expectedUrl: string,
+  expectedMarkerCount: number,
+) => {
+  const markerLinks = page.locator(`main a[href*="${marker}"]`)
+  await expect(page).toHaveURL(expectedUrl)
+  await expect(page.locator('html')).toHaveAttribute('lang', locale)
+  await expect(markerLinks).toHaveCount(expectedMarkerCount)
+  await expect(markerLinks.first()).toBeVisible()
+  return markerLinks.evaluateAll(
     (anchors, options) =>
       anchors.flatMap((anchor) => {
         const href = anchor.getAttribute('href')
@@ -205,6 +220,7 @@ const readPageSlugs = async (page: Page, locale: Locale, marker: string) =>
       }),
     { locale, marker },
   )
+}
 
 const assertNoHorizontalOverflow = async (page: Page, description: string) => {
   const dimensions = await page.evaluate(() => ({
@@ -214,6 +230,73 @@ const assertNoHorizontalOverflow = async (page: Page, description: string) => {
   expect(dimensions.document, `${description} has horizontal overflow`).toBeLessThanOrEqual(
     dimensions.viewport + 1,
   )
+}
+
+const assertDisabledProjectActions = async (card: Locator, title: string, locale: Locale) => {
+  const websiteButton = card.getByRole('button', {
+    name:
+      locale === 'id'
+        ? `Tautan Website untuk ${title} belum tersedia`
+        : `Website link for ${title} is not available yet`,
+  })
+  const githubButton = card.getByRole('button', {
+    name:
+      locale === 'id'
+        ? `Tautan GitHub untuk ${title} belum tersedia`
+        : `GitHub link for ${title} is not available yet`,
+  })
+  await expect(card.getByRole('button')).toHaveText(['Website', 'GitHub'])
+  await expect(websiteButton).toBeDisabled()
+  await expect(githubButton).toBeDisabled()
+  await expect(websiteButton).toHaveAttribute('type', 'button')
+  await expect(githubButton).toHaveAttribute('type', 'button')
+  expect(
+    await card
+      .getByRole('button')
+      .evaluateAll((buttons) => buttons.every((button) => !button.hasAttribute('href'))),
+  ).toBe(true)
+}
+
+const assertDisabledActionsForHomeCards = async (
+  cards: Locator,
+  titles: string[],
+  locale: Locale,
+) => {
+  await expect(cards).toHaveCount(titles.length)
+  for (const [index, title] of titles.entries())
+    await assertDisabledProjectActions(cards.nth(index), title, locale)
+}
+
+const assertHomeCardActionAlignment = async (card: Locator, viewportWidth: number) => {
+  const geometry = await card.evaluate((element) => {
+    const caption = element.querySelector<HTMLElement>('[data-testid="home-project-caption"]')
+    const actions = element.querySelector<HTMLElement>('[data-testid="home-project-actions"]')
+    const title = caption?.querySelector<HTMLElement>('h3')
+    const summary = caption?.querySelector<HTMLElement>('p')
+    const github = actions?.querySelector<HTMLElement>('button:last-of-type')
+    if (!caption || !actions || !title || !summary || !github) return null
+    const actionStyle = getComputedStyle(actions)
+    return {
+      captionContentRight:
+        caption.getBoundingClientRect().right -
+        Number.parseFloat(getComputedStyle(caption).paddingRight),
+      captionLeft:
+        caption.getBoundingClientRect().left +
+        Number.parseFloat(getComputedStyle(caption).paddingLeft),
+      titleLeft: title.getBoundingClientRect().left,
+      summaryLeft: summary.getBoundingClientRect().left,
+      actionPaddingRight: Number.parseFloat(actionStyle.paddingRight),
+      actionContentRight:
+        actions.getBoundingClientRect().right - Number.parseFloat(actionStyle.paddingRight),
+      githubRight: github.getBoundingClientRect().right,
+    }
+  })
+  expect(geometry).not.toBeNull()
+  expect(geometry?.titleLeft).toBeCloseTo(geometry?.captionLeft ?? 0, 0)
+  expect(geometry?.summaryLeft).toBeCloseTo(geometry?.captionLeft ?? 0, 0)
+  expect(geometry?.githubRight).toBeCloseTo(geometry?.actionContentRight ?? 0, 0)
+  expect(geometry?.actionContentRight).toBeCloseTo(geometry?.captionContentRight ?? 0, 0)
+  expect(geometry?.actionPaddingRight).toBe(viewportWidth <= 760 ? 12 : 16)
 }
 
 const tabToAccessibleButton = async (
@@ -346,15 +429,19 @@ const stopApplication = async (application: ReturnType<typeof spawn> | null) => 
   }
 }
 
-const startIsolatedEmptyStateServer = async () => {
+const startIsolatedHomeServer = async () => {
   const databaseUrl = new URL(testDatabaseUrl)
   const adminUrl = new URL(databaseUrl)
   adminUrl.pathname = '/postgres'
   const token = randomUUID().replaceAll('-', '')
-  const databaseName = `wave8_empty_${token}`
+  const databaseName = `wave14_home_${token}`
   const scratchUrl = new URL(databaseUrl)
   scratchUrl.pathname = `/${databaseName}`
-  const uploadRoot = resolve('.tools/state/wave-8/empty-state-uploads', token)
+  const uploadRoot = resolve('.tools/state/wave-14/uploads', token)
+  const publishedCoverMediaId = randomUUID()
+  const draftCoverMediaId = randomUUID()
+  const publishedCoverStorageKey = `project_image/${publishedCoverMediaId}.png`
+  const draftCoverStorageKey = `project_image/${draftCoverMediaId}.png`
   const adminPool = new Pool({ connectionString: adminUrl.toString() })
   const port = await getAvailablePort()
   const origin = `http://127.0.0.1:${port}`
@@ -384,6 +471,30 @@ const startIsolatedEmptyStateServer = async () => {
         `INSERT INTO profile_publications (id, content, updated_at)
          VALUES ('main', $1::jsonb, now())`,
         [JSON.stringify(profile)],
+      )
+      await mkdir(resolve(uploadRoot, 'project_image'), { recursive: true })
+      await Promise.all([
+        writeFile(resolve(uploadRoot, publishedCoverStorageKey), syntheticCover, {
+          flag: 'wx',
+          mode: 0o600,
+        }),
+        writeFile(resolve(uploadRoot, draftCoverStorageKey), syntheticCover, {
+          flag: 'wx',
+          mode: 0o600,
+        }),
+      ])
+      await scratchPool.query(
+        `INSERT INTO media_assets (id, kind, storage_key, original_name, mime_type, byte_size, width, height)
+         VALUES
+         ($1, 'project_image', $2, 'synthetic-cover.png', 'image/png', $4, 96, 54),
+         ($3, 'project_image', $5, 'synthetic-draft-cover.png', 'image/png', $4, 96, 54)`,
+        [
+          publishedCoverMediaId,
+          publishedCoverStorageKey,
+          draftCoverMediaId,
+          syntheticCover.byteLength,
+          draftCoverStorageKey,
+        ],
       )
       const publishedProjects = await scratchPool.query<{ count: number }>(
         'SELECT count(*)::integer AS count FROM projects WHERE published = true AND deleted_at IS NULL',
@@ -429,6 +540,115 @@ const startIsolatedEmptyStateServer = async () => {
         if (response.ok)
           return {
             origin,
+            seedPublishedProjects: async (count: number) => {
+              const seedPool = new Pool({ connectionString: scratchUrl.toString() })
+              try {
+                await seedPool.query('DELETE FROM projects')
+                const seededProjects: Array<{
+                  id: string
+                  featured: boolean
+                  titles: Record<Locale, string>
+                  summaries: Record<Locale, string>
+                  slugs: Record<Locale, string>
+                  coverMediaId: string | null
+                }> = []
+                for (let index = 0; index < count; index += 1) {
+                  const id = randomUUID()
+                  const featured = index === 1 || index === 3
+                  const number = String(index + 1).padStart(2, '0')
+                  const titles = {
+                    id: `Proyek sintetis ${number}`,
+                    en: `Synthetic project ${number}`,
+                  }
+                  const summaries = {
+                    id: `Ringkasan CMS ${number}`,
+                    en: `CMS summary ${number}`,
+                  }
+                  const slugs = {
+                    id: `wave14-${token}-id-${index + 1}`,
+                    en: `wave14-${token}-en-${index + 1}`,
+                  }
+                  await seedPool.query(
+                    `INSERT INTO projects (id, featured, published_featured, published_cover_media_id, sort_order, published_sort_order, published, published_at)
+                     VALUES ($1, $2, $3, $4, $5, $5, true, now())`,
+                    [
+                      id,
+                      index === 0 ? true : featured,
+                      featured,
+                      index === 0 ? publishedCoverMediaId : null,
+                      index + 1,
+                    ],
+                  )
+                  for (const locale of ['id', 'en'] as const) {
+                    const body = JSON.stringify({
+                      type: 'doc',
+                      content: [
+                        { type: 'paragraph', content: [{ type: 'text', text: titles[locale] }] },
+                      ],
+                    })
+                    await seedPool.query(
+                      `INSERT INTO project_publications (project_id, locale, title, summary, slug, body, cover_alt)
+                       VALUES ($1, $2::project_locale, $3, $4, $5, $6::jsonb, $7)`,
+                      [
+                        id,
+                        locale,
+                        titles[locale],
+                        summaries[locale],
+                        slugs[locale],
+                        body,
+                        index === 0
+                          ? locale === 'id'
+                            ? 'Sampul sintetis 1'
+                            : 'Synthetic cover 1'
+                          : '',
+                      ],
+                    )
+                    if (index === 0)
+                      await seedPool.query(
+                        `INSERT INTO project_drafts (project_id, locale, title, summary, slug, body)
+                         VALUES ($1, $2::project_locale, $3, $4, $5, $6::jsonb)`,
+                        [
+                          id,
+                          locale,
+                          `Draft only ${number} ${locale}`,
+                          `Unpublished draft summary ${number}`,
+                          `draft-wave14-${token}-${locale}-${index + 1}`,
+                          body,
+                        ],
+                      )
+                  }
+                  seededProjects.push({
+                    id,
+                    featured,
+                    titles,
+                    summaries,
+                    slugs,
+                    coverMediaId: index === 0 ? publishedCoverMediaId : null,
+                  })
+                }
+
+                const draftOnlyId = randomUUID()
+                await seedPool.query(
+                  'INSERT INTO projects (id, featured, sort_order, published, draft_cover_media_id) VALUES ($1, true, $2, false, $3)',
+                  [draftOnlyId, count + 1, draftCoverMediaId],
+                )
+                for (const locale of ['id', 'en'] as const)
+                  await seedPool.query(
+                    `INSERT INTO project_drafts (project_id, locale, title, summary, slug)
+                     VALUES ($1, $2::project_locale, $3, $4, $5)`,
+                    [
+                      draftOnlyId,
+                      locale,
+                      `Unpublished draft ${locale}`,
+                      'Draft must not appear on Home.',
+                      `unpublished-wave14-${token}-${locale}`,
+                    ],
+                  )
+                return { projects: seededProjects, draftCoverMediaId }
+              } finally {
+                await seedPool.end()
+              }
+            },
             cleanup: async () => {
               await stopApplication(application)
               try {
@@ -523,10 +743,10 @@ test.afterAll(async ({ playwright }) => {
   if (cleanupError) throw cleanupError
 })
 
-test('home selection puts published featured projects first and caps the result at three', () => {
+test('home selection prioritizes published featured projects and caps the result at four', () => {
   expect(selectHomeProjects(null)).toBeNull()
   expect(selectHomeProjects([])).toEqual([])
-  const selected = selectHomeProjects([
+  const projects = [
     {
       id: 'a',
       featured: false,
@@ -571,17 +791,48 @@ test('home selection puts published featured projects first and caps the result 
       coverHeight: null,
       coverAlt: '',
     },
+    {
+      id: 'e',
+      featured: true,
+      title: 'E',
+      summary: '',
+      slug: 'e',
+      coverMediaId: null,
+      coverWidth: null,
+      coverHeight: null,
+      coverAlt: '',
+    },
+  ]
+  expect(selectHomeProjects(projects)?.map((project) => project.id)).toEqual(['b', 'd', 'e', 'a'])
+  expect(selectHomeProjects(projects)?.map((project) => project.id)).toHaveLength(4)
+  expect(buildHomeProjectCards(null)).toBeNull()
+  expect(buildHomeProjectCards([])).toEqual([
+    { kind: 'placeholder', position: 1 },
+    { kind: 'placeholder', position: 2 },
+    { kind: 'placeholder', position: 3 },
+    { kind: 'placeholder', position: 4 },
   ])
-  expect(selected?.map((project) => project.id)).toEqual(['b', 'd', 'a'])
+  expect(buildHomeProjectCards(projects.slice(0, 1))).toEqual([
+    { kind: 'published', project: projects[0], position: 1 },
+    { kind: 'placeholder', position: 2 },
+    { kind: 'placeholder', position: 3 },
+    { kind: 'placeholder', position: 4 },
+  ])
+  expect(buildHomeProjectCards(projects)?.map((card) => card.kind)).toEqual([
+    'published',
+    'published',
+    'published',
+    'published',
+  ])
 })
 
 test('public empty state is bilingual, linked, accessible, and isolated from andri_test', async ({
   page,
 }) => {
   test.setTimeout(120_000)
-  const isolatedServer = await startIsolatedEmptyStateServer()
+  const isolatedServer = await startIsolatedHomeServer()
   try {
-    await mkdir(screenshotRoot, { recursive: true })
+    await mkdir(homeScreenshotRoot, { recursive: true })
     for (const locale of ['id', 'en'] as const) {
       await page.setViewportSize({ width: 1440, height: 900 })
       const emptyCopy =
@@ -594,7 +845,71 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
       await page.goto(`${isolatedServer.origin}${homePath}`)
       await expect(page.locator('html')).toHaveAttribute('lang', locale)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Synthetic profile')
-      await expect(page.getByText(emptyCopy)).toBeVisible()
+      const homeSection = page.locator('#work')
+      await expect(homeSection.getByRole('heading', { level: 2 })).toHaveText(
+        locale === 'id' ? 'PROYEK' : 'PROJECTS',
+      )
+      await expect(homeSection.locator('[data-testid="home-project-section-number"]')).toHaveText(
+        '02',
+      )
+      await expect(
+        homeSection.locator('[data-testid="home-project-section-number"] p'),
+      ).toHaveCount(0)
+      await expect(homeSection.locator('[data-testid="home-project-card"]')).toHaveCount(4)
+      await expect(
+        homeSection.locator('[data-testid="home-project-card"][data-project-kind="published"]'),
+      ).toHaveCount(0)
+      await expect(
+        homeSection.locator(
+          'article[data-testid="home-project-card"][data-project-kind="placeholder"]',
+        ),
+      ).toHaveCount(4)
+      await expect(homeSection.locator('[data-testid="home-project-visual"]')).toHaveCount(4)
+      const fallbackImages = homeSection.locator('img[data-image-source="fallback"]')
+      await expect(fallbackImages).toHaveCount(4)
+      expect(
+        await fallbackImages.evaluateAll((images) =>
+          images.map((image) => ({
+            src: image.getAttribute('src'),
+            alt: image.getAttribute('alt'),
+          })),
+        ),
+      ).toEqual(
+        [1, 2, 3, 4].map((position) => ({ src: homeProjectFallbackSrc(position), alt: '' })),
+      )
+      await expect(homeSection.locator('article h3')).toHaveText([
+        'Lorem Ipsum 01',
+        'Lorem Ipsum 02',
+        'Lorem Ipsum 03',
+        'Lorem Ipsum 04',
+      ])
+      await expect(homeSection.locator('article p')).toHaveText([
+        'Lorem ipsum',
+        'Lorem ipsum',
+        'Lorem ipsum',
+        'Lorem ipsum',
+      ])
+      const emptyCards = homeSection.locator(
+        'article[data-testid="home-project-card"][data-project-kind="placeholder"]',
+      )
+      for (const [index, title] of [
+        'Lorem Ipsum 01',
+        'Lorem Ipsum 02',
+        'Lorem Ipsum 03',
+        'Lorem Ipsum 04',
+      ].entries()) {
+        const card = emptyCards.nth(index)
+        await assertDisabledProjectActions(card, title, locale)
+      }
+      await expect(homeSection).toContainText('Lorem ipsum dolor sit amet')
+      await expect(homeSection.locator('[data-testid="home-projects-cta"]')).toHaveAttribute(
+        'href',
+        projectsPath,
+      )
+      await expect(homeSection.locator('[data-testid="home-projects-cta"]')).toContainText(
+        locale === 'id' ? 'Semua Proyek' : 'View All Project',
+      )
+      await expect(homeSection.locator('a[href*="/projects/"]')).toHaveCount(0)
       await assertHeadingHierarchy(page)
       await assertPublicNavigationTargets(page)
       const contactLink = page.locator('.editorial-header').getByRole('link', {
@@ -655,7 +970,10 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
           await expect(page.getByRole('heading', { level: 1 })).toHaveText(projectsCopy)
           await expect(page.getByText(emptyCopy)).toBeVisible()
         } else {
-          await expect(page.getByText(emptyCopy)).toBeVisible()
+          await expect(page.locator('#work [data-testid="home-project-card"]')).toHaveCount(4)
+          await expect(
+            page.locator('#work [data-testid="home-project-card"][data-project-kind="published"]'),
+          ).toHaveCount(0)
         }
         for (const width of [1440, 1024, 768, 390, 320]) {
           await page.setViewportSize({
@@ -671,6 +989,468 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
           if (width === 390 || width === 320) await assertPublicNavigationTargets(page)
         }
       }
+    }
+  } finally {
+    await isolatedServer.cleanup()
+  }
+})
+
+test('Home shows only published CMS projects, fills remaining slots, and links every card safely', async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  const isolatedServer = await startIsolatedHomeServer()
+  const setTheme = async (theme: 'light' | 'dark') => {
+    await page.evaluate((value) => localStorage.setItem('andri-portfolio-theme', value), theme)
+    await page.reload()
+    if (theme === 'dark') await expect(page.locator('html')).toHaveClass(/dark/)
+    else await expect(page.locator('html')).not.toHaveClass(/dark/)
+  }
+  const homeCards = page.locator('#work [data-testid="home-project-card"]')
+
+  try {
+    await mkdir(homeScreenshotRoot, { recursive: true })
+    const emptyFixture = await isolatedServer.seedPublishedProjects(0)
+    expect(
+      (
+        await page.request.get(
+          `${isolatedServer.origin}/api/media/${emptyFixture.draftCoverMediaId}`,
+        )
+      ).status(),
+    ).toBe(404)
+    for (const locale of ['id', 'en'] as const) {
+      for (const theme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme: theme })
+        await page.goto(`${isolatedServer.origin}/${locale}`)
+        await setTheme(theme)
+        await page.evaluate(async () => {
+          await document.fonts.ready
+        })
+        expect(await page.evaluate(() => document.fonts.check('200px "Bebas Neue"'))).toBe(true)
+        await expect(homeCards).toHaveCount(4)
+        const fallbackImages = page.locator('#work img[data-image-source="fallback"]')
+        await expect(page.locator('#work [data-testid="home-project-visual"]')).toHaveCount(4)
+        await expect(fallbackImages).toHaveCount(4)
+        expect(
+          await fallbackImages.evaluateAll((images) =>
+            images.map((image) => ({
+              src: image.getAttribute('src'),
+              alt: image.getAttribute('alt'),
+            })),
+          ),
+        ).toEqual(
+          [1, 2, 3, 4].map((position) => ({
+            src: homeProjectFallbackSrc(position),
+            alt: '',
+          })),
+        )
+        await expect(page.locator('#work [data-testid="home-project-section-number"]')).toHaveText(
+          '02',
+        )
+        await expect(
+          page.locator('#work [data-testid="home-project-section-number"] p'),
+        ).toHaveCount(0)
+        await expect(page.locator('#work article h3')).toHaveText([
+          'Lorem Ipsum 01',
+          'Lorem Ipsum 02',
+          'Lorem Ipsum 03',
+          'Lorem Ipsum 04',
+        ])
+        await expect(page.locator('#work article p')).toHaveText([
+          'Lorem ipsum',
+          'Lorem ipsum',
+          'Lorem ipsum',
+          'Lorem ipsum',
+        ])
+        for (const image of await fallbackImages.all()) {
+          await image.scrollIntoViewIfNeeded()
+          await expect
+            .poll(() =>
+              image.evaluate(
+                (element) =>
+                  element instanceof HTMLImageElement &&
+                  element.complete &&
+                  element.naturalWidth > 0,
+              ),
+            )
+            .toBe(true)
+        }
+        for (const width of [1440, 768, 625, 390, 320]) {
+          const height = width < 500 ? 844 : width < 800 ? 1024 : 900
+          await page.setViewportSize({ width, height })
+          await assertNoHorizontalOverflow(page, `${locale} empty Home at ${width}px`)
+          const columnCount = await page
+            .locator('[data-testid="home-project-grid"]')
+            .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length)
+          expect(columnCount).toBe(width <= 760 ? 1 : 2)
+          const gridGaps = await page
+            .locator('[data-testid="home-project-grid"]')
+            .evaluate((grid) => {
+              const style = getComputedStyle(grid)
+              return { column: style.columnGap, row: style.rowGap }
+            })
+          expect(gridGaps).toEqual({ column: '0px', row: '0px' })
+          const firstCardEdges = await page
+            .locator('[data-testid="home-project-card"]')
+            .first()
+            .evaluate((card) => {
+              const visual = card.querySelector('[data-testid="home-project-visual"]')
+              const caption = card.querySelector('[data-testid="home-project-caption"]')
+              if (!visual || !caption) return null
+              return {
+                visualBottom: visual.getBoundingClientRect().bottom,
+                captionTop: caption.getBoundingClientRect().top,
+              }
+            })
+          expect(firstCardEdges).not.toBeNull()
+          expect(firstCardEdges?.visualBottom).toBe(firstCardEdges?.captionTop)
+          const projectHeading = page.locator('#work h2')
+          const projectHeadingBounds = await projectHeading.boundingBox()
+          expect(projectHeadingBounds).not.toBeNull()
+          const projectDescription = await page
+            .locator('#work [data-testid="home-project-description"]')
+            .boundingBox()
+          const headingCopyBounds = await page
+            .locator('#work [data-testid="home-project-heading"]')
+            .boundingBox()
+          const projectGridBounds = await page
+            .locator('#work [data-testid="home-project-grid"]')
+            .boundingBox()
+          expect(projectDescription).not.toBeNull()
+          expect(headingCopyBounds).not.toBeNull()
+          expect(projectGridBounds).not.toBeNull()
+          const sectionBounds = await page.locator('#work').boundingBox()
+          expect(sectionBounds).not.toBeNull()
+          const headingSpacing = await page
+            .locator('#work [data-testid="home-project-heading"]')
+            .evaluate((heading) => {
+              const headingStyle = getComputedStyle(heading)
+              const sectionHeadingStyle = heading.parentElement
+                ? getComputedStyle(heading.parentElement)
+                : null
+              return {
+                internalGap: headingStyle.rowGap,
+                marginAfter: sectionHeadingStyle?.marginBottom ?? null,
+              }
+            })
+          expect(headingSpacing).toEqual({
+            internalGap: width > 1100 ? '16px' : '12px',
+            marginAfter: '16px',
+          })
+          expect((headingCopyBounds?.x ?? 0) + (headingCopyBounds?.width ?? 0)).toBeCloseTo(
+            (sectionBounds?.x ?? 0) + (sectionBounds?.width ?? 0),
+            0,
+          )
+          expect((projectDescription?.x ?? 0) + (projectDescription?.width ?? 0)).toBeCloseTo(
+            (headingCopyBounds?.x ?? 0) + (headingCopyBounds?.width ?? 0),
+            0,
+          )
+          if (width > 1100) {
+            expect(headingCopyBounds?.x).toBeGreaterThan(sectionBounds?.x ?? 0)
+          } else {
+            expect(headingCopyBounds?.x).toBeCloseTo(sectionBounds?.x ?? 0, 0)
+            expect(projectDescription?.y).toBeGreaterThanOrEqual(
+              (projectHeadingBounds?.y ?? 0) + (projectHeadingBounds?.height ?? 0),
+            )
+          }
+          expect(projectDescription?.x).toBeCloseTo(projectHeadingBounds?.x ?? 0, 0)
+          expect(projectDescription?.y).toBeGreaterThanOrEqual(
+            (projectHeadingBounds?.y ?? 0) + (projectHeadingBounds?.height ?? 0),
+          )
+          const descriptionToGridGap =
+            (projectGridBounds?.y ?? 0) -
+            ((projectDescription?.y ?? 0) + (projectDescription?.height ?? 0))
+          expect(projectDescription?.height).toBeLessThan(width > 1100 ? 120 : 220)
+          expect(Math.round(descriptionToGridGap)).toBe(16)
+          const firstCard = page.locator('#work [data-testid="home-project-card"]').first()
+          const cardTitleBounds = await firstCard.locator('h3').boundingBox()
+          const cardSummaryBounds = await firstCard.locator('p').boundingBox()
+          const cardActionsBounds = await firstCard
+            .locator('[data-testid="home-project-actions"]')
+            .boundingBox()
+          expect(cardTitleBounds).not.toBeNull()
+          expect(cardSummaryBounds).not.toBeNull()
+          expect(cardActionsBounds).not.toBeNull()
+          expect(cardSummaryBounds?.y).toBeGreaterThanOrEqual(
+            (cardTitleBounds?.y ?? 0) + (cardTitleBounds?.height ?? 0),
+          )
+          expect(cardActionsBounds?.y).toBeGreaterThanOrEqual(
+            (cardSummaryBounds?.y ?? 0) + (cardSummaryBounds?.height ?? 0),
+          )
+          const cardTextSizes = await firstCard.evaluate((card) => {
+            const title = card.querySelector('h3')
+            const summary = card.querySelector('p')
+            if (!title || !summary) return null
+            return {
+              title: Number.parseFloat(getComputedStyle(title).fontSize),
+              summary: Number.parseFloat(getComputedStyle(summary).fontSize),
+            }
+          })
+          expect(cardTextSizes?.title).toBeGreaterThanOrEqual(20)
+          expect(cardTextSizes?.summary).toBeGreaterThanOrEqual(16)
+          if (width === 1440 || width === 390)
+            for (const card of await homeCards.all())
+              await assertHomeCardActionAlignment(card, width)
+          if (width === 625) {
+            const descriptionStyle = await page
+              .locator('#work [data-testid="home-project-description"]')
+              .evaluate((element) => {
+                const style = getComputedStyle(element)
+                return {
+                  height: style.height,
+                  margin: style.margin,
+                  padding: style.padding,
+                  flexBasis: style.flexBasis,
+                  lineHeight: style.lineHeight,
+                  fontSize: style.fontSize,
+                }
+              })
+            expect(descriptionStyle.margin).toBe('0px')
+            expect(descriptionStyle.padding).toBe('0px')
+            expect(descriptionStyle.flexBasis).toBe('auto')
+            expect(Math.round(descriptionToGridGap)).toBe(16)
+          }
+          const ctaBounds = await page.locator('[data-testid="home-projects-cta"]').boundingBox()
+          expect(ctaBounds).not.toBeNull()
+          expect(ctaBounds?.height).toBeGreaterThanOrEqual(44)
+          expect(ctaBounds?.width).toBeLessThan((sectionBounds?.width ?? 0) / 2)
+          expect((ctaBounds?.x ?? 0) + (ctaBounds?.width ?? 0)).toBeCloseTo(
+            (sectionBounds?.x ?? 0) + (sectionBounds?.width ?? 0),
+            0,
+          )
+          if (width > 760) {
+            const firstVisual = await page
+              .locator('[data-testid="home-project-card"]')
+              .nth(0)
+              .locator('img')
+              .boundingBox()
+            const secondVisual = await page
+              .locator('[data-testid="home-project-card"]')
+              .nth(1)
+              .locator('img')
+              .boundingBox()
+            expect(firstVisual?.height).toBe(secondVisual?.height)
+          }
+          const headingBounds = await projectHeading.boundingBox()
+          expect(headingBounds?.x).toBeGreaterThanOrEqual(0)
+          expect((headingBounds?.x ?? 0) + (headingBounds?.width ?? 0)).toBeLessThanOrEqual(width)
+          if (width === 1440) {
+            const descriptionLineCount = await page
+              .locator('[data-testid="home-project-description"]')
+              .evaluate((description) => {
+                const range = document.createRange()
+                range.selectNodeContents(description)
+                return range.getClientRects().length
+              })
+            expect(descriptionLineCount).toBeGreaterThanOrEqual(2)
+            expect(descriptionLineCount).toBeLessThanOrEqual(3)
+            expect(
+              await page
+                .locator('[data-testid="home-project-description"]')
+                .evaluate((description) =>
+                  Number.parseFloat(getComputedStyle(description).fontSize),
+                ),
+            ).toBeGreaterThanOrEqual(24)
+          }
+          await page.locator('#work').screenshot({
+            path: resolve(homeScreenshotRoot, `empty-${locale}-${theme}-${width}.png`),
+          })
+        }
+      }
+    }
+
+    for (const count of [1, 2, 3]) {
+      const { projects: seededProjects, draftCoverMediaId } =
+        await isolatedServer.seedPublishedProjects(count)
+      expect(
+        (
+          await page.request.get(`${isolatedServer.origin}/api/media/${draftCoverMediaId}`)
+        ).status(),
+      ).toBe(404)
+      for (const locale of ['id', 'en'] as const) {
+        await page.goto(`${isolatedServer.origin}/${locale}`)
+        const expectedProjects = [
+          ...seededProjects.filter((project) => project.featured),
+          ...seededProjects.filter((project) => !project.featured),
+        ]
+        await expect(homeCards).toHaveCount(4)
+        await expect(
+          page.locator('#work [data-testid="home-project-card"][data-project-kind="published"]'),
+        ).toHaveCount(count)
+        await expect(
+          page.locator(
+            '#work article[data-testid="home-project-card"][data-project-kind="placeholder"]',
+          ),
+        ).toHaveCount(4 - count)
+        const expectedTitles = [
+          ...expectedProjects.map((project) => project.titles[locale]),
+          ...Array.from(
+            { length: 4 - count },
+            (_, index) => `Lorem Ipsum ${String(count + index + 1).padStart(2, '0')}`,
+          ),
+        ]
+        await expect(page.locator('#work [data-testid="home-project-card"] h3')).toHaveText(
+          expectedTitles,
+        )
+        const expectedSummaries = [
+          ...expectedProjects.map((project) => project.summaries[locale]),
+          ...Array.from({ length: 4 - count }, () => 'Lorem ipsum'),
+        ]
+        await expect(page.locator('#work [data-testid="home-project-caption"] p')).toHaveText(
+          expectedSummaries,
+        )
+        await assertDisabledActionsForHomeCards(homeCards, expectedTitles, locale)
+        for (const [index, project] of expectedProjects.entries()) {
+          const cardImage = page
+            .locator('#work [data-testid="home-project-card"]')
+            .nth(index)
+            .locator('img')
+          await expect(cardImage).toHaveAttribute('data-image-position', String(index + 1))
+          if (project.coverMediaId) {
+            await expect(cardImage).toHaveAttribute('data-image-source', 'published-cover')
+            await expect(cardImage).toHaveAttribute('src', `/api/media/${project.coverMediaId}`)
+            await expect(cardImage).toHaveAttribute(
+              'alt',
+              locale === 'id' ? 'Sampul sintetis 1' : 'Synthetic cover 1',
+            )
+            await expect
+              .poll(() =>
+                cardImage.evaluate(
+                  (element) =>
+                    element instanceof HTMLImageElement &&
+                    element.complete &&
+                    element.naturalWidth === 96,
+                ),
+              )
+              .toBe(true)
+            const mediaResponse = await page.request.get(
+              `${isolatedServer.origin}/api/media/${project.coverMediaId}`,
+            )
+            expect(mediaResponse.status()).toBe(200)
+            expect(mediaResponse.headers()['content-type']).toBe('image/png')
+          } else {
+            await expect(cardImage).toHaveAttribute('data-image-source', 'fallback')
+            await expect(cardImage).toHaveAttribute('src', homeProjectFallbackSrc(index + 1))
+            await expect(cardImage).toHaveAttribute('alt', '')
+          }
+        }
+        await expect(page.locator('#work')).not.toContainText('Draft only')
+        await expect(page.locator('#work')).not.toContainText('Unpublished draft summary')
+        await expect(page.locator('#work')).not.toContainText('Unpublished draft')
+      }
+    }
+
+    const { projects: seededProjects, draftCoverMediaId } =
+      await isolatedServer.seedPublishedProjects(5)
+    expect(
+      (await page.request.get(`${isolatedServer.origin}/api/media/${draftCoverMediaId}`)).status(),
+    ).toBe(404)
+    const featuredFirstProjects = [
+      ...seededProjects.filter((project) => project.featured),
+      ...seededProjects.filter((project) => !project.featured),
+    ].slice(0, 4)
+    for (const locale of ['id', 'en'] as const) {
+      await page.emulateMedia({ colorScheme: 'light' })
+      await page.goto(`${isolatedServer.origin}/${locale}`)
+      await setTheme('light')
+      await expect(homeCards).toHaveCount(4)
+      await expect(
+        page.locator('#work [data-testid="home-project-card"][data-project-kind="published"]'),
+      ).toHaveCount(4)
+      await expect(
+        page.locator(
+          '#work article[data-testid="home-project-card"][data-project-kind="placeholder"]',
+        ),
+      ).toHaveCount(0)
+      await expect(page.locator('#work [data-testid="home-project-visual"]')).toHaveCount(4)
+      await expect(page.locator('#work img')).toHaveCount(4)
+      for (const [index, project] of featuredFirstProjects.entries()) {
+        const cardImage = page
+          .locator('#work [data-testid="home-project-card"]')
+          .nth(index)
+          .locator('img')
+        await expect(cardImage).toHaveAttribute('data-image-position', String(index + 1))
+        await expect(cardImage).toHaveAttribute(
+          'data-image-source',
+          project.coverMediaId ? 'published-cover' : 'fallback',
+        )
+        if (project.coverMediaId)
+          await expect(cardImage).toHaveAttribute('src', `/api/media/${project.coverMediaId}`)
+        else await expect(cardImage).toHaveAttribute('src', homeProjectFallbackSrc(index + 1))
+      }
+      const featuredTitles = featuredFirstProjects.map((project) => project.titles[locale])
+      await expect(homeCards.locator('h3')).toHaveText(featuredTitles)
+      await assertDisabledActionsForHomeCards(homeCards, featuredTitles, locale)
+      await page.setViewportSize({ width: 1440, height: 900 })
+      const firstCard = page.locator('#work [data-testid="home-project-card"]').nth(0)
+      const firstTitle = await firstCard
+        .locator('[data-testid="home-project-caption"] h3')
+        .boundingBox()
+      const firstMetadata = await firstCard
+        .locator('[data-testid="home-project-caption"] p')
+        .boundingBox()
+      const firstActions = await firstCard
+        .locator('[data-testid="home-project-actions"]')
+        .boundingBox()
+      expect(firstTitle).not.toBeNull()
+      expect(firstMetadata).not.toBeNull()
+      expect(firstActions).not.toBeNull()
+      expect(firstMetadata?.y).toBeGreaterThanOrEqual(
+        (firstTitle?.y ?? 0) + (firstTitle?.height ?? 0),
+      )
+      expect(firstActions?.y).toBeGreaterThanOrEqual(
+        (firstMetadata?.y ?? 0) + (firstMetadata?.height ?? 0),
+      )
+      await expect(page.locator('#work')).not.toContainText('Draft only')
+      await expect(page.locator('#work')).not.toContainText('Unpublished draft')
+      const cardLinks = page.locator('#work a[data-testid="home-project-link"]')
+      const hrefs = await cardLinks.evaluateAll((links) =>
+        links.map((link) => link.getAttribute('href')),
+      )
+      expect(hrefs).toEqual(
+        featuredFirstProjects.map((project) => `/${locale}/projects/${project.slugs[locale]}`),
+      )
+      for (const [index, href] of hrefs.entries()) {
+        if (!href) throw new Error('Published Home project card is missing its detail href.')
+        const detailResponse = await page.request.get(`${isolatedServer.origin}${href}`)
+        expect(detailResponse.status()).toBe(200)
+        expect(await detailResponse.text()).toContain(featuredFirstProjects[index]?.titles[locale])
+      }
+
+      const firstPublishedCard = cardLinks.first()
+      await firstPublishedCard.focus()
+      await expect(firstPublishedCard).toBeFocused()
+      expect(
+        await firstPublishedCard.evaluate((element) => getComputedStyle(element).outlineStyle),
+      ).toBe('solid')
+      await firstPublishedCard.click()
+      await expect(page).toHaveURL(`${isolatedServer.origin}${hrefs[0]}`)
+
+      await page.goto(`${isolatedServer.origin}/${locale}`)
+      const projectIndexCta = page.locator('#work [data-testid="home-projects-cta"]')
+      await expect(projectIndexCta).toHaveAttribute('href', `/${locale}/projects`)
+      await page.keyboard.press('Tab')
+      await projectIndexCta.focus()
+      await expect(projectIndexCta).toBeFocused()
+      expect(
+        await projectIndexCta.evaluate((element) => getComputedStyle(element).outlineStyle),
+      ).toBe('solid')
+      await projectIndexCta.click()
+      await expect(page).toHaveURL(`${isolatedServer.origin}/${locale}/projects`)
+      await expect(page.locator('.project-index .project-card')).toHaveCount(5)
+      for (const project of seededProjects)
+        await expect(page.locator('.project-index')).toContainText(project.titles[locale])
+
+      await page.goto(`${isolatedServer.origin}/${locale}`)
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.locator('#work').screenshot({
+        path: resolve(homeScreenshotRoot, `published-${locale}-light-1440.png`),
+      })
+      await setTheme('dark')
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.locator('#work').screenshot({
+        path: resolve(homeScreenshotRoot, `published-${locale}-dark-390.png`),
+      })
     }
   } finally {
     await isolatedServer.cleanup()
@@ -761,11 +1541,18 @@ test('owner stages and applies a stable bilingual order without exposing feature
       )
       await page.goto(`${appUrl}/${locale}`)
       await expect(page.locator('html')).toHaveAttribute('lang', locale)
-      const featuredHomeSlugs = await readPageSlugs(page, locale, marker)
+      const featuredHomeSlugs = await readPageSlugs(
+        page,
+        locale,
+        marker,
+        `${appUrl}/${locale}`,
+        created.length,
+      )
       expect(featuredHomeSlugs).toEqual([
         created[1]?.slugs[locale],
         created[3]?.slugs[locale],
         created[0]?.slugs[locale],
+        created[2]?.slugs[locale],
       ])
     }
 
@@ -783,10 +1570,13 @@ test('owner stages and applies a stable bilingual order without exposing feature
         stillPublished.filter((project) => project.slug.includes(marker)).map((p) => p.id),
       ).toEqual([...stableTieOrder, ...ids.slice(2)])
       await page.goto(`${appUrl}/${locale}`)
-      expect(await readPageSlugs(page, locale, marker)).toEqual([
+      expect(
+        await readPageSlugs(page, locale, marker, `${appUrl}/${locale}`, created.length),
+      ).toEqual([
         created[1]?.slugs[locale],
         created[3]?.slugs[locale],
         created[0]?.slugs[locale],
+        created[2]?.slugs[locale],
       ])
     }
 
@@ -812,17 +1602,22 @@ test('owner stages and applies a stable bilingual order without exposing feature
       )
       await page.goto(`${appUrl}/${locale}/projects`)
       await expect(page.locator('html')).toHaveAttribute('lang', locale)
-      expect(await readPageSlugs(page, locale, marker)).toEqual(
+      expect(
+        await readPageSlugs(page, locale, marker, `${appUrl}/${locale}/projects`, created.length),
+      ).toEqual(
         appliedOrder.map((id) => {
           const project = created.find((entry) => entry.id === id)
           return project?.slugs[locale]
         }),
       )
       await page.goto(`${appUrl}/${locale}`)
-      expect(await readPageSlugs(page, locale, marker)).toEqual([
+      expect(
+        await readPageSlugs(page, locale, marker, `${appUrl}/${locale}`, created.length),
+      ).toEqual([
         created[3]?.slugs[locale],
         created[1]?.slugs[locale],
         created[2]?.slugs[locale],
+        created[0]?.slugs[locale],
       ])
     }
 
@@ -832,10 +1627,13 @@ test('owner stages and applies a stable bilingual order without exposing feature
     ).toBe(false)
     for (const locale of ['id', 'en'] as const) {
       await page.goto(`${appUrl}/${locale}`)
-      expect(await readPageSlugs(page, locale, marker)).toEqual([
+      expect(
+        await readPageSlugs(page, locale, marker, `${appUrl}/${locale}`, created.length),
+      ).toEqual([
         created[3]?.slugs[locale],
         created[1]?.slugs[locale],
         created[2]?.slugs[locale],
+        created[0]?.slugs[locale],
       ])
     }
     expect(featuredDraft.title).toBe(created[2]?.title)
@@ -844,10 +1642,13 @@ test('owner stages and applies a stable bilingual order without exposing feature
       const homeProjects = await readPublishedProjects(owner, locale)
       expect(homeProjects.find((project) => project.id === ids[2])?.featured).toBe(true)
       await page.goto(`${appUrl}/${locale}`)
-      expect(await readPageSlugs(page, locale, marker)).toEqual([
+      expect(
+        await readPageSlugs(page, locale, marker, `${appUrl}/${locale}`, created.length),
+      ).toEqual([
         created[3]?.slugs[locale],
         created[2]?.slugs[locale],
         created[1]?.slugs[locale],
+        created[0]?.slugs[locale],
       ])
     }
 

@@ -1,8 +1,7 @@
-import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { m } from '../../../paraglide/messages.js'
-import { selectHomeProjects } from '../../projects/home-projects'
-import type { HomeProject } from '../../projects/home-projects'
+import { buildHomeProjectCards } from '../../projects/home-projects'
+import type { HomeProject, HomeProjectCard } from '../../projects/home-projects'
 
 import type { ProfileContent, ProfileLocale, ProfileMediaReferences } from '../schemas'
 import { PublicIdentityMap } from './public-identity-map'
@@ -79,64 +78,180 @@ const ProfileContact = ({
   )
 }
 
-const ProjectSection = ({
-  projects,
+const HomeProjectCardView = ({
+  card,
   locale,
 }: {
-  projects: HomeProject[] | null
+  card: HomeProjectCard
   locale: ProfileLocale
 }) => {
+  const coverMediaId = card.kind === 'published' ? card.project.coverMediaId : null
+  const coverWidth = card.kind === 'published' ? card.project.coverWidth : null
+  const coverHeight = card.kind === 'published' ? card.project.coverHeight : null
+  const hasPublishedCover = Boolean(coverMediaId && coverWidth && coverHeight)
+  const [failedCoverMediaId, setFailedCoverMediaId] = useState<string | null>(null)
+  const publishedCoverFailed = coverMediaId !== null && failedCoverMediaId === coverMediaId
+  const usePublishedCover = hasPublishedCover && !publishedCoverFailed
+  const fallbackImage = `/home-project-${String(card.position).padStart(2, '0')}.webp`
+  const imageSource = usePublishedCover
+    ? `/api/media/${encodeURIComponent(coverMediaId ?? '')}`
+    : fallbackImage
+  const title =
+    card.kind === 'published'
+      ? card.project.title
+      : m.home_projects_placeholder_title(
+          { number: String(card.position).padStart(2, '0') },
+          { locale },
+        )
+  const summary =
+    card.kind === 'published'
+      ? card.project.summary
+      : m.home_projects_placeholder_summary({}, { locale })
+  const websiteLabel = m.home_project_action_website({}, { locale })
+  const githubLabel = m.home_project_action_github({}, { locale })
+  const unavailableLabel = (action: string) =>
+    m.home_project_action_unavailable({ action, project: title }, { locale })
+  const cardContent = (
+    <>
+      <div
+        data-testid="home-project-visual"
+        className="relative aspect-[16/10] w-full overflow-hidden"
+      >
+        <img
+          className="block h-full w-full object-cover object-center"
+          src={imageSource}
+          alt={usePublishedCover && card.kind === 'published' ? card.project.coverAlt : ''}
+          aria-hidden={usePublishedCover ? undefined : true}
+          data-image-source={usePublishedCover ? 'published-cover' : 'fallback'}
+          data-image-position={card.position}
+          width={usePublishedCover ? (coverWidth ?? undefined) : undefined}
+          height={usePublishedCover ? (coverHeight ?? undefined) : undefined}
+          loading="lazy"
+          onError={() => {
+            if (usePublishedCover && coverMediaId) setFailedCoverMediaId(coverMediaId)
+          }}
+        />
+      </div>
+      <div
+        data-testid="home-project-caption"
+        className="grid min-w-0 gap-2 px-4 pt-3 max-[760px]:px-3"
+      >
+        <h3 className="m-0 text-[clamp(1.25rem,1.7vw,1.6rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-editorial-ink max-[760px]:text-xl">
+          {title}
+        </h3>
+        {summary && <p className="m-0 text-base leading-[1.4] text-editorial-muted">{summary}</p>}
+      </div>
+    </>
+  )
+
   return (
-    <section
-      className="editorial-work py-[clamp(2rem,4vw,3.5rem)]"
-      id="work"
-      aria-labelledby="work-title"
+    <article
+      data-testid="home-project-card"
+      data-project-kind={card.kind}
+      className="grid min-w-0 content-start gap-0"
     >
-      <div className="editorial-section-label mb-[clamp(1rem,2vw,1.75rem)] flex items-center justify-between gap-4">
-        <span>02</span>
-        <p>{m.selected_work({}, { locale })}</p>
-      </div>
-      <div className="editorial-section-heading mb-6 flex items-end justify-between gap-8 max-[760px]:items-start max-[760px]:flex-col max-[760px]:gap-4">
-        <h2 id="work-title">{m.selected_work({}, { locale })}</h2>
-      </div>
-      {projects === null ? (
-        <p role="alert">{m.projects_unavailable({}, { locale })}</p>
-      ) : projects.length === 0 ? (
-        <p className="editorial-empty m-0 pt-2 text-editorial-body">
-          {m.projects_empty({}, { locale })}
-        </p>
+      {card.kind === 'published' ? (
+        <a
+          data-testid="home-project-link"
+          className="block min-w-0 text-inherit no-underline hover:text-editorial-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-editorial-accent"
+          href={`/${locale}/projects/${card.project.slug}`}
+        >
+          {cardContent}
+        </a>
       ) : (
-        <div className="editorial-project-grid">
-          {projects.map((project, index) => (
-            <Link
-              key={project.id}
-              className="editorial-project grid grid-cols-[4rem_minmax(0,1fr)_auto] items-start gap-[clamp(1rem,3vw,3rem)] py-6 text-inherit no-underline hover:bg-editorial-hover max-[760px]:grid-cols-[2rem_minmax(0,1fr)_auto] max-[760px]:gap-3"
-              to="/projects/$slug"
-              params={{ slug: project.slug }}
-            >
-              <span className="editorial-project-number">{String(index + 1).padStart(2, '0')}</span>
-              <span className="editorial-project-copy grid gap-2">
-                {project.coverMediaId && project.coverWidth && project.coverHeight && (
-                  <img
-                    className="mb-3 aspect-[16/9] h-auto max-h-[22rem] w-full rounded-sm object-cover"
-                    src={`/api/media/${project.coverMediaId}`}
-                    width={project.coverWidth}
-                    height={project.coverHeight}
-                    alt={project.coverAlt}
-                    loading="lazy"
-                  />
-                )}
-                <strong>{project.title}</strong>
-                <span>{project.summary}</span>
-              </span>
-              <span aria-hidden="true">↗</span>
-            </Link>
-          ))}
-        </div>
+        cardContent
       )}
-    </section>
+      <div
+        data-testid="home-project-actions"
+        className="flex flex-wrap justify-end gap-2 border-b border-editorial-rule px-4 pb-3 pt-3 max-[760px]:px-3"
+      >
+        <button
+          type="button"
+          disabled
+          aria-label={unavailableLabel(websiteLabel)}
+          className="min-h-8 rounded border border-editorial-rule bg-transparent px-2.5 text-xs font-medium text-editorial-muted disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {websiteLabel}
+        </button>
+        <button
+          type="button"
+          disabled
+          aria-label={unavailableLabel(githubLabel)}
+          className="min-h-8 rounded border border-editorial-rule bg-transparent px-2.5 text-xs font-medium text-editorial-muted disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {githubLabel}
+        </button>
+      </div>
+    </article>
   )
 }
+
+const ProjectSection = ({
+  cards,
+  locale,
+}: {
+  cards: HomeProjectCard[] | null
+  locale: ProfileLocale
+}) => (
+  <section className="py-[clamp(2rem,4vw,3.5rem)]" id="work" aria-labelledby="work-title">
+    <div
+      data-testid="home-project-section-number"
+      className="mb-[clamp(1rem,2vw,1.75rem)] flex items-center gap-4 text-[0.78rem] text-editorial-accent"
+    >
+      <span>02</span>
+    </div>
+    <div className="mb-4 flex justify-end max-[1100px]:justify-start">
+      <div
+        data-testid="home-project-heading"
+        className="ml-auto grid w-[min(100%,46ch)] gap-4 text-[clamp(1.25rem,1.8vw,1.6rem)] max-[1100px]:ml-0 max-[1100px]:w-full max-[1100px]:gap-3 max-[1100px]:text-[clamp(1.25rem,2.6vw,2rem)]"
+      >
+        <h2
+          id="work-title"
+          className="m-0 w-fit max-w-full whitespace-nowrap font-display text-[clamp(3.25rem,13.5vw,12rem)] font-normal leading-[0.76] tracking-[0.01em] max-[1100px]:text-[clamp(3.25rem,15vw,8.5rem)]"
+        >
+          {m.home_projects_title({}, { locale })}
+        </h2>
+        <p
+          data-testid="home-project-description"
+          className="m-0 w-full max-w-full font-bold leading-[0.98] tracking-[-0.045em] text-editorial-ink [text-wrap:pretty]"
+        >
+          {m.home_projects_description({}, { locale })}
+        </p>
+      </div>
+    </div>
+    {cards === null ? (
+      <p
+        role="alert"
+        className="m-0 border-y border-editorial-rule py-5 text-[var(--editorial-error-strong)]"
+      >
+        {m.projects_unavailable({}, { locale })}
+      </p>
+    ) : (
+      <div
+        data-testid="home-project-grid"
+        className="grid grid-cols-2 gap-0 max-[760px]:grid-cols-1"
+      >
+        {cards.map((card) => (
+          <HomeProjectCardView
+            key={card.kind === 'published' ? card.project.id : `placeholder-${card.position}`}
+            card={card}
+            locale={locale}
+          />
+        ))}
+      </div>
+    )}
+    <div className="mt-[clamp(1.5rem,3vw,2.5rem)] flex justify-end">
+      <a
+        data-testid="home-projects-cta"
+        className="inline-flex min-h-11 w-max max-w-full items-center gap-1.5 border-y border-editorial-rule px-1 py-2 text-sm font-bold no-underline hover:text-editorial-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-editorial-accent"
+        href={`/${locale}/projects`}
+      >
+        <span>{m.home_projects_view_all({}, { locale })}</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </section>
+)
 
 export const PublicHome = ({
   profile,
@@ -152,7 +267,7 @@ export const PublicHome = ({
   isPreview?: boolean
 }) => {
   const cvMediaId = mediaReferences.cvMediaId ?? null
-  const selectedProjects = selectHomeProjects(projects)
+  const projectCards = buildHomeProjectCards(projects)
   const homeTitle = profile?.homeDisplayTitle[locale].trim() || profile?.name.trim() || 'ANDRI'
   const mediaUrl = (mediaId: string) =>
     `${isPreview ? '/api/admin/media/' : '/api/media/'}${encodeURIComponent(mediaId)}`
@@ -310,7 +425,7 @@ export const PublicHome = ({
               )}
             </div>
           </section>
-          {!isPreview && <ProjectSection projects={selectedProjects} locale={locale} />}
+          {!isPreview && <ProjectSection cards={projectCards} locale={locale} />}
           {profile && (
             <section
               className="editorial-facts grid grid-cols-[minmax(10rem,0.8fr)_minmax(0,1.2fr)] gap-12 py-[clamp(2rem,4vw,3.5rem)] max-[760px]:grid-cols-1 max-[760px]:gap-8"

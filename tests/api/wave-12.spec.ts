@@ -98,7 +98,10 @@ test('Wave 12 removes /about route, simplifies nav to 3 routes, and renders 2-co
 
     await expect(page.locator('#about')).toContainText('01')
     await expect(page.locator('#work')).toContainText('02')
-    await expect(page.locator('#work a', { hasText: /Lihat proyek|View projects/ })).toHaveCount(0)
+    await expect(page.locator('#work [data-testid="home-projects-cta"]')).toHaveAttribute(
+      'href',
+      '/id/projects',
+    )
 
     const sectionOrderAndBorders = await page.evaluate(() => {
       const about = document.querySelector('#about')

@@ -1,5 +1,13 @@
 {
   "projects_heading": "Projects",
+  "home_projects_title": "PROJECTS",
+  "home_projects_description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.",
+  "home_projects_placeholder_title": "Lorem Ipsum {number}",
+  "home_projects_placeholder_summary": "Lorem ipsum",
+  "home_project_action_website": "Website",
+  "home_project_action_github": "GitHub",
+  "home_project_action_unavailable": "{action} link for {project} is not available yet",
+  "home_projects_view_all": "View All Project",
   "projects_unavailable": "Projects are temporarily unavailable. Please try again.",
   "selected_work": "Selected work",
   "project_label": "Project",

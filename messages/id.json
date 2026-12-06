@@ -1,5 +1,13 @@
 {
   "projects_heading": "Proyek",
+  "home_projects_title": "PROYEK",
+  "home_projects_description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.",
+  "home_projects_placeholder_title": "Lorem Ipsum {number}",
+  "home_projects_placeholder_summary": "Lorem ipsum",
+  "home_project_action_website": "Website",
+  "home_project_action_github": "GitHub",
+  "home_project_action_unavailable": "Tautan {action} untuk {project} belum tersedia",
+  "home_projects_view_all": "Semua Proyek",
   "projects_unavailable": "Daftar proyek sementara tidak dapat dimuat. Silakan coba lagi.",
   "selected_work": "Karya terpilih",
   "project_label": "Proyek",

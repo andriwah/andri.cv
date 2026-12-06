@@ -1,6 +1,14 @@
 @import 'tailwindcss';
 @import 'shadcn/tailwind.css';
 
+@font-face {
+  font-family: 'Bebas Neue';
+  src: url('/fonts/bebas-neue-regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 * {
@@ -411,7 +419,6 @@ textarea {
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 }
-.editorial-section-heading h2,
 .editorial-about-copy h2,
 .editorial-contact h2,
 .editorial-facts h2 {
@@ -428,25 +435,6 @@ textarea {
   font-size: 1.25rem;
   font-style: italic;
   line-height: 1.6;
-}
-.editorial-project-number {
-  color: var(--editorial-accent);
-  font-size: 0.78rem;
-}
-.editorial-project-copy strong {
-  font-size: clamp(1.4rem, 3vw, 2.5rem);
-  letter-spacing: -0.055em;
-  line-height: 1.05;
-}
-.editorial-project-copy > span {
-  max-width: 60ch;
-  color: var(--editorial-body);
-  font-size: 0.92rem;
-  line-height: 1.55;
-}
-.editorial-project > span:last-child {
-  color: var(--editorial-accent);
-  font-size: 1.3rem;
 }
 .editorial-about h2 {
   max-width: 8ch;
@@ -598,7 +586,6 @@ textarea {
     justify-self: center;
     margin-inline: auto;
   }
-  .editorial-section-heading h2,
   .editorial-about-copy h2,
   .editorial-contact h2 {
     font-size: clamp(3rem, 12vw, 5.8rem);
@@ -618,12 +605,6 @@ textarea {
   .editorial-intro {
     font-size: 0.94rem;
   }
-  .editorial-project-copy strong {
-    font-size: 1.3rem;
-  }
-  .editorial-project-copy > span {
-    font-size: 0.85rem;
-  }
   .editorial-contact-links a {
     min-height: 3.5rem;
   }
@@ -637,6 +618,7 @@ textarea {
 }
 
 @theme inline {
+  --font-display: 'Bebas Neue', Impact, sans-serif;
   --font-heading: var(--font-sans);
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
