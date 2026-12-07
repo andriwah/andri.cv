@@ -49,6 +49,7 @@ export const ProfileHomeFields = ({
               label={locale === 'id' ? m.profile_home_title_id() : m.profile_home_title_en()}
               value={field.state.value}
               disabled={disabled}
+              placeholder={m.lorem_short()}
               errors={[
                 ...field.state.meta.errors,
                 ...getServerFieldErrors(serverErrors, `homeDisplayTitle.${locale}`, locale),
@@ -75,6 +76,7 @@ export const ProfileHomeFields = ({
                 }
                 value={field.state.value}
                 disabled={disabled}
+                placeholder={m.lorem_short()}
                 errors={[
                   ...field.state.meta.errors,
                   ...getServerFieldErrors(serverErrors, 'publicIdentity', locale),
@@ -99,6 +101,7 @@ export const ProfileHomeFields = ({
                 }
                 value={field.state.value}
                 disabled={disabled}
+                placeholder={m.lorem_short()}
                 errors={[
                   ...field.state.meta.errors,
                   ...getServerFieldErrors(serverErrors, 'publicCountry', locale),
@@ -174,6 +177,7 @@ export const ProfileHomeFields = ({
           label={m.profile_logo_text()}
           value={field.state.value}
           disabled={disabled}
+          placeholder={m.lorem_short()}
           errors={field.state.meta.errors}
           onChange={(value) => {
             field.handleChange(value)
@@ -223,6 +227,18 @@ export const ProfileHomeFields = ({
         disabled={disabled}
         errors={getServerFieldErrors(serverErrors, 'homeImageTwoMediaId')}
         onChange={(value) => onMediaChange('homeImageTwoMediaId', value)}
+        onUploadStateChange={onMediaUploadStateChange}
+      />
+    </div>
+    <div className={`translation-grid ${translationGridClass}`}>
+      <MediaPicker
+        id="profile-home-map-media"
+        kind="home_image"
+        label={m.profile_map_heading()}
+        value={mediaReferences.homeMapMediaId}
+        disabled={disabled}
+        errors={getServerFieldErrors(serverErrors, 'homeMapMediaId')}
+        onChange={(value) => onMediaChange('homeMapMediaId', value)}
         onUploadStateChange={onMediaUploadStateChange}
       />
     </div>

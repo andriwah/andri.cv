@@ -75,7 +75,7 @@ test('Wave 12 removes /about route, simplifies nav to 3 routes, and renders 2-co
     await expect(navLinks.nth(1)).toHaveAttribute('href', '/id/projects')
     await expect(navLinks.nth(2)).toHaveAttribute('href', '/id/jurnal')
 
-    await expect(page.locator('#about-title')).toHaveText('Tentang Andri')
+    await expect(page.locator('#about-title')).toHaveText('Tentang Saya')
     await expect(page.locator('.editorial-about-copy > p')).toHaveCount(4)
     await expect(page.locator('.editorial-about-copy .editorial-lead')).toContainText(
       'Lorem ipsum dolor sit amet',
@@ -149,7 +149,7 @@ test('Wave 12 removes /about route, simplifies nav to 3 routes, and renders 2-co
   })
 })
 
-test('Wave 12 home grid uses optimized fallbacks, published CMS media, target dimensions, and no overflow', async ({
+test('Wave 12 home grid uses no-image placeholders, published CMS media, target dimensions, and no overflow', async ({
   page,
 }) => {
   test.setTimeout(90_000)
@@ -170,28 +170,16 @@ test('Wave 12 home grid uses optimized fallbacks, published CMS media, target di
 
       const imageGrid = page.locator('.editorial-home-images')
       const images = imageGrid.locator('img')
-      await expect(images).toHaveCount(2)
-      await expect(images.nth(0)).toHaveAttribute('src', '/dummy-image-grid-4.webp')
-      await expect(images.nth(1)).toHaveAttribute('src', '/dummy-image-grid-8.webp')
-      for (const image of await images.all()) {
-        await expect(image).toHaveAttribute('alt', '')
-        await expect(image).toHaveAttribute('aria-hidden', 'true')
+      const placeholders = imageGrid.getByTestId('no-image-placeholder')
+      await expect(images).toHaveCount(0)
+      await expect(placeholders).toHaveCount(2)
+      for (const placeholder of await placeholders.all()) {
+        await expect(placeholder).toContainText('Tanpa gambar')
       }
-      await expect
-        .poll(() =>
-          images.evaluateAll(
-            (items) =>
-              items.filter(
-                (item) =>
-                  item instanceof HTMLImageElement && item.complete && item.naturalWidth > 0,
-              ).length,
-          ),
-        )
-        .toBe(2)
 
       const getGridLayout = () =>
         imageGrid.evaluate((grid) => {
-          const children = Array.from(grid.querySelectorAll('img'))
+          const children = Array.from(grid.querySelectorAll(':scope > *'))
           const imageLayout = children.map((image) => {
             const style = getComputedStyle(image)
             const { x, y, width, height } = image.getBoundingClientRect()
@@ -294,16 +282,7 @@ test('Wave 12 home grid uses optimized fallbacks, published CMS media, target di
         employer: 'Synthetic Wave 12 Studio',
         role: { id: 'Peran pengujian', en: 'Synthetic test role' },
         companyPeriod: { id: '2020–sekarang', en: '2020–present' },
-        fullStackSince: '2020',
         contribution: { id: 'Kontribusi pengujian', en: 'Synthetic test contribution' },
-        education: [
-          {
-            institution: 'Synthetic Test Institute',
-            program: { id: 'Program pengujian', en: 'Synthetic test program' },
-            period: { id: '2016–2020', en: '2016–2020' },
-          },
-        ],
-        stack: ['Synthetic UI'],
         homeImageOneAlt: { id: 'Foto CMS pertama Wave 12', en: 'Wave 12 first CMS image' },
         homeImageTwoAlt: { id: 'Foto CMS kedua Wave 12', en: 'Wave 12 second CMS image' },
         cvMediaId: null,
@@ -315,8 +294,8 @@ test('Wave 12 home grid uses optimized fallbacks, published CMS media, target di
       const saveDraft = await owner.put(`${appUrl}/api/admin/profile`, { data: profile })
       expect(saveDraft.status(), await saveDraft.text()).toBe(200)
       await page.goto(`${appUrl}/id`)
-      await expect(images.nth(0)).toHaveAttribute('src', '/dummy-image-grid-4.webp')
-      await expect(images.nth(1)).toHaveAttribute('src', '/dummy-image-grid-8.webp')
+      await expect(images).toHaveCount(0)
+      await expect(placeholders).toHaveCount(2)
 
       const publish = await owner.post(`${appUrl}/api/admin/profile/publish`)
       expect(publish.status(), await publish.text()).toBe(200)

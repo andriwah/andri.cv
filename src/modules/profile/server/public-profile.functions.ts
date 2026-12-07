@@ -33,6 +33,7 @@ export const loadPublicProfileData = createServerFn({ method: 'GET' }).handler(a
             logoDarkMediaId: profileResult.data.logoDarkMediaId,
             homeImageOneMediaId: profileResult.data.homeImageOneMediaId,
             homeImageTwoMediaId: profileResult.data.homeImageTwoMediaId,
+            homeMapMediaId: profileResult.data.homeMapMediaId,
           }
         : null,
     projects: projectResult.status === 'ready' ? projectResult.data : null,

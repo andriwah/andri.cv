@@ -46,12 +46,6 @@ const homeImageAltSchema = z
   })
   .default({ id: '', en: '' })
 
-const educationEntrySchema = z.object({
-  institution: z.string().max(120),
-  program: z.object({ id: z.string().max(160), en: z.string().max(160) }),
-  period: z.object({ id: z.string().max(80), en: z.string().max(80) }),
-})
-
 const contactUrlSchema = (host: string) =>
   z
     .string()
@@ -84,10 +78,7 @@ export const profileDraftSchema = z.object({
   employer: z.string().max(120),
   role: localeTextSchema,
   companyPeriod: z.object({ id: z.string().max(80), en: z.string().max(80) }),
-  fullStackSince: z.string().max(80),
   contribution: localeTextSchema,
-  education: z.array(educationEntrySchema).max(2),
-  stack: z.array(z.string().max(40)).max(6),
   contact: z.object({
     email: z.union([z.literal(''), z.string().email().max(254)]),
     linkedin: contactUrlSchema('linkedin.com'),
@@ -101,6 +92,7 @@ export const profileAdminDraftSchema = profileDraftSchema.extend({
   logoDarkMediaId: z.string().uuid().nullable().default(null),
   homeImageOneMediaId: z.string().uuid().nullable().default(null),
   homeImageTwoMediaId: z.string().uuid().nullable().default(null),
+  homeMapMediaId: z.string().uuid().nullable().default(null),
 })
 
 export const profileFormSchema = profileDraftSchema.extend({
@@ -120,6 +112,7 @@ export const profileDraftInputSchema = profileDraftSchema.extend({
   logoDarkMediaId: z.string().uuid().nullable().optional(),
   homeImageOneMediaId: z.string().uuid().nullable().optional(),
   homeImageTwoMediaId: z.string().uuid().nullable().optional(),
+  homeMapMediaId: z.string().uuid().nullable().optional(),
 })
 
 export type ProfileContent = z.infer<typeof profileDraftSchema>
@@ -129,6 +122,7 @@ export type ProfileMediaReferences = {
   logoDarkMediaId: string | null
   homeImageOneMediaId: string | null
   homeImageTwoMediaId: string | null
+  homeMapMediaId: string | null
 }
 export type ProfileAdminDraft = ProfileContent & ProfileMediaReferences
 export type ProfileLocale = 'id' | 'en'
@@ -139,6 +133,7 @@ export const emptyProfileMediaReferences = (): ProfileMediaReferences => ({
   logoDarkMediaId: null,
   homeImageOneMediaId: null,
   homeImageTwoMediaId: null,
+  homeMapMediaId: null,
 })
 
 export const emptyProfileDraft = (): ProfileContent => ({
@@ -157,13 +152,7 @@ export const emptyProfileDraft = (): ProfileContent => ({
   employer: '',
   role: { id: '', en: '' },
   companyPeriod: { id: '', en: '' },
-  fullStackSince: '',
   contribution: { id: '', en: '' },
-  education: [
-    { institution: '', program: { id: '', en: '' }, period: { id: '', en: '' } },
-    { institution: '', program: { id: '', en: '' }, period: { id: '', en: '' } },
-  ],
-  stack: [],
   contact: { email: '', linkedin: '', github: '' },
 })
 
@@ -198,32 +187,11 @@ export const getProfilePublishErrors = (content: ProfileContent, media: ProfileM
     ]) {
       if (!value.trim()) addRequiredError(locale, field, label)
     }
-    for (const [index, item] of content.education.entries()) {
-      const isEmptyEntry =
-        !item.institution.trim() &&
-        !item.program.id.trim() &&
-        !item.program.en.trim() &&
-        !item.period.id.trim() &&
-        !item.period.en.trim()
-      if (isEmptyEntry) continue
-      if (!item.institution.trim())
-        addRequiredError(locale, `education.${index}.institution`, 'institusi pendidikan')
-      if (!item.program[locale].trim())
-        addRequiredError(locale, `education.${index}.program`, 'program pendidikan')
-    }
   }
-  if (
-    content.education.every(
-      (item) => !item.institution.trim() && !item.program.id.trim() && !item.program.en.trim(),
-    )
-  )
-    for (const locale of ['id', 'en'] as const)
-      addRequiredError(locale, 'education', 'pendidikan atau pelatihan')
   for (const [field, value] of [
     ['name', content.name],
     ['location', content.location],
     ['employer', content.employer],
-    ['fullStackSince', content.fullStackSince],
   ]) {
     if (!value.trim())
       for (const locale of ['id', 'en'] as const)
@@ -236,13 +204,6 @@ export const getProfilePublishErrors = (content: ProfileContent, media: ProfileM
               : `Complete ${field} before publishing.`,
         })
   }
-  if (content.stack.length === 0)
-    for (const locale of ['id', 'en'] as const)
-      errors.push({
-        locale,
-        field: 'stack',
-        message: locale === 'id' ? 'Tambahkan stack saat ini.' : 'Add the current stack.',
-      })
   for (const [field, mediaId, altText] of [
     ['homeImageOneAlt', media.homeImageOneMediaId, content.homeImageOneAlt],
     ['homeImageTwoAlt', media.homeImageTwoMediaId, content.homeImageTwoAlt],

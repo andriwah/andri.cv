@@ -86,16 +86,7 @@ const syntheticProfile = () => {
   profile.employer = 'Synthetic Example Studio'
   profile.role = { id: 'Peran contoh', en: 'Example role' }
   profile.companyPeriod = { id: '2024–sekarang', en: '2024–present' }
-  profile.fullStackSince = '2024'
   profile.contribution = { id: 'Kontribusi sintetis.', en: 'Synthetic contribution.' }
-  profile.education = [
-    {
-      institution: 'Synthetic Test Institute',
-      program: { id: 'Program Uji', en: 'Test Program' },
-      period: { id: '2020', en: '2020' },
-    },
-  ]
-  profile.stack = ['SyntheticTS']
   profile.contact.email = 'wave10-test@example.invalid'
   return profile
 }

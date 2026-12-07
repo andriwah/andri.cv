@@ -39,6 +39,7 @@ const loadPublicProjects = createServerFn({ method: 'GET' }).handler(async () =>
             logoDarkMediaId: profileResult.data.logoDarkMediaId,
             homeImageOneMediaId: profileResult.data.homeImageOneMediaId,
             homeImageTwoMediaId: profileResult.data.homeImageTwoMediaId,
+            homeMapMediaId: profileResult.data.homeMapMediaId,
           }
         : {},
   }

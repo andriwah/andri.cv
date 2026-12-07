@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import sharp from 'sharp'
 
 import { testNonOwner, testOwner } from '../fixtures/auth-accounts'
 import { waitForStartHydration } from '../fixtures/public-page'
@@ -33,24 +34,10 @@ const syntheticProfile = {
     en: 'Test Engineer — Sample Team',
   },
   companyPeriod: { id: 'Januari 2024–sekarang', en: 'January 2024–present' },
-  fullStackSince: 'November 2025',
   contribution: {
     id: 'Contoh ringkasan yang hanya digunakan untuk pengujian.',
     en: 'Synthetic summary used only by automated tests.',
   },
-  education: [
-    {
-      institution: 'Example University',
-      program: { id: 'Program Contoh', en: 'Sample Program' },
-      period: { id: '2021', en: '2021' },
-    },
-    {
-      institution: 'Sample Academy',
-      program: { id: 'Pelatihan Contoh', en: 'Sample Training' },
-      period: { id: 'Agustus 2022–Februari 2023', en: 'August 2022–February 2023' },
-    },
-  ],
-  stack: ['SampleJS', 'ExampleDB', 'TestRuntime'],
   contact: {
     email: 'sample-profile@example.com',
     linkedin: 'https://linkedin.com/in/sample-profile-test',
@@ -144,11 +131,6 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
       fullPage: true,
     })
     await page.setViewportSize({ width: 390, height: 844 })
-    const mobileEducationColumns = await page
-      .locator('.profile-education-entry')
-      .first()
-      .evaluate((entry) => getComputedStyle(entry).gridTemplateColumns.split(' ').length)
-    expect(mobileEducationColumns).toBe(1)
     await page.screenshot({
       path: testInfo.outputPath('brief-gap-profile-admin-mobile.png'),
       fullPage: true,
@@ -194,32 +176,8 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
       .getByLabel(/^(Masa kerja perusahaan|Company period) · ID$/)
       .fill(syntheticProfile.companyPeriod.id)
     await page.getByLabel(/Company period · EN/).fill(syntheticProfile.companyPeriod.en)
-    await page.getByLabel(/Full stack since/).fill(syntheticProfile.fullStackSince)
     await page.getByLabel(/Contribution · ID/).fill(syntheticProfile.contribution.id)
     await page.getByLabel(/Contribution · EN/).fill(syntheticProfile.contribution.en)
-    await page
-      .getByLabel(/Education 1 · Institution/)
-      .fill(syntheticProfile.education[0].institution)
-    await page
-      .getByLabel(/Education 1 · Program · ID/)
-      .fill(syntheticProfile.education[0].program.id)
-    await page
-      .getByLabel(/Education 1 · Program · EN/)
-      .fill(syntheticProfile.education[0].program.en)
-    await page.getByLabel(/Education 1 · Period · ID/).fill(syntheticProfile.education[0].period.id)
-    await page.getByLabel(/Education 1 · Period · EN/).fill(syntheticProfile.education[0].period.en)
-    await page
-      .getByLabel(/Education 2 · Institution/)
-      .fill(syntheticProfile.education[1].institution)
-    await page
-      .getByLabel(/Education 2 · Program · ID/)
-      .fill(syntheticProfile.education[1].program.id)
-    await page
-      .getByLabel(/Education 2 · Program · EN/)
-      .fill(syntheticProfile.education[1].program.en)
-    await page.getByLabel(/Education 2 · Period · ID/).fill(syntheticProfile.education[1].period.id)
-    await page.getByLabel(/Education 2 · Period · EN/).fill(syntheticProfile.education[1].period.en)
-    await page.getByLabel(/Current stack/).fill(syntheticProfile.stack.join(', '))
     await page.getByLabel(/Email/).fill(syntheticProfile.contact.email)
     await page.getByLabel(/LinkedIn/).fill(syntheticProfile.contact.linkedin)
     await page.getByLabel(/GitHub/).fill(syntheticProfile.contact.github)
@@ -314,7 +272,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
       .evaluateAll((elements) => elements.map((element) => element.id))
     expect(new Set(previewIds).size).toBe(previewIds.length)
     await page.getByRole('button', { name: 'EN', exact: true }).click()
-    await expect(page.getByRole('heading', { name: 'Sample Profile Owner' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Lorem Ipsum' })).toBeVisible()
     await expect(previewRegion).toHaveAttribute('lang', 'en')
     expect(await page.locator('html').getAttribute('lang')).toBe(adminDocumentLanguage)
     await expect(page).toHaveTitle('Private profile preview')
@@ -344,7 +302,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
       .evaluateAll((elements) => elements.map((element) => element.id))
     expect(new Set(englishPreviewIds).size).toBe(englishPreviewIds.length)
     await page.getByRole('button', { name: 'ID', exact: true }).click()
-    await expect(page.getByRole('heading', { name: 'Sample Profile Owner' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Lorem Ipsum' })).toBeVisible()
     const skipLink = page.getByRole('link', { name: 'Langsung ke konten' })
     await expect(skipLink).toHaveAttribute('href', '#main-content')
     await expect(page.locator('#main-content')).toHaveCount(1)
@@ -455,7 +413,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
         ])
         await expect(placeholderCards.locator('a[href]')).toHaveCount(0)
         await expect(page.locator('#work a[data-testid="home-project-link"]')).toHaveCount(0)
-        await expect(page.locator('h1')).toContainText(syntheticProfile.name)
+        await expect(page.locator('h1')).toHaveText('Lorem Ipsum')
 
         const projectsCta = page.locator('#work [data-testid="home-projects-cta"]')
         await expect(projectsCta).toHaveAttribute('href', '/id/projects')
@@ -493,12 +451,6 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     )
     const sparseProfile = {
       ...syntheticProfile,
-      education: [
-        {
-          ...syntheticProfile.education[0],
-          period: { id: '', en: '' },
-        },
-      ],
       contact: { email: '', linkedin: '', github: '' },
     }
     expect((await page.request.put(profileUrl, { data: sparseProfile })).status()).toBe(200)
@@ -577,11 +529,13 @@ const assertHomeSections = async ({
   locale,
   state,
   cvId,
+  mapId,
 }: {
   page: Page
   locale: 'id' | 'en'
   state: 'empty' | 'published'
   cvId: string | null
+  mapId: string | null
 }) => {
   const stack = page.locator('#stack')
   await expect(stack).toBeVisible()
@@ -631,6 +585,36 @@ const assertHomeSections = async ({
 
   await expect(page.locator('main')).not.toContainText('Example University')
 
+  await expect(page.locator('#home-title')).toHaveText('Lorem Ipsum')
+  await expect(page.locator('.editorial-header .editorial-wordmark')).toHaveAccessibleName(
+    'Lorem Ipsum',
+  )
+  await expect(page.locator('#about-title')).toHaveText(
+    locale === 'id' ? 'Tentang Saya' : 'About Me',
+  )
+  const aboutCopy = page.locator('.editorial-about-copy')
+  const badge = page.locator('.editorial-hero .editorial-identity-badge')
+  if (state === 'empty') {
+    await expect(aboutCopy).toContainText('Lorem ipsum dolor sit amet')
+    await expect(badge).toContainText('Lorem Ipsum · Lorem Ipsum')
+    await expect(page.locator('.editorial-role')).toHaveText('Lorem Ipsum')
+    await expect(page.locator('.editorial-intro')).toContainText('Lorem ipsum dolor sit amet')
+    await expect(aboutCopy).toContainText('Lorem Ipsum')
+  } else {
+    await expect(aboutCopy).toContainText(syntheticProfile.contribution[locale])
+    await expect(badge).toContainText('Software Engineer · Indonesia')
+  }
+  const mapImage = page.getByTestId('home-map')
+  if (mapId) await expect(mapImage).toHaveAttribute('src', `/api/media/${mapId}`)
+  else await expect(mapImage).toHaveAttribute('src', '/indonesia-map.svg')
+  const noImagePlaceholders = page
+    .locator('.editorial-home-images')
+    .getByTestId('no-image-placeholder')
+  await expect(noImagePlaceholders).toHaveCount(2)
+  await expect(noImagePlaceholders.first()).toContainText(
+    locale === 'id' ? 'Tanpa gambar' : 'No image',
+  )
+
   const currentYear = new Date().getFullYear()
   const footer = page.getByTestId('public-footer')
   await expect(footer).toBeVisible()
@@ -639,7 +623,7 @@ const assertHomeSections = async ({
   await expect(footer).toContainText(`© ${currentYear} ${footerName}`)
   const footerLogo = footer.getByTestId('footer-logo')
   await expect(footerLogo).toHaveAttribute('href', `/${locale}`)
-  await expect(footerLogo).toHaveAccessibleName(state === 'empty' ? 'ANDRI' : syntheticProfile.name)
+  await expect(footerLogo).toHaveAccessibleName('Lorem Ipsum')
   await expect(footer.getByRole('link')).toHaveCount(1)
   await expect(footer.locator('a[href="#main-content"]')).toHaveCount(0)
 
@@ -683,7 +667,6 @@ const assertHomeSections = async ({
     })
     if (cvId) await expect(cvLink).toHaveAttribute('href', `/api/media/${cvId}`)
     else await expect(cvLink).toHaveCount(0)
-    await expect(page.locator('main')).toContainText(syntheticProfile.name)
     await expect(page.locator('main')).toContainText(syntheticProfile.intro[locale])
   }
 }
@@ -692,7 +675,16 @@ test('home stack, experience, contact, and footer render in empty and published 
   browser,
 }) => {
   test.setTimeout(120_000)
-  const runMatrix = async (state: 'empty' | 'published', cvId: string | null) => {
+  const syntheticMapPng = await sharp({
+    create: { width: 120, height: 80, channels: 3, background: { r: 20, g: 40, b: 60 } },
+  })
+    .png()
+    .toBuffer()
+  const runMatrix = async (
+    state: 'empty' | 'published',
+    cvId: string | null,
+    mapId: string | null,
+  ) => {
     for (const theme of ['light', 'dark'] as const) {
       const context = await browser.newContext()
       try {
@@ -710,7 +702,7 @@ test('home stack, experience, contact, and footer render in empty and published 
               document.documentElement.classList.contains('dark'),
             )
             expect(isDark, `theme ${theme} at ${viewport.width}px`).toBe(theme === 'dark')
-            await assertHomeSections({ page, locale, state, cvId })
+            await assertHomeSections({ page, locale, state, cvId, mapId })
 
             const overflow = await page.evaluate(
               () => document.documentElement.scrollWidth > window.innerWidth,
@@ -735,6 +727,19 @@ test('home stack, experience, contact, and footer render in empty and published 
             await page.screenshot({
               path: `.tools/state/wave-21/footer-${state}-${locale}-${theme}-${viewport.width}.png`,
             })
+            if (viewport.width === 1440 || viewport.width === 390) {
+              for (const [name, locator] of [
+                ['header', page.locator('.editorial-header')],
+                ['hero', page.locator('.editorial-hero')],
+                ['map', page.locator('.editorial-map')],
+                ['hero-images', page.locator('.editorial-home-images')],
+                ['about', page.locator('#about')],
+              ] as const) {
+                await locator.screenshot({
+                  path: `.tools/state/wave-22/${name}-${state}-${locale}-${theme}-${viewport.width}.png`,
+                })
+              }
+            }
           }
         }
       } finally {
@@ -743,11 +748,14 @@ test('home stack, experience, contact, and footer render in empty and published 
     }
   }
 
-  const uploadedCv: { id: string | null } = { id: null }
+  const uploadedMedia: { cvId: string | null; mapId: string | null } = {
+    cvId: null,
+    mapId: null,
+  }
   try {
     await withPreservedProfileState(async ({ clearPublication }) => {
       await clearPublication()
-      await runMatrix('empty', null)
+      await runMatrix('empty', null, null)
 
       const authContext = await browser.newContext()
       try {
@@ -756,7 +764,7 @@ test('home stack, experience, contact, and footer render in empty and published 
           data: { email: testOwner.email, password: testOwner.password },
         })
         expect(signIn.status()).toBe(200)
-        const uploadResponse = await authPage.request.post(`${appUrl}/api/admin/media`, {
+        const uploadCvResponse = await authPage.request.post(`${appUrl}/api/admin/media`, {
           multipart: {
             kind: 'cv_pdf',
             file: {
@@ -766,15 +774,34 @@ test('home stack, experience, contact, and footer render in empty and published 
             },
           },
         })
-        expect(uploadResponse.status()).toBe(201)
-        const uploadedCvResponse = (await uploadResponse.json()) as { id?: unknown }
+        expect(uploadCvResponse.status()).toBe(201)
+        const uploadedCvResponse = (await uploadCvResponse.json()) as { id?: unknown }
         if (typeof uploadedCvResponse.id !== 'string')
-          throw new Error('Media upload did not return an identifier.')
-        uploadedCv.id = uploadedCvResponse.id
+          throw new Error('CV upload did not return an identifier.')
+        uploadedMedia.cvId = uploadedCvResponse.id
+        const uploadMapResponse = await authPage.request.post(`${appUrl}/api/admin/media`, {
+          multipart: {
+            kind: 'home_image',
+            file: {
+              name: 'synthetic-map.png',
+              mimeType: 'image/png',
+              buffer: syntheticMapPng,
+            },
+          },
+        })
+        expect(uploadMapResponse.status()).toBe(201)
+        const uploadedMapResponse = (await uploadMapResponse.json()) as { id?: unknown }
+        if (typeof uploadedMapResponse.id !== 'string')
+          throw new Error('Map upload did not return an identifier.')
+        uploadedMedia.mapId = uploadedMapResponse.id
         expect(
           (
             await authPage.request.put(profileUrl, {
-              data: { ...syntheticProfile, cvMediaId: uploadedCv.id },
+              data: {
+                ...syntheticProfile,
+                cvMediaId: uploadedMedia.cvId,
+                homeMapMediaId: uploadedMedia.mapId,
+              },
             })
           ).status(),
         ).toBe(200)
@@ -783,10 +810,13 @@ test('home stack, experience, contact, and footer render in empty and published 
         await authContext.close()
       }
 
-      await runMatrix('published', uploadedCv.id)
+      await runMatrix('published', uploadedMedia.cvId, uploadedMedia.mapId)
     })
   } finally {
-    if (uploadedCv.id) {
+    const mediaIds = [uploadedMedia.cvId, uploadedMedia.mapId].filter(
+      (id): id is string => id !== null,
+    )
+    if (mediaIds.length > 0) {
       const cleanupContext = await browser.newContext()
       try {
         const cleanupPage = await cleanupContext.newPage()
@@ -794,10 +824,99 @@ test('home stack, experience, contact, and footer render in empty and published 
           data: { email: testOwner.email, password: testOwner.password },
         })
         expect(signIn.status()).toBe(200)
-        const deletion = await cleanupPage.request.delete(
-          `${appUrl}/api/admin/media/${uploadedCv.id}`,
-        )
-        expect(deletion.ok()).toBe(true)
+        for (const mediaId of mediaIds) {
+          const deletion = await cleanupPage.request.delete(`${appUrl}/api/admin/media/${mediaId}`)
+          expect(deletion.ok()).toBe(true)
+        }
+      } finally {
+        await cleanupContext.close()
+      }
+    }
+  }
+})
+
+test('profile map uses published CMS media and keeps draft maps private', async ({ browser }) => {
+  const mapPng = await sharp({
+    create: { width: 64, height: 48, channels: 3, background: { r: 12, g: 34, b: 56 } },
+  })
+    .png()
+    .toBuffer()
+  const ownerContext = await browser.newContext()
+  const uploadedMediaIds: string[] = []
+  try {
+    const ownerPage = await ownerContext.newPage()
+    const signIn = await ownerPage.request.post(`${appUrl}/api/auth/sign-in/email`, {
+      data: { email: testOwner.email, password: testOwner.password },
+    })
+    expect(signIn.status()).toBe(200)
+    const uploadMap = async (name: string) => {
+      const response = await ownerPage.request.post(`${appUrl}/api/admin/media`, {
+        multipart: { kind: 'home_image', file: { name, mimeType: 'image/png', buffer: mapPng } },
+      })
+      expect(response.status()).toBe(201)
+      const uploaded = (await response.json()) as { id?: unknown }
+      if (typeof uploaded.id !== 'string')
+        throw new Error('Map upload did not return an identifier.')
+      uploadedMediaIds.push(uploaded.id)
+      return uploaded.id
+    }
+    const publishedMapId = await uploadMap('published-map.png')
+    const draftMapId = await uploadMap('draft-map.png')
+
+    await withPreservedProfileState(async ({ clearPublication }) => {
+      await clearPublication()
+      const publicPage = await ownerContext.newPage()
+      await publicPage.goto(`${appUrl}/id`, { waitUntil: 'networkidle' })
+      await expect(publicPage.getByTestId('home-map')).toHaveAttribute('src', '/indonesia-map.svg')
+
+      await ownerPage.goto(`${appUrl}/admin/profile`)
+      await expect(ownerPage.getByLabel(/Peta Indonesia|Indonesia map/)).toBeVisible()
+      expect(
+        (
+          await ownerPage.request.put(profileUrl, {
+            data: { ...syntheticProfile, homeMapMediaId: publishedMapId },
+          })
+        ).status(),
+      ).toBe(200)
+      expect((await ownerPage.request.post(`${profileUrl}/publish`)).status()).toBe(200)
+      await publicPage.goto(`${appUrl}/id`, { waitUntil: 'networkidle' })
+      await expect(publicPage.getByTestId('home-map')).toHaveAttribute(
+        'src',
+        `/api/media/${publishedMapId}`,
+      )
+
+      expect(
+        (
+          await ownerPage.request.put(profileUrl, {
+            data: { ...syntheticProfile, homeMapMediaId: draftMapId },
+          })
+        ).status(),
+      ).toBe(200)
+      await publicPage.goto(`${appUrl}/id`, { waitUntil: 'networkidle' })
+      await expect(publicPage.getByTestId('home-map')).toHaveAttribute(
+        'src',
+        `/api/media/${publishedMapId}`,
+      )
+
+      await ownerPage.goto(`${appUrl}/admin/profile/preview`)
+      await expect(ownerPage.getByTestId('home-map')).toHaveAttribute(
+        'src',
+        `/api/admin/media/${draftMapId}`,
+      )
+    })
+  } finally {
+    if (uploadedMediaIds.length > 0) {
+      const cleanupContext = await browser.newContext()
+      try {
+        const cleanupPage = await cleanupContext.newPage()
+        const signIn = await cleanupPage.request.post(`${appUrl}/api/auth/sign-in/email`, {
+          data: { email: testOwner.email, password: testOwner.password },
+        })
+        expect(signIn.status()).toBe(200)
+        for (const mediaId of uploadedMediaIds) {
+          const deletion = await cleanupPage.request.delete(`${appUrl}/api/admin/media/${mediaId}`)
+          expect(deletion.ok()).toBe(true)
+        }
       } finally {
         await cleanupContext.close()
       }

@@ -69,6 +69,9 @@ export const profileDrafts = pgTable('profile_drafts', {
   homeImageTwoMediaId: uuid('home_image_two_media_id').references(() => mediaAssets.id, {
     onDelete: 'restrict',
   }),
+  homeMapMediaId: uuid('home_map_media_id').references(() => mediaAssets.id, {
+    onDelete: 'restrict',
+  }),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
@@ -86,6 +89,9 @@ export const profilePublications = pgTable('profile_publications', {
     onDelete: 'restrict',
   }),
   homeImageTwoMediaId: uuid('home_image_two_media_id').references(() => mediaAssets.id, {
+    onDelete: 'restrict',
+  }),
+  homeMapMediaId: uuid('home_map_media_id').references(() => mediaAssets.id, {
     onDelete: 'restrict',
   }),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

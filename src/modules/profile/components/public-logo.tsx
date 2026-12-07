@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 
+import { m } from '../../../paraglide/messages.js'
+
 import type { ProfileContent, ProfileLocale, ProfileMediaReferences } from '../schemas'
 
 type PublicLogoProps = {
@@ -19,7 +21,7 @@ export const PublicLogo = ({
 }: PublicLogoProps) => {
   const [lightFailed, setLightFailed] = useState(false)
   const [darkFailed, setDarkFailed] = useState(false)
-  const name = profile?.logoText.trim() || profile?.name.trim() || 'ANDRI'
+  const name = profile?.logoText.trim() || m.lorem_short({}, { locale })
   const logoLightId = mediaReferences.logoLightMediaId
   const mediaUrl = (id: string) =>
     `${isPreview ? '/api/admin/media/' : '/api/media/'}${encodeURIComponent(id)}`

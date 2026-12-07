@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { NoImagePlaceholder } from '../../../components/no-image-placeholder'
 import { skipLinkClass } from '../../../lib/editorial-classes'
 import { m } from '../../../paraglide/messages.js'
 import { buildHomeProjectCards } from '../../projects/home-projects'
@@ -28,7 +29,12 @@ export const PublicHome = ({
 }) => {
   const cvMediaId = mediaReferences.cvMediaId ?? null
   const projectCards = buildHomeProjectCards(projects)
-  const homeTitle = profile?.homeDisplayTitle[locale].trim() || profile?.name.trim() || 'ANDRI'
+  const homeTitle = profile?.homeDisplayTitle[locale].trim() || m.lorem_short({}, { locale })
+  const headline = profile?.headline[locale].trim() || m.lorem_short({}, { locale })
+  const intro = profile?.intro[locale].trim() || m.lorem_long({}, { locale })
+  const role = profile?.role[locale].trim() || m.lorem_short({}, { locale })
+  const employer = profile?.employer.trim() || m.lorem_short({}, { locale })
+  const companyPeriod = profile?.companyPeriod[locale].trim() || m.lorem_short({}, { locale })
   const mediaUrl = (mediaId: string) =>
     `${isPreview ? '/api/admin/media/' : '/api/media/'}${encodeURIComponent(mediaId)}`
   const [homeImagesAvailable, setHomeImagesAvailable] = useState({ first: true, second: true })
@@ -61,6 +67,8 @@ export const PublicHome = ({
               <PublicIdentityMap
                 profile={profile}
                 locale={locale}
+                mapMediaId={mediaReferences.homeMapMediaId}
+                isPreview={isPreview}
                 className="col-start-2 row-start-1 grid content-center justify-items-center gap-[clamp(1rem,3vw,2.5rem)] max-[900px]:col-start-1 max-[900px]:row-start-1"
               />
               <div className="col-start-1 row-start-1 max-[900px]:col-start-1 max-[900px]:row-start-2">
@@ -72,35 +80,18 @@ export const PublicHome = ({
                 </h1>
                 <div className="editorial-hero-bottom flex items-end justify-between gap-8 max-[760px]:items-start max-[760px]:flex-col max-[760px]:gap-5">
                   <div>
-                    {profile?.headline[locale] && (
-                      <p className="editorial-role m-0 mb-[0.7rem] text-type-home-role font-bold tracking-editorial-heading">
-                        {profile.headline[locale]}
-                      </p>
-                    )}
-                    {profile?.intro[locale] && (
-                      <p className="editorial-intro mt-editorial-home-copy-gap mb-0 max-w-[34ch] text-type-home-intro font-editorial-medium leading-editorial-intro tracking-editorial-tight text-editorial-ink max-[420px]:text-type-home-intro-mobile">
-                        {profile.intro[locale]}
-                      </p>
-                    )}
-                    {!profile?.headline[locale] && !profile?.intro[locale] && (
-                      <p className="editorial-intro mt-editorial-home-copy-gap mb-0 max-w-[34ch] text-type-home-intro font-editorial-medium leading-editorial-intro tracking-editorial-tight text-editorial-ink max-[420px]:text-type-home-intro-mobile">
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod
-                        tempor incididunt ut labore et dolore magna aliqua.
-                      </p>
-                    )}
-                    {profile && (
-                      <>
-                        <p className="editorial-current-role mt-editorial-home-copy-gap mb-0 max-w-[57ch] text-type-editorial-current-role leading-editorial-body text-editorial-copy-soft">
-                          {m.current_role_label({}, { locale })}: {profile.role[locale]}
-                        </p>
-                        <p className="editorial-current-role mt-editorial-home-copy-gap mb-0 max-w-[57ch] text-type-editorial-current-role leading-editorial-body text-editorial-copy-soft">
-                          {m.work_employment_period(
-                            { employer: profile.employer, period: profile.companyPeriod[locale] },
-                            { locale },
-                          )}
-                        </p>
-                      </>
-                    )}
+                    <p className="editorial-role m-0 mb-[0.7rem] text-type-home-role font-bold tracking-editorial-heading">
+                      {headline}
+                    </p>
+                    <p className="editorial-intro mt-editorial-home-copy-gap mb-0 max-w-[34ch] text-type-home-intro font-editorial-medium leading-editorial-intro tracking-editorial-tight text-editorial-ink max-[420px]:text-type-home-intro-mobile">
+                      {intro}
+                    </p>
+                    <p className="editorial-current-role mt-editorial-home-copy-gap mb-0 max-w-[57ch] text-type-editorial-current-role leading-editorial-body text-editorial-copy-soft">
+                      {m.current_role_label({}, { locale })}: {role}
+                    </p>
+                    <p className="editorial-current-role mt-editorial-home-copy-gap mb-0 max-w-[57ch] text-type-editorial-current-role leading-editorial-body text-editorial-copy-soft">
+                      {m.work_employment_period({ employer, period: companyPeriod }, { locale })}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -117,12 +108,9 @@ export const PublicHome = ({
                   }
                 />
               ) : (
-                <img
-                  src="/dummy-image-grid-4.webp"
-                  alt=""
-                  aria-hidden="true"
-                  className="col-span-4 h-editorial-home-image max-h-[38rem] w-full rounded-none object-cover object-center max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
-                  loading="lazy"
+                <NoImagePlaceholder
+                  locale={locale}
+                  className="col-span-4 h-editorial-home-image max-h-[38rem] w-full max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
                 />
               )}
               {mediaReferences.homeImageTwoMediaId && homeImagesAvailable.second ? (
@@ -136,12 +124,9 @@ export const PublicHome = ({
                   }
                 />
               ) : (
-                <img
-                  src="/dummy-image-grid-8.webp"
-                  alt=""
-                  aria-hidden="true"
-                  className="col-span-8 h-editorial-home-image max-h-[38rem] w-full rounded-none object-cover object-center max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
-                  loading="lazy"
+                <NoImagePlaceholder
+                  locale={locale}
+                  className="col-span-8 h-editorial-home-image max-h-[38rem] w-full max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
                 />
               )}
             </div>
@@ -157,52 +142,24 @@ export const PublicHome = ({
               </span>
               <h2
                 id="about-title"
-                className="m-0 max-w-[8ch] text-left text-type-about-heading font-editorial-heavy leading-editorial-display tracking-editorial-about uppercase"
+                className="m-0 max-w-[9ch] text-balance text-left text-type-about-heading font-editorial-heavy leading-editorial-display tracking-editorial-about uppercase"
               >
                 {m.about_heading({}, { locale })}
               </h2>
             </div>
             <div className="editorial-about-copy ml-auto grid w-full max-w-[40rem] gap-4 text-left max-[760px]:ml-0 max-[760px]:max-w-none">
-              {profile ? (
-                <>
-                  <p className="editorial-lead m-0 mb-6 max-w-[38ch] text-type-about-lead font-editorial-medium leading-editorial-lead tracking-editorial-lead text-editorial-ink">
-                    {profile.contribution[locale]}
-                  </p>
-                  <p className="m-0 max-w-[60ch] text-type-editorial-body leading-editorial-body text-editorial-body">
-                    {m.current_role_label({}, { locale })}: {profile.role[locale]}
-                  </p>
-                  <p className="m-0 max-w-[60ch] text-type-editorial-body leading-editorial-body text-editorial-body">
-                    {m.work_employment_period(
-                      { employer: profile.employer, period: profile.companyPeriod[locale] },
-                      { locale },
-                    )}
-                  </p>
-                  {profile.intro[locale] && (
-                    <p className="m-0 max-w-[60ch] text-type-editorial-body leading-editorial-body text-editorial-body">
-                      {profile.intro[locale]}
-                    </p>
-                  )}
-                </>
-              ) : (
-                <>
-                  <p className="editorial-lead m-0 mb-6 max-w-[38ch] text-type-about-lead font-editorial-medium leading-editorial-lead tracking-editorial-lead text-editorial-ink">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
-                    incididunt ut labore et dolore magna aliqua.
-                  </p>
-                  <p className="m-0 max-w-[60ch] text-type-editorial-body leading-editorial-body text-editorial-body">
-                    Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
-                    aliquip ex ea commodo consequat.
-                  </p>
-                  <p className="m-0 max-w-[60ch] text-type-editorial-body leading-editorial-body text-editorial-body">
-                    Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-                    fugiat nulla pariatur.
-                  </p>
-                  <p className="m-0">
-                    Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia
-                    deserunt mollit anim id est laborum.
-                  </p>
-                </>
-              )}
+              <p className="editorial-lead m-0 mb-6 max-w-[38ch] text-type-about-lead font-editorial-medium leading-editorial-lead tracking-editorial-lead text-editorial-ink">
+                {profile?.contribution[locale].trim() || m.lorem_long({}, { locale })}
+              </p>
+              <p className="m-0 max-w-[60ch] text-type-editorial-body leading-editorial-body text-editorial-body">
+                {m.current_role_label({}, { locale })}: {role}
+              </p>
+              <p className="m-0 max-w-[60ch] text-type-editorial-body leading-editorial-body text-editorial-body">
+                {m.work_employment_period({ employer, period: companyPeriod }, { locale })}
+              </p>
+              <p className="m-0 max-w-[60ch] text-type-editorial-body leading-editorial-body text-editorial-body">
+                {intro}
+              </p>
             </div>
           </section>
           {!isPreview && <ProjectSection cards={projectCards} locale={locale} />}

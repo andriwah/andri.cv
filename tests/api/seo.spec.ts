@@ -160,6 +160,7 @@ const assertPrivateHtmlResponse = async (
 
 const syntheticProfile = (marker: string) => ({
   name: `Synthetic SEO ${marker}`,
+  homeDisplayTitle: { id: `Synthetic SEO ${marker}`, en: `Synthetic SEO ${marker}` },
   location: 'Example Region, Test Country',
   headline: { id: 'Software Engineer', en: 'Software Engineer' },
   intro: {
@@ -169,16 +170,7 @@ const syntheticProfile = (marker: string) => ({
   employer: 'Example Test Studio',
   role: { id: 'Software Engineer', en: 'Software Engineer' },
   companyPeriod: { id: '2024–sekarang', en: '2024–present' },
-  fullStackSince: '2025',
   contribution: { id: 'Kontribusi uji.', en: 'Synthetic test contribution.' },
-  education: [
-    {
-      institution: 'Example University',
-      program: { id: 'Program Uji', en: 'Test Program' },
-      period: { id: '2021', en: '2021' },
-    },
-  ],
-  stack: ['ExampleJS', 'TestDB'],
   contact: { email: `seo-${marker}@example.test`, linkedin: '', github: '' },
 })
 

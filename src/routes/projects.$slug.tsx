@@ -77,6 +77,7 @@ const loadPublishedProject = createServerFn({ method: 'GET' })
               logoDarkMediaId: profileResult.data.logoDarkMediaId,
               homeImageOneMediaId: profileResult.data.homeImageOneMediaId,
               homeImageTwoMediaId: profileResult.data.homeImageTwoMediaId,
+              homeMapMediaId: profileResult.data.homeMapMediaId,
             }
           : {},
       project: { ...project, body },

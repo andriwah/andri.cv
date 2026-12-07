@@ -569,16 +569,7 @@ test('CV draft stays private and becomes downloadable only through its published
     employer: 'Example Lab',
     role: { id: 'Tester', en: 'Tester' },
     companyPeriod: { id: '2024–sekarang', en: '2024–present' },
-    fullStackSince: '2025',
     contribution: { id: 'Kontribusi contoh.', en: 'Sample contribution.' },
-    education: [
-      {
-        institution: 'Example School',
-        program: { id: 'Program', en: 'Program' },
-        period: { id: '2021', en: '2021' },
-      },
-    ],
-    stack: ['ExampleJS'],
     contact: { email: '', linkedin: '', github: '' },
   }
 

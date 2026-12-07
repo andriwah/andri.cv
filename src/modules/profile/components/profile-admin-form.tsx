@@ -5,11 +5,7 @@ import { Button } from '../../../components/ui/button'
 import { m } from '../../../paraglide/messages.js'
 import { MediaPicker } from '../../media/components/media-picker'
 import { FieldErrors, ProfileTextInput } from './profile-fields'
-import {
-  ProfileEducationFields,
-  ProfileEmploymentFields,
-  ProfileStackContactFields,
-} from './profile-details-fields'
+import { ProfileContactFields, ProfileEmploymentFields } from './profile-details-fields'
 import type { ProfileEditorForm, ProfileServerFieldError } from './profile-form'
 import { getServerFieldErrors } from './profile-form'
 import { ProfileTranslationFields } from './profile-translation-fields'
@@ -125,8 +121,7 @@ export const ProfileAdminForm = ({
         </div>
         <ProfileTranslationFields {...controlProps} />
         <ProfileEmploymentFields {...controlProps} />
-        <ProfileEducationFields {...controlProps} />
-        <ProfileStackContactFields {...controlProps} />
+        <ProfileContactFields {...controlProps} />
         <MediaPicker
           kind="cv_pdf"
           value={mediaReferences.cvMediaId}

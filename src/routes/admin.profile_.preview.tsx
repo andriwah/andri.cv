@@ -38,6 +38,7 @@ const AdminProfilePreview = () => {
             logoDarkMediaId,
             homeImageOneMediaId,
             homeImageTwoMediaId,
+            homeMapMediaId,
             ...content
           } = parsed.data
           setProfile(content)
@@ -47,6 +48,7 @@ const AdminProfilePreview = () => {
             logoDarkMediaId,
             homeImageOneMediaId,
             homeImageTwoMediaId,
+            homeMapMediaId,
           })
           setStatus(null)
         }

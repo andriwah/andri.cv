@@ -1,3 +1,4 @@
+import { m } from '../../../paraglide/messages.js'
 import { countryFlagEmoji } from '../country-flag'
 import type { ProfileContent, ProfileLocale } from '../schemas'
 
@@ -10,10 +11,10 @@ export const PublicIdentityBadge = ({
   locale: ProfileLocale
   compact?: boolean
 }) => {
-  const flag = profile ? countryFlagEmoji(profile.countryFlagCode) : countryFlagEmoji('ID')
-  const identityText = profile
-    ? `${profile.publicIdentity[locale]} · ${profile.publicCountry[locale]}`
-    : 'Software Engineer · Indonesia'
+  const flag = countryFlagEmoji(profile?.countryFlagCode ?? 'ID')
+  const identity = profile?.publicIdentity[locale].trim() || m.lorem_short({}, { locale })
+  const country = profile?.publicCountry[locale].trim() || m.lorem_short({}, { locale })
+  const identityText = `${identity} · ${country}`
 
   return (
     <p
@@ -32,31 +33,41 @@ export const PublicIdentityMap = ({
   locale,
   compact = false,
   className = '',
+  mapMediaId = null,
+  isPreview = false,
 }: {
   profile: ProfileContent | null
   locale: ProfileLocale
   compact?: boolean
   className?: string
-}) => (
-  <div className={`editorial-identity-map ${className}`}>
-    <PublicIdentityBadge profile={profile} locale={locale} compact={compact} />
-    <figure
-      className={
-        compact
-          ? 'editorial-map m-0 mx-auto w-20 max-w-full justify-self-center text-editorial-accent'
-          : 'editorial-map editorial-map-home m-0 mx-auto w-full max-w-[35.5rem] justify-self-center text-editorial-accent max-[760px]:w-[min(77vw,19.5rem)] max-[760px]:max-w-[19.5rem]'
-      }
-    >
-      <img
-        src="/indonesia-map.svg"
-        alt=""
-        aria-hidden="true"
+  mapMediaId?: string | null
+  isPreview?: boolean
+}) => {
+  const mapSrc = mapMediaId
+    ? `${isPreview ? '/api/admin/media/' : '/api/media/'}${encodeURIComponent(mapMediaId)}`
+    : '/indonesia-map.svg'
+  return (
+    <div className={`editorial-identity-map ${className}`}>
+      <PublicIdentityBadge profile={profile} locale={locale} compact={compact} />
+      <figure
         className={
           compact
-            ? 'block h-6 w-full object-contain dark:invert'
-            : 'block h-auto w-full dark:invert'
+            ? 'editorial-map m-0 mx-auto w-20 max-w-full justify-self-center text-editorial-accent'
+            : 'editorial-map editorial-map-home m-0 mx-auto w-full max-w-[35.5rem] justify-self-center text-editorial-accent max-[760px]:w-[min(77vw,19.5rem)] max-[760px]:max-w-[19.5rem]'
         }
-      />
-    </figure>
-  </div>
-)
+      >
+        <img
+          data-testid="home-map"
+          src={mapSrc}
+          alt=""
+          aria-hidden="true"
+          className={
+            compact
+              ? 'block h-6 w-full object-contain dark:invert'
+              : 'block h-auto w-full dark:invert'
+          }
+        />
+      </figure>
+    </div>
+  )
+}

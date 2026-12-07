@@ -20,6 +20,7 @@ const profileMediaFields = [
   ['logoDarkMediaId', 'logo_image'],
   ['homeImageOneMediaId', 'home_image'],
   ['homeImageTwoMediaId', 'home_image'],
+  ['homeMapMediaId', 'home_image'],
 ] as const satisfies readonly (readonly [keyof ProfileMediaReferences, MediaKind])[]
 
 const parseStoredProfile = (value: unknown): ProfileContent => {
@@ -46,6 +47,7 @@ const mediaReferenceErrors = async (
       logoDarkMediaId: 'logo tema gelap',
       homeImageOneMediaId: 'gambar Home pertama',
       homeImageTwoMediaId: 'gambar Home kedua',
+      homeMapMediaId: 'peta Indonesia',
     } satisfies Record<keyof ProfileMediaReferences, string>
     return [
       {
@@ -79,6 +81,10 @@ const preserveUnsubmittedMediaReferences = (
     submitted.homeImageTwoMediaId === undefined
       ? (existing?.homeImageTwoMediaId ?? null)
       : submitted.homeImageTwoMediaId,
+  homeMapMediaId:
+    submitted.homeMapMediaId === undefined
+      ? (existing?.homeMapMediaId ?? null)
+      : submitted.homeMapMediaId,
 })
 
 const readProfileMediaReferences = (row: ProfileMediaReferences | undefined) =>
@@ -103,6 +109,7 @@ export const readProfileDraftState = async () => {
       logoDarkMediaId: profileDrafts.logoDarkMediaId,
       homeImageOneMediaId: profileDrafts.homeImageOneMediaId,
       homeImageTwoMediaId: profileDrafts.homeImageTwoMediaId,
+      homeMapMediaId: profileDrafts.homeMapMediaId,
     })
     .from(profileDrafts)
     .where(eq(profileDrafts.id, mainProfileId))
@@ -133,6 +140,7 @@ export const saveProfileDraft = async (input: unknown) => {
     logoDarkMediaId: submittedLogoDarkMediaId,
     homeImageOneMediaId: submittedHomeImageOneMediaId,
     homeImageTwoMediaId: submittedHomeImageTwoMediaId,
+    homeMapMediaId: submittedHomeMapMediaId,
     ...content
   } = parsed.data
   const submittedReferences: Partial<ProfileMediaReferences> = {
@@ -141,6 +149,7 @@ export const saveProfileDraft = async (input: unknown) => {
     logoDarkMediaId: submittedLogoDarkMediaId,
     homeImageOneMediaId: submittedHomeImageOneMediaId,
     homeImageTwoMediaId: submittedHomeImageTwoMediaId,
+    homeMapMediaId: submittedHomeMapMediaId,
   }
   return db.transaction(async (transaction) => {
     const existingRows = await transaction
@@ -150,6 +159,7 @@ export const saveProfileDraft = async (input: unknown) => {
         logoDarkMediaId: profileDrafts.logoDarkMediaId,
         homeImageOneMediaId: profileDrafts.homeImageOneMediaId,
         homeImageTwoMediaId: profileDrafts.homeImageTwoMediaId,
+        homeMapMediaId: profileDrafts.homeMapMediaId,
       })
       .from(profileDrafts)
       .where(eq(profileDrafts.id, mainProfileId))
@@ -184,6 +194,7 @@ export const publishProfile = async () =>
         logoDarkMediaId: profileDrafts.logoDarkMediaId,
         homeImageOneMediaId: profileDrafts.homeImageOneMediaId,
         homeImageTwoMediaId: profileDrafts.homeImageTwoMediaId,
+        homeMapMediaId: profileDrafts.homeMapMediaId,
       })
       .from(profileDrafts)
       .where(eq(profileDrafts.id, mainProfileId))
@@ -208,6 +219,7 @@ export const publishProfile = async () =>
       logoDarkMediaId: hasPublishedPrimaryLogo ? draftReferences.logoDarkMediaId : null,
       homeImageOneMediaId: draftReferences.homeImageOneMediaId,
       homeImageTwoMediaId: draftReferences.homeImageTwoMediaId,
+      homeMapMediaId: draftReferences.homeMapMediaId,
     }
     const errors = getProfilePublishErrors(content, publishedReferences)
     errors.push(
@@ -244,6 +256,7 @@ export const readPublishedProfileState = async () => {
       logoDarkMediaId: profilePublications.logoDarkMediaId,
       homeImageOneMediaId: profilePublications.homeImageOneMediaId,
       homeImageTwoMediaId: profilePublications.homeImageTwoMediaId,
+      homeMapMediaId: profilePublications.homeMapMediaId,
     })
     .from(profilePublications)
     .where(eq(profilePublications.id, mainProfileId))

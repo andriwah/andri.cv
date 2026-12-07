@@ -77,6 +77,7 @@ const ProfileAdminEditor = () => {
             logoDarkMediaId,
             homeImageOneMediaId,
             homeImageTwoMediaId,
+            homeMapMediaId,
             ...profile
           } = parsed.data
           setMediaReferences({
@@ -85,6 +86,7 @@ const ProfileAdminEditor = () => {
             logoDarkMediaId,
             homeImageOneMediaId,
             homeImageTwoMediaId,
+            homeMapMediaId,
           })
           setDefaultValues(profile)
           form.reset(profile)

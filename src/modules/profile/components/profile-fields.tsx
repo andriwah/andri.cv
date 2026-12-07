@@ -32,6 +32,7 @@ export const ProfileTextInput = ({
   errors,
   onChange,
   multiline = false,
+  placeholder,
 }: {
   id: string
   label: string
@@ -40,6 +41,7 @@ export const ProfileTextInput = ({
   errors: readonly unknown[]
   onChange: (value: string) => void
   multiline?: boolean
+  placeholder?: string
 }) => {
   const errorsId = `${id}-errors`
   const invalid = errors.some((error) => getErrorMessage(error) !== null)
@@ -53,6 +55,7 @@ export const ProfileTextInput = ({
           id={id}
           value={value}
           disabled={disabled}
+          placeholder={placeholder}
           rows={4}
           className="min-h-24 w-full min-w-0 resize-y rounded-sm border-editorial-rule bg-editorial-paper-raised px-3 py-2 text-editorial-ink aria-[invalid=true]:border-editorial-error"
           aria-invalid={invalid}
@@ -64,6 +67,7 @@ export const ProfileTextInput = ({
           id={id}
           value={value}
           disabled={disabled}
+          placeholder={placeholder}
           className="h-11 w-full min-w-0 rounded-sm border-editorial-rule bg-editorial-paper-raised px-3 py-2 text-editorial-ink aria-[invalid=true]:border-editorial-error"
           aria-invalid={invalid}
           aria-describedby={invalid ? errorsId : undefined}

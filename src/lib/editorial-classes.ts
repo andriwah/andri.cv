@@ -15,9 +15,6 @@ export const translationPanelClass =
 export const profileSectionFieldsClass =
   'my-4 grid grid-cols-2 gap-4 border border-editorial-rule p-5 max-[760px]:grid-cols-1 [&_legend]:px-2 [&_legend]:font-bold'
 
-export const profileEducationEntryClass =
-  'col-span-full grid grid-cols-2 gap-4 max-[760px]:grid-cols-1'
-
 export const profileFieldClass = 'grid min-w-0 gap-editorial-field-gap text-type-editorial-field'
 
 export const formStatusClass = 'min-h-6 text-editorial-status'

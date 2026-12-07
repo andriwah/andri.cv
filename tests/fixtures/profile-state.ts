@@ -7,6 +7,7 @@ type ProfileRow = {
   logo_dark_media_id: string | null
   home_image_one_media_id: string | null
   home_image_two_media_id: string | null
+  home_map_media_id: string | null
   updated_at: Date
 }
 type ProfileState = { draft: ProfileRow | null; publication: ProfileRow | null }
@@ -24,11 +25,11 @@ const createTestDatabasePool = () => {
 const readProfileState = async (pool: Pool): Promise<ProfileState> => {
   const [drafts, publications] = await Promise.all([
     pool.query<ProfileRow>(
-      'SELECT content, cv_media_id, logo_light_media_id, logo_dark_media_id, home_image_one_media_id, home_image_two_media_id, updated_at FROM profile_drafts WHERE id = $1',
+      'SELECT content, cv_media_id, logo_light_media_id, logo_dark_media_id, home_image_one_media_id, home_image_two_media_id, home_map_media_id, updated_at FROM profile_drafts WHERE id = $1',
       ['main'],
     ),
     pool.query<ProfileRow>(
-      'SELECT content, cv_media_id, logo_light_media_id, logo_dark_media_id, home_image_one_media_id, home_image_two_media_id, updated_at FROM profile_publications WHERE id = $1',
+      'SELECT content, cv_media_id, logo_light_media_id, logo_dark_media_id, home_image_one_media_id, home_image_two_media_id, home_map_media_id, updated_at FROM profile_publications WHERE id = $1',
       ['main'],
     ),
   ])
@@ -48,12 +49,12 @@ const restoreProfileRow = async (
     return
   }
   await pool.query(
-    `INSERT INTO ${table} (id, content, cv_media_id, logo_light_media_id, logo_dark_media_id, home_image_one_media_id, home_image_two_media_id, updated_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    `INSERT INTO ${table} (id, content, cv_media_id, logo_light_media_id, logo_dark_media_id, home_image_one_media_id, home_image_two_media_id, home_map_media_id, updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
      ON CONFLICT (id) DO UPDATE SET content = EXCLUDED.content, cv_media_id = EXCLUDED.cv_media_id,
      logo_light_media_id = EXCLUDED.logo_light_media_id, logo_dark_media_id = EXCLUDED.logo_dark_media_id,
      home_image_one_media_id = EXCLUDED.home_image_one_media_id, home_image_two_media_id = EXCLUDED.home_image_two_media_id,
-     updated_at = EXCLUDED.updated_at`,
+     home_map_media_id = EXCLUDED.home_map_media_id, updated_at = EXCLUDED.updated_at`,
     [
       'main',
       row.content,
@@ -62,6 +63,7 @@ const restoreProfileRow = async (
       row.logo_dark_media_id,
       row.home_image_one_media_id,
       row.home_image_two_media_id,
+      row.home_map_media_id,
       row.updated_at,
     ],
   )

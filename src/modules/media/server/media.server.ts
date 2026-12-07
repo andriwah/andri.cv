@@ -240,6 +240,7 @@ export const removeOwnerMedia = async (id: string) => {
           eq(profileDrafts.logoDarkMediaId, id),
           eq(profileDrafts.homeImageOneMediaId, id),
           eq(profileDrafts.homeImageTwoMediaId, id),
+          eq(profileDrafts.homeMapMediaId, id),
         ),
       )
       .limit(1)
@@ -254,6 +255,7 @@ export const removeOwnerMedia = async (id: string) => {
           eq(profilePublications.logoDarkMediaId, id),
           eq(profilePublications.homeImageOneMediaId, id),
           eq(profilePublications.homeImageTwoMediaId, id),
+          eq(profilePublications.homeMapMediaId, id),
         ),
       )
       .limit(1)
@@ -289,6 +291,7 @@ export const readPublicMedia = async (id: string) => {
           eq(profilePublications.logoDarkMediaId, id),
           eq(profilePublications.homeImageOneMediaId, id),
           eq(profilePublications.homeImageTwoMediaId, id),
+          eq(profilePublications.homeMapMediaId, id),
         ),
       )
       .limit(1),

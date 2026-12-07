@@ -27,6 +27,7 @@ export const ProfileTranslationFields = ({
             label={m.profile_headline_id()}
             value={field.state.value}
             disabled={disabled}
+            placeholder={m.lorem_short()}
             errors={[
               ...field.state.meta.errors,
               ...getServerFieldErrors(serverErrors, 'headline.id', 'id'),
@@ -46,6 +47,7 @@ export const ProfileTranslationFields = ({
             value={field.state.value}
             disabled={disabled}
             multiline
+            placeholder={m.lorem_long()}
             errors={[
               ...field.state.meta.errors,
               ...getServerFieldErrors(serverErrors, 'intro.id', 'id'),
@@ -64,6 +66,7 @@ export const ProfileTranslationFields = ({
             label={m.profile_role_id()}
             value={field.state.value}
             disabled={disabled}
+            placeholder={m.lorem_short()}
             errors={[
               ...field.state.meta.errors,
               ...getServerFieldErrors(serverErrors, 'role.id', 'id'),
@@ -83,6 +86,7 @@ export const ProfileTranslationFields = ({
             value={field.state.value}
             disabled={disabled}
             multiline
+            placeholder={m.lorem_long()}
             errors={[
               ...field.state.meta.errors,
               ...getServerFieldErrors(serverErrors, 'contribution.id', 'id'),
@@ -104,6 +108,7 @@ export const ProfileTranslationFields = ({
             label={m.profile_headline_en()}
             value={field.state.value}
             disabled={disabled}
+            placeholder={m.lorem_short()}
             errors={[
               ...field.state.meta.errors,
               ...getServerFieldErrors(serverErrors, 'headline.en', 'en'),
@@ -123,6 +128,7 @@ export const ProfileTranslationFields = ({
             value={field.state.value}
             disabled={disabled}
             multiline
+            placeholder={m.lorem_long()}
             errors={[
               ...field.state.meta.errors,
               ...getServerFieldErrors(serverErrors, 'intro.en', 'en'),
@@ -141,6 +147,7 @@ export const ProfileTranslationFields = ({
             label={m.profile_role_en()}
             value={field.state.value}
             disabled={disabled}
+            placeholder={m.lorem_short()}
             errors={[
               ...field.state.meta.errors,
               ...getServerFieldErrors(serverErrors, 'role.en', 'en'),
@@ -160,6 +167,7 @@ export const ProfileTranslationFields = ({
             value={field.state.value}
             disabled={disabled}
             multiline
+            placeholder={m.lorem_long()}
             errors={[
               ...field.state.meta.errors,
               ...getServerFieldErrors(serverErrors, 'contribution.en', 'en'),

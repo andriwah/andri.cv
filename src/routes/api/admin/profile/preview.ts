@@ -12,6 +12,7 @@ const stateMediaReferences = (state: Awaited<ReturnType<typeof readProfileDraftS
   logoDarkMediaId: state.logoDarkMediaId,
   homeImageOneMediaId: state.homeImageOneMediaId,
   homeImageTwoMediaId: state.homeImageTwoMediaId,
+  homeMapMediaId: state.homeMapMediaId,
 })
 
 const getProfilePreview = async ({ request }: { request: Request }) => {

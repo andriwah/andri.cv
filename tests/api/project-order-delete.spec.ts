@@ -456,13 +456,13 @@ const startIsolatedHomeServer = async () => {
       await migrate(drizzle(scratchPool), { migrationsFolder: 'drizzle' })
       const profile = emptyProfileDraft()
       profile.name = 'Synthetic profile'
+      profile.homeDisplayTitle = { id: 'Synthetic profile', en: 'Synthetic profile' }
       profile.location = 'Synthetic test location'
       profile.headline = { id: 'Profil sintetis', en: 'Synthetic profile' }
       profile.intro = { id: 'Pengenalan profil uji.', en: 'Synthetic profile introduction.' }
       profile.employer = 'Synthetic employer'
       profile.role = { id: 'Peran uji', en: 'Synthetic test role' }
       profile.companyPeriod = { id: 'Periode uji', en: 'Synthetic test period' }
-      profile.fullStackSince = '2026'
       profile.contribution = {
         id: 'Ringkasan kontribusi sintetis.',
         en: 'Synthetic contribution summary.',

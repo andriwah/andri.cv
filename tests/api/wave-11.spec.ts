@@ -39,31 +39,29 @@ test('Wave 11 unpublished fallback renders 4:8 gallery, centered badge, compact 
     expect(serverRenderedMenuButton).toBeDefined()
     expect(serverRenderedMenuButton).toMatch(/\sdisabled(?:="")?(?:\s|>)/)
 
-    await expect(page.locator('.editorial-wordmark')).toHaveText('ANDRI')
-    await expect(page.locator('#home-title')).toHaveText('ANDRI')
+    await expect(page.locator('.editorial-wordmark')).toHaveText('Lorem Ipsum')
+    await expect(page.locator('#home-title')).toHaveText('Lorem Ipsum')
     await expect(page.locator('.editorial-intro')).toContainText(
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+      'Lorem ipsum dolor sit amet, consectetur adipiscing elit',
     )
     await expect(page.locator('.editorial-hero a[href="#work"]')).toHaveCount(0)
     await expect(page.locator('.editorial-header .editorial-identity-map')).toHaveCount(0)
-    const galleryImages = page.locator('.editorial-home-images > img')
-    await expect(galleryImages).toHaveCount(2)
-    await expect(galleryImages.nth(0)).toHaveAttribute('src', '/dummy-image-grid-4.webp')
-    await expect(galleryImages.nth(1)).toHaveAttribute('src', '/dummy-image-grid-8.webp')
-    await expect(galleryImages.nth(0)).toHaveAttribute('alt', '')
-    await expect(galleryImages.nth(1)).toHaveAttribute('alt', '')
+    const galleryItems = page.locator('.editorial-home-images > *')
+    await expect(galleryItems).toHaveCount(2)
+    await expect(galleryItems.nth(0)).toHaveAttribute('data-testid', 'no-image-placeholder')
+    await expect(galleryItems.nth(1)).toHaveAttribute('data-testid', 'no-image-placeholder')
+    await expect(galleryItems.nth(0)).toContainText('Tanpa gambar')
+    await expect(galleryItems.nth(1)).toContainText('Tanpa gambar')
     await expect(page.locator('.editorial-hero .editorial-identity-badge')).toContainText(
-      'Software Engineer · Indonesia',
+      'Lorem Ipsum · Lorem Ipsum',
     )
 
-    const galleryBoxes = await page
-      .locator('.editorial-home-images > img')
-      .evaluateAll((elements) =>
-        elements.map((el) => {
-          const rect = el.getBoundingClientRect()
-          return { width: rect.width, height: rect.height }
-        }),
-      )
+    const galleryBoxes = await page.locator('.editorial-home-images > *').evaluateAll((elements) =>
+      elements.map((el) => {
+        const rect = el.getBoundingClientRect()
+        return { width: rect.width, height: rect.height }
+      }),
+    )
     expect(galleryBoxes).toHaveLength(2)
     expect(galleryBoxes[1].width).toBeGreaterThan(galleryBoxes[0].width * 1.8)
     expect(Math.abs(galleryBoxes[0].height - galleryBoxes[1].height)).toBeLessThanOrEqual(1)
