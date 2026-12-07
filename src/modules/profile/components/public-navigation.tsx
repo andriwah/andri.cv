@@ -5,6 +5,7 @@ import { Button } from '../../../components/ui/button'
 import { m } from '../../../paraglide/messages.js'
 import { ThemeToggle } from '../../theme/theme-toggle'
 import type { ProfileContent, ProfileLocale, ProfileMediaReferences } from '../schemas'
+import { PublicLogo } from './public-logo'
 
 type PublicPage = 'home' | 'projects' | 'project' | 'journal'
 
@@ -26,60 +27,6 @@ const pagePath = (page: PublicPage, locale: ProfileLocale) => {
 
 const navigationLinkClass =
   'inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-[0.86rem] text-editorial-ink-soft no-underline hover:text-editorial-accent hover:underline focus-visible:text-editorial-accent max-[900px]:w-full max-[900px]:justify-between max-[900px]:px-3 max-[900px]:py-2 max-[900px]:text-2xl max-[900px]:font-extrabold max-[900px]:tracking-tight max-[900px]:uppercase'
-
-const PublicLogo = ({
-  profile,
-  mediaReferences,
-  locale,
-  isPreview,
-}: {
-  profile: ProfileContent | null
-  mediaReferences: Partial<ProfileMediaReferences>
-  locale: ProfileLocale
-  isPreview: boolean
-}) => {
-  const [lightFailed, setLightFailed] = useState(false)
-  const [darkFailed, setDarkFailed] = useState(false)
-  const name = profile?.logoText.trim() || profile?.name.trim() || 'ANDRI'
-  const logoLightId = mediaReferences.logoLightMediaId
-  const mediaUrl = (id: string) =>
-    `${isPreview ? '/api/admin/media/' : '/api/media/'}${encodeURIComponent(id)}`
-
-  useEffect(() => {
-    setLightFailed(false)
-    setDarkFailed(false)
-  }, [mediaReferences.logoLightMediaId, mediaReferences.logoDarkMediaId])
-
-  return (
-    <a
-      className="editorial-wordmark inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-type-editorial-wordmark font-extrabold tracking-editorial-tight no-underline max-[420px]:max-w-[5.5rem] max-[420px]:truncate"
-      href={`/${locale}`}
-    >
-      {profile?.logoMode === 'image' && logoLightId && !lightFailed ? (
-        <>
-          <img
-            className="editorial-logo-light block max-h-12 max-w-40 object-contain max-[900px]:max-h-9 max-[900px]:max-w-24 dark:hidden"
-            src={mediaUrl(logoLightId)}
-            alt={name}
-            onError={() => setLightFailed(true)}
-          />
-          {mediaReferences.logoDarkMediaId && !darkFailed ? (
-            <img
-              className="editorial-logo-dark hidden max-h-12 max-w-40 object-contain max-[900px]:max-h-9 max-[900px]:max-w-24 dark:block"
-              src={mediaUrl(mediaReferences.logoDarkMediaId)}
-              alt={name}
-              onError={() => setDarkFailed(true)}
-            />
-          ) : (
-            <span className="editorial-logo-dark-fallback hidden dark:inline">{name}</span>
-          )}
-        </>
-      ) : (
-        name
-      )}
-    </a>
-  )
-}
 
 const LetsTalkPill = ({ email, locale }: { email: string | undefined; locale: ProfileLocale }) => {
   const label = m.contact_nav({}, { locale })

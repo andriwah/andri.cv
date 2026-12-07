@@ -280,6 +280,12 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     await expect(previewRegion.locator('.editorial-footer')).toHaveCount(1)
     await expect(previewRegion.locator('#experience')).toBeVisible()
     await expect(previewRegion.getByTestId('experience-kicker')).toHaveText('04')
+    const previewFooter = previewRegion.getByTestId('public-footer')
+    await expect(previewFooter).toBeVisible()
+    await expect(previewFooter).toContainText(
+      `© ${new Date().getFullYear()} ${syntheticProfile.name}`,
+    )
+    await expect(previewFooter.getByTestId('footer-logo')).toHaveAttribute('href', '/id')
     await expect(page).toHaveTitle('Preview profil privat')
     await expect(page.getByRole('button', { name: 'EN', exact: true })).toHaveAttribute(
       'aria-pressed',
@@ -328,6 +334,10 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     await expect(previewContact.getByRole('link', { name: 'Email me' })).toHaveAttribute(
       'href',
       `mailto:${syntheticProfile.contact.email}`,
+    )
+    await expect(previewFooter.getByTestId('footer-logo')).toHaveAttribute('href', '/en')
+    await expect(previewFooter).toContainText(
+      `© ${new Date().getFullYear()} ${syntheticProfile.name}`,
     )
     const englishPreviewIds = await page
       .locator('[id]')
@@ -621,6 +631,18 @@ const assertHomeSections = async ({
 
   await expect(page.locator('main')).not.toContainText('Example University')
 
+  const currentYear = new Date().getFullYear()
+  const footer = page.getByTestId('public-footer')
+  await expect(footer).toBeVisible()
+  await expect(footer).toHaveClass(/editorial-footer/)
+  const footerName = state === 'empty' ? 'Andri Wahyudi' : syntheticProfile.name
+  await expect(footer).toContainText(`© ${currentYear} ${footerName}`)
+  const footerLogo = footer.getByTestId('footer-logo')
+  await expect(footerLogo).toHaveAttribute('href', `/${locale}`)
+  await expect(footerLogo).toHaveAccessibleName(state === 'empty' ? 'ANDRI' : syntheticProfile.name)
+  await expect(footer.getByRole('link')).toHaveCount(1)
+  await expect(footer.locator('a[href="#main-content"]')).toHaveCount(0)
+
   if (state === 'empty') {
     await expect(page.locator('#contact')).toHaveCount(0)
     await expect(page.locator('main')).not.toContainText(syntheticProfile.intro[locale])
@@ -666,7 +688,7 @@ const assertHomeSections = async ({
   }
 }
 
-test('home stack, experience, and contact sections render in empty and published states without overflow across viewports and themes', async ({
+test('home stack, experience, contact, and footer render in empty and published states without overflow across viewports and themes', async ({
   browser,
 }) => {
   test.setTimeout(120_000)
@@ -709,6 +731,10 @@ test('home stack, experience, and contact sections render in empty and published
                 path: `.tools/state/wave-20/contact-published-${locale}-${theme}-${viewport.width}.png`,
               })
             }
+            await page.getByTestId('public-footer').scrollIntoViewIfNeeded()
+            await page.screenshot({
+              path: `.tools/state/wave-21/footer-${state}-${locale}-${theme}-${viewport.width}.png`,
+            })
           }
         }
       } finally {

@@ -6,6 +6,7 @@ import type { HomeProject } from '../../projects/home-projects'
 import { ProjectSection } from '../../projects/components/home-projects-section'
 
 import type { ProfileContent, ProfileLocale, ProfileMediaReferences } from '../schemas'
+import { PublicFooter } from './public-footer'
 import { PublicIdentityMap } from './public-identity-map'
 import { PublicNavigation } from './public-navigation'
 import { ExperienceSection } from './public-experience-section'
@@ -214,16 +215,12 @@ export const PublicHome = ({
             isPreview={isPreview}
           />
         </main>
-        <footer className="editorial-footer flex min-h-20 items-center justify-between text-type-editorial-label text-editorial-body">
-          <span>{profile?.name}</span>
-          <a
-            className="inline-flex min-h-11 min-w-11 items-center justify-center text-[1.2rem] text-inherit no-underline"
-            href="#main-content"
-            aria-label={m.back_to_top({}, { locale })}
-          >
-            ↑
-          </a>
-        </footer>
+        <PublicFooter
+          profile={profile}
+          locale={locale}
+          mediaReferences={mediaReferences}
+          isPreview={isPreview}
+        />
       </div>
     </div>
   )
