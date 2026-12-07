@@ -58,6 +58,10 @@ const syntheticProfile = {
   },
 }
 
+const syntheticCvPdf = Buffer.from(
+  '%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n',
+)
+
 test('anonymous and non-owner visitors cannot read or change profile drafts or previews', async ({
   playwright,
 }) => {
@@ -289,6 +293,16 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
       `mailto:${syntheticProfile.contact.email}`,
     )
     await expect(page.locator('#contact')).toHaveCount(1)
+    const previewContact = previewRegion.locator('#contact')
+    await expect(previewContact.getByTestId('contact-kicker')).toHaveText('05')
+    await expect(previewContact.locator('#contact-title span')).toHaveText([
+      'Punya ide yang ingin dibangun?',
+      'Mari kita mulai.',
+    ])
+    await expect(previewContact.getByRole('link', { name: 'Email saya' })).toHaveAttribute(
+      'href',
+      `mailto:${syntheticProfile.contact.email}`,
+    )
     const previewIds = await page
       .locator('[id]')
       .evaluateAll((elements) => elements.map((element) => element.id))
@@ -307,6 +321,14 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
       `mailto:${syntheticProfile.contact.email}`,
     )
     await expect(page.locator('#contact')).toHaveCount(1)
+    await expect(previewContact.locator('#contact-title span')).toHaveText([
+      'Have an idea worth building?',
+      "Let's start.",
+    ])
+    await expect(previewContact.getByRole('link', { name: 'Email me' })).toHaveAttribute(
+      'href',
+      `mailto:${syntheticProfile.contact.email}`,
+    )
     const englishPreviewIds = await page
       .locator('[id]')
       .evaluateAll((elements) => elements.map((element) => element.id))
@@ -544,10 +566,12 @@ const assertHomeSections = async ({
   page,
   locale,
   state,
+  cvId,
 }: {
   page: Page
   locale: 'id' | 'en'
   state: 'empty' | 'published'
+  cvId: string | null
 }) => {
   const stack = page.locator('#stack')
   await expect(stack).toBeVisible()
@@ -601,18 +625,52 @@ const assertHomeSections = async ({
     await expect(page.locator('#contact')).toHaveCount(0)
     await expect(page.locator('main')).not.toContainText(syntheticProfile.intro[locale])
   } else {
-    await expect(page.locator('#contact')).toHaveCount(1)
-    await expect(page.locator('#contact .editorial-section-label > span')).toHaveText('05')
+    const contact = page.locator('#contact')
+    await expect(contact).toHaveCount(1)
+    const contactKicker = contact.getByTestId('contact-kicker')
+    await expect(contactKicker).toHaveText('05')
+    await expect(contactKicker).not.toContainText(/CONTACT|KONTAK/)
+    const contactTitle = contact.locator('#contact-title')
+    const titleLines = contactTitle.locator('span')
+    await expect(titleLines).toHaveCount(2)
+    await expect(titleLines).toHaveText([
+      locale === 'id' ? 'Punya ide yang ingin dibangun?' : 'Have an idea worth building?',
+      locale === 'id' ? 'Mari kita mulai.' : "Let's start.",
+    ])
+    for (const index of [0, 1]) await expect(titleLines.nth(index)).toHaveClass(/block/)
+    await expect(contactTitle).toHaveCSS('font-style', 'normal')
+    await expect(contactTitle).toHaveCSS('font-weight', '850')
+    await expect(contact).toContainText(
+      locale === 'id'
+        ? 'Email adalah cara tercepat untuk menghubungi saya.'
+        : 'Email is the quickest way to reach me.',
+    )
+    await expect(
+      contact.getByRole('link', { name: locale === 'id' ? 'Email saya' : 'Email me' }),
+    ).toHaveAttribute('href', `mailto:${syntheticProfile.contact.email}`)
+    const githubLink = contact.getByRole('link', { name: 'GitHub', exact: true })
+    await expect(githubLink).toHaveAttribute('href', syntheticProfile.contact.github)
+    await expect(githubLink).toHaveAttribute('target', '_blank')
+    await expect(githubLink).toHaveAttribute('rel', 'noreferrer')
+    const linkedinLink = contact.getByRole('link', { name: 'LinkedIn', exact: true })
+    await expect(linkedinLink).toHaveAttribute('href', syntheticProfile.contact.linkedin)
+    await expect(linkedinLink).toHaveAttribute('target', '_blank')
+    await expect(linkedinLink).toHaveAttribute('rel', 'noreferrer')
+    const cvLink = contact.getByRole('link', {
+      name: locale === 'id' ? 'Unduh CV' : 'Download CV',
+    })
+    if (cvId) await expect(cvLink).toHaveAttribute('href', `/api/media/${cvId}`)
+    else await expect(cvLink).toHaveCount(0)
     await expect(page.locator('main')).toContainText(syntheticProfile.name)
     await expect(page.locator('main')).toContainText(syntheticProfile.intro[locale])
   }
 }
 
-test('home stack and experience sections render in empty and published states without overflow across viewports and themes', async ({
+test('home stack, experience, and contact sections render in empty and published states without overflow across viewports and themes', async ({
   browser,
 }) => {
   test.setTimeout(120_000)
-  const runMatrix = async (state: 'empty' | 'published') => {
+  const runMatrix = async (state: 'empty' | 'published', cvId: string | null) => {
     for (const theme of ['light', 'dark'] as const) {
       const context = await browser.newContext()
       try {
@@ -630,7 +688,7 @@ test('home stack and experience sections render in empty and published states wi
               document.documentElement.classList.contains('dark'),
             )
             expect(isDark, `theme ${theme} at ${viewport.width}px`).toBe(theme === 'dark')
-            await assertHomeSections({ page, locale, state })
+            await assertHomeSections({ page, locale, state, cvId })
 
             const overflow = await page.evaluate(
               () => document.documentElement.scrollWidth > window.innerWidth,
@@ -645,6 +703,12 @@ test('home stack and experience sections render in empty and published states wi
             await page.screenshot({
               path: `.tools/state/wave-19/experience-${state}-${locale}-${theme}-${viewport.width}.png`,
             })
+            if (state === 'published') {
+              await page.locator('#contact').scrollIntoViewIfNeeded()
+              await page.screenshot({
+                path: `.tools/state/wave-20/contact-published-${locale}-${theme}-${viewport.width}.png`,
+              })
+            }
           }
         }
       } finally {
@@ -653,25 +717,102 @@ test('home stack and experience sections render in empty and published states wi
     }
   }
 
-  await withPreservedProfileState(async ({ clearPublication }) => {
-    await clearPublication()
-    await runMatrix('empty')
+  const uploadedCv: { id: string | null } = { id: null }
+  try {
+    await withPreservedProfileState(async ({ clearPublication }) => {
+      await clearPublication()
+      await runMatrix('empty', null)
 
-    const authContext = await browser.newContext()
-    try {
-      const authPage = await authContext.newPage()
-      const signIn = await authPage.request.post(`${appUrl}/api/auth/sign-in/email`, {
-        data: { email: testOwner.email, password: testOwner.password },
-      })
-      expect(signIn.status()).toBe(200)
-      expect((await authPage.request.put(profileUrl, { data: syntheticProfile })).status()).toBe(
+      const authContext = await browser.newContext()
+      try {
+        const authPage = await authContext.newPage()
+        const signIn = await authPage.request.post(`${appUrl}/api/auth/sign-in/email`, {
+          data: { email: testOwner.email, password: testOwner.password },
+        })
+        expect(signIn.status()).toBe(200)
+        const uploadResponse = await authPage.request.post(`${appUrl}/api/admin/media`, {
+          multipart: {
+            kind: 'cv_pdf',
+            file: {
+              name: 'synthetic-cv.pdf',
+              mimeType: 'application/pdf',
+              buffer: syntheticCvPdf,
+            },
+          },
+        })
+        expect(uploadResponse.status()).toBe(201)
+        const uploadedCvResponse = (await uploadResponse.json()) as { id?: unknown }
+        if (typeof uploadedCvResponse.id !== 'string')
+          throw new Error('Media upload did not return an identifier.')
+        uploadedCv.id = uploadedCvResponse.id
+        expect(
+          (
+            await authPage.request.put(profileUrl, {
+              data: { ...syntheticProfile, cvMediaId: uploadedCv.id },
+            })
+          ).status(),
+        ).toBe(200)
+        expect((await authPage.request.post(`${profileUrl}/publish`)).status()).toBe(200)
+      } finally {
+        await authContext.close()
+      }
+
+      await runMatrix('published', uploadedCv.id)
+    })
+  } finally {
+    if (uploadedCv.id) {
+      const cleanupContext = await browser.newContext()
+      try {
+        const cleanupPage = await cleanupContext.newPage()
+        const signIn = await cleanupPage.request.post(`${appUrl}/api/auth/sign-in/email`, {
+          data: { email: testOwner.email, password: testOwner.password },
+        })
+        expect(signIn.status()).toBe(200)
+        const deletion = await cleanupPage.request.delete(
+          `${appUrl}/api/admin/media/${uploadedCv.id}`,
+        )
+        expect(deletion.ok()).toBe(true)
+      } finally {
+        await cleanupContext.close()
+      }
+    }
+  }
+})
+
+test('contact shows link-only copy without an email address', async ({ browser }) => {
+  const linksOnlyProfile = {
+    ...syntheticProfile,
+    contact: { ...syntheticProfile.contact, email: '' },
+  }
+  const ownerContext = await browser.newContext()
+  try {
+    const ownerPage = await ownerContext.newPage()
+    const signIn = await ownerPage.request.post(`${appUrl}/api/auth/sign-in/email`, {
+      data: { email: testOwner.email, password: testOwner.password },
+    })
+    expect(signIn.status()).toBe(200)
+    await withPreservedProfileState(async ({ clearPublication }) => {
+      await clearPublication()
+      expect((await ownerPage.request.put(profileUrl, { data: linksOnlyProfile })).status()).toBe(
         200,
       )
-      expect((await authPage.request.post(`${profileUrl}/publish`)).status()).toBe(200)
-    } finally {
-      await authContext.close()
-    }
-
-    await runMatrix('published')
-  })
+      expect((await ownerPage.request.post(`${profileUrl}/publish`)).status()).toBe(200)
+      const page = await ownerContext.newPage()
+      await page.goto(`${appUrl}/id`, { waitUntil: 'networkidle' })
+      const contact = page.locator('#contact')
+      await expect(contact).toHaveCount(1)
+      await expect(contact).toContainText('Hubungi saya lewat tautan di bawah.')
+      await expect(contact.getByRole('link', { name: 'Email saya' })).toHaveCount(0)
+      await expect(contact.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute(
+        'href',
+        syntheticProfile.contact.github,
+      )
+      await expect(contact.getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute(
+        'href',
+        syntheticProfile.contact.linkedin,
+      )
+    })
+  } finally {
+    await ownerContext.close()
+  }
 })

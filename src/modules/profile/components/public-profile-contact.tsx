@@ -1,6 +1,16 @@
+import { Download, Mail } from 'lucide-react'
+
 import { m } from '../../../paraglide/messages.js'
 
 import type { ProfileContent, ProfileLocale } from '../schemas'
+
+const primaryButtonClass =
+  'inline-flex min-h-11 items-center gap-2 rounded-full bg-editorial-ink px-5 text-sm font-semibold text-editorial-paper no-underline hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-editorial-accent'
+
+const secondaryButtonClass =
+  'inline-flex min-h-11 items-center gap-2 rounded-full border border-editorial-rule bg-editorial-paper px-5 text-sm font-semibold text-editorial-ink no-underline hover:border-editorial-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-editorial-accent'
+
+const iconClassName = 'h-4 w-4'
 
 export const ProfileContact = ({
   profile,
@@ -18,59 +28,78 @@ export const ProfileContact = ({
     (!profile.contact.email && !profile.contact.linkedin && !profile.contact.github && !cvMediaId)
   )
     return null
+  const cvHref = cvMediaId ? `${isPreview ? '/api/admin/media/' : '/api/media/'}${cvMediaId}` : null
   return (
     <section
-      className="editorial-contact grid grid-cols-[minmax(10rem,0.8fr)_minmax(0,1.2fr)] gap-12 py-[clamp(2rem,4vw,3.5rem)] max-[760px]:grid-cols-1 max-[760px]:gap-8"
+      className="border-y border-editorial-rule bg-editorial-paper-raised py-[clamp(4rem,8vw,7rem)] text-center"
       id="contact"
       aria-labelledby="contact-title"
     >
-      <div className="editorial-section-label mb-0 flex items-start justify-between gap-4 text-type-editorial-label tabular-nums text-editorial-accent">
-        <span>05</span>
-        <p className="m-0 font-editorial-serif text-type-editorial-program italic text-editorial-kicker">
-          {m.contact_heading({}, { locale })}
-        </p>
+      <div
+        data-testid="contact-kicker"
+        className="mb-4 text-type-editorial-label tabular-nums text-editorial-accent"
+      >
+        05
       </div>
       <h2
         id="contact-title"
-        className="col-start-2 m-0 text-type-home-section font-editorial-display leading-editorial-display tracking-editorial-display wrap-anywhere uppercase max-[760px]:col-start-1 max-[760px]:text-type-home-section-mobile"
+        className="mx-auto m-0 max-w-[24ch] text-balance text-type-about-heading font-editorial-heavy leading-editorial-display tracking-editorial-about wrap-anywhere text-editorial-ink max-[760px]:text-[clamp(2.4rem,10vw,3.5rem)]"
       >
-        {m.contact_heading({}, { locale })}
+        <span className="block">{m.contact_headline_question({}, { locale })}</span>
+        <span className="block">{m.contact_headline_action({}, { locale })}</span>
       </h2>
-      <div className="editorial-contact-links col-start-2 mt-8 grid grid-cols-2 gap-x-8 gap-y-0 max-[760px]:col-start-1 max-[760px]:mt-0 max-[760px]:grid-cols-1">
+      <p className="mx-auto mt-6 max-w-[52ch] text-type-editorial-body leading-editorial-body text-editorial-body text-pretty">
+        {profile.contact.email
+          ? m.contact_subcopy_email({}, { locale })
+          : m.contact_subcopy_links({}, { locale })}
+      </p>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
         {profile.contact.email && (
-          <a
-            className="flex min-h-16 items-center justify-between border-b border-editorial-rule font-editorial-medium text-inherit no-underline hover:text-editorial-accent hover:underline"
-            href={`mailto:${profile.contact.email}`}
-          >
-            {m.send_email({}, { locale })} <span aria-hidden="true">↗</span>
-          </a>
-        )}
-        {profile.contact.linkedin && (
-          <a
-            className="flex min-h-16 items-center justify-between border-b border-editorial-rule font-editorial-medium text-inherit no-underline hover:text-editorial-accent hover:underline"
-            href={profile.contact.linkedin}
-            target="_blank"
-            rel="noreferrer"
-          >
-            LinkedIn <span aria-hidden="true">↗</span>
+          <a className={primaryButtonClass} href={`mailto:${profile.contact.email}`}>
+            <Mail aria-hidden="true" className={iconClassName} />
+            {m.contact_email_action({}, { locale })}
           </a>
         )}
         {profile.contact.github && (
           <a
-            className="flex min-h-16 items-center justify-between border-b border-editorial-rule font-editorial-medium text-inherit no-underline hover:text-editorial-accent hover:underline"
+            className={secondaryButtonClass}
             href={profile.contact.github}
             target="_blank"
             rel="noreferrer"
           >
-            GitHub <span aria-hidden="true">↗</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className={iconClassName}
+              fill="currentColor"
+            >
+              <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+            </svg>
+            GitHub
           </a>
         )}
-        {cvMediaId && (
+        {profile.contact.linkedin && (
           <a
-            className="flex min-h-16 items-center justify-between border-b border-editorial-rule font-editorial-medium text-inherit no-underline hover:text-editorial-accent hover:underline"
-            href={isPreview ? `/api/admin/media/${cvMediaId}` : `/api/media/${cvMediaId}`}
+            className={secondaryButtonClass}
+            href={profile.contact.linkedin}
+            target="_blank"
+            rel="noreferrer"
           >
-            {m.media_download_file()} <span aria-hidden="true">↓</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className={iconClassName}
+              fill="currentColor"
+            >
+              <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z" />
+            </svg>
+            LinkedIn
+          </a>
+        )}
+        {cvHref && (
+          <a className={secondaryButtonClass} href={cvHref}>
+            <Download aria-hidden="true" className={iconClassName} />
+            {m.contact_cv_action({}, { locale })}
           </a>
         )}
       </div>
