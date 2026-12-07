@@ -12,9 +12,9 @@ Status: **siap dikerjakan coder/tukang**, 7 Desember 2026. Branch `codex/portfol
 
 ## Copy sementara
 
-- Judul:
-  - `id`: **Jejak yang saya lalui.** (provisional; boleh dikoreksi Andri sebelum integrasi)
-  - `en`: **Where I've been.**
+- Judul (final untuk slicing):
+  - `id`: **Jejak kerja.**
+  - `en`: **A record of the work.**
 - Tiga baris placeholder; jangan memakai nama perusahaan/klien nyata atau data dari gambar referensi:
   - `2024 — Sekarang` / `2024 — Present`
   - `2022 — 2024`
@@ -42,7 +42,7 @@ Status: **siap dikerjakan coder/tukang**, 7 Desember 2026. Branch `codex/portfol
 3. **`src/modules/profile/components/public-profile-contact.tsx`**
    - Ubah nomor kicker dari `04` menjadi `05`. Jangan ubah markup/link/perilaku lain.
 4. **`messages/id.json` dan `messages/en.json`**
-   - Tambah `experience_title`: `"Jejak yang saya lalui."` (ID) dan `"Where I've been."` (EN).
+   - Tambah `experience_title`: `"Jejak kerja."` (ID) dan `"A record of the work."` (EN).
    - Placeholder baris boleh hardcoded per locale di komponen (seperti item Lorem TechStack), tidak perlu key Paraglide.
    - Jangan edit `src/paraglide/` manual; jalankan `bun run typecheck`.
 5. **Tes Playwright di `tests/api/profile.spec.ts`**
@@ -68,7 +68,7 @@ Status: **siap dikerjakan coder/tukang**, 7 Desember 2026. Branch `codex/portfol
 ## Kriteria penerimaan
 
 - Section `04` tampil di Home pada state profil kosong, terbit, dan preview; kicker hanya `04` tanpa kata `Experience`/`Pengalaman`.
-- Judul satu tipografi utuh, tanpa serif italic/span; copy ID/EN sesuai di atas (provisional).
+- Judul satu tipografi utuh, tanpa serif italic/span; copy ID/EN sesuai di atas.
 - Tiga baris placeholder dengan periode di kiri pada desktop, menumpuk rapi di mobile; tidak ada horizontal overflow pada 320–1440 px, kedua tema dan bahasa.
 - Contact kini bernomor `05`; perilaku contact tidak berubah.
 - Kode mengikuti [coding standards](./coding-standards.md): named arrow function, tipe konkret, tanpa `any` manual, komponen di file sendiri (Wave 18), tanpa side effect baru.
@@ -85,7 +85,7 @@ Wajib hemat dan disiplin tooling: gunakan ./scripts/rtk untuk command shell yang
 Keputusan Andri:
 1. Section 04 Home menampilkan Experience. Urutan: 03 Tech Stack → 04 Experience → 05 Contact.
 2. Kicker hanya "04" — jangan tulis EXPERIENCE/PENGALAMAN atau "04 · EXPERIENCE".
-3. Judul mengikuti tipografi project: satu pesan utuh, font-editorial-heavy, tanpa span/serif italic. ID "Jejak yang saya lalui.", EN "Where I've been." (provisional).
+3. Judul mengikuti tipografi project: satu pesan utuh, font-editorial-heavy, tanpa span/serif italic. ID "Jejak kerja.", EN "A record of the work."
 4. Contact dipindah nomornya menjadi 05.
 5. Slicing dulu; tanpa perubahan schema/CMS/API.
 
