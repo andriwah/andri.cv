@@ -519,15 +519,16 @@ const assertStackSection = async ({
 }) => {
   const stack = page.locator('#stack')
   await expect(stack).toBeVisible()
-  await expect(stack).toContainText('03')
-  await expect(stack).toContainText(locale === 'id' ? 'KAPABILITAS TEKNIS' : 'TECHNICAL STACK')
+  const kicker = stack.getByTestId('stack-kicker')
+  await expect(kicker).toHaveText('03')
+  await expect(kicker).not.toContainText(/KAPABILITAS TEKNIS|TECHNICAL STACK/)
   const title = page.locator('#stack-title')
-  await expect(title).toContainText(
+  await expect(title).toHaveText(
     locale === 'id' ? 'Fondasi yang saya andalkan.' : 'Crafted with the right tools.',
   )
-  await expect(title.locator('span.italic')).toContainText(
-    locale === 'id' ? 'saya andalkan.' : 'the right tools.',
-  )
+  await expect(title.locator('span')).toHaveCount(0)
+  await expect(title).toHaveCSS('font-style', 'normal')
+  await expect(title).toHaveCSS('font-weight', '850')
 
   for (const [index, rowSpec] of stackRows.entries()) {
     const row = stack.locator('dl > div').nth(index)
@@ -581,7 +582,7 @@ test('section 03 tech stack renders in empty and published states without overfl
 
             await page.locator('#stack').scrollIntoViewIfNeeded()
             await page.screenshot({
-              path: `.tools/state/wave-16/stack-${state}-${locale}-${theme}-${viewport.width}.png`,
+              path: `.tools/state/wave-17/stack-${state}-${locale}-${theme}-${viewport.width}.png`,
             })
           }
         }

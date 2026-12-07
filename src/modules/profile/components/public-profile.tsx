@@ -40,21 +40,17 @@ const TechStackSection = ({ locale }: { locale: ProfileLocale }) => {
 
   return (
     <section id="stack" aria-labelledby="stack-title" className="py-[clamp(2.5rem,5vw,4.5rem)]">
-      <div className="mb-4 flex items-center gap-2 text-type-editorial-label uppercase tracking-wider">
-        <span className="tabular-nums text-editorial-accent">03</span>
-        <span aria-hidden="true" className="text-editorial-muted">
-          ·
-        </span>
-        <span className="text-editorial-kicker">{m.stack_kicker_label({}, { locale })}</span>
+      <div
+        data-testid="stack-kicker"
+        className="mb-4 text-type-editorial-label tabular-nums text-editorial-accent"
+      >
+        03
       </div>
       <h2
         id="stack-title"
         className="m-0 mb-8 text-type-about-heading font-editorial-heavy leading-editorial-display tracking-editorial-about wrap-anywhere text-editorial-ink max-[760px]:text-[clamp(2.4rem,10vw,3.5rem)]"
       >
-        {m.stack_title_lead({}, { locale })}{' '}
-        <span className="font-editorial-serif font-normal italic">
-          {m.stack_title_accent({}, { locale })}
-        </span>
+        {m.stack_title({}, { locale })}
       </h2>
       <dl className="m-0 border-b border-editorial-rule">
         {rows.map((row) => (
