@@ -6,9 +6,11 @@ import { HomeProjectCardView } from './home-project-card'
 export const ProjectSection = ({
   cards,
   locale,
+  description,
 }: {
   cards: HomeProjectCard[] | null
   locale: ProfileLocale
+  description: string
 }) => (
   <section className="py-[clamp(2rem,4vw,3.5rem)]" id="work" aria-labelledby="work-title">
     <div
@@ -32,7 +34,7 @@ export const ProjectSection = ({
           data-testid="home-project-description"
           className="m-0 w-full max-w-full font-bold leading-editorial-home-copy tracking-editorial-home-copy text-editorial-ink text-pretty"
         >
-          {m.home_projects_description({}, { locale })}
+          {description}
         </p>
       </div>
     </div>

@@ -1,8 +1,12 @@
 import { useState } from 'react'
 
+import { NoImagePlaceholder } from '../../../components/no-image-placeholder'
 import { m } from '../../../paraglide/messages.js'
 import type { ProfileLocale } from '../../profile/schemas'
 import type { HomeProjectCard } from '../home-projects'
+
+const actionLinkClass =
+  'inline-flex min-h-8 items-center rounded border border-editorial-rule px-2.5 text-xs font-medium text-editorial-ink no-underline hover:border-editorial-accent hover:text-editorial-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-editorial-accent'
 
 export const HomeProjectCardView = ({
   card,
@@ -18,10 +22,6 @@ export const HomeProjectCardView = ({
   const [failedCoverMediaId, setFailedCoverMediaId] = useState<string | null>(null)
   const publishedCoverFailed = coverMediaId !== null && failedCoverMediaId === coverMediaId
   const usePublishedCover = hasPublishedCover && !publishedCoverFailed
-  const fallbackImage = `/home-project-${String(card.position).padStart(2, '0')}.webp`
-  const imageSource = usePublishedCover
-    ? `/api/media/${encodeURIComponent(coverMediaId ?? '')}`
-    : fallbackImage
   const title =
     card.kind === 'published'
       ? card.project.title
@@ -33,30 +33,34 @@ export const HomeProjectCardView = ({
     card.kind === 'published'
       ? card.project.summary
       : m.home_projects_placeholder_summary({}, { locale })
-  const websiteLabel = m.home_project_action_website({}, { locale })
-  const githubLabel = m.home_project_action_github({}, { locale })
-  const unavailableLabel = (action: string) =>
-    m.home_project_action_unavailable({ action, project: title }, { locale })
+  const websiteUrl = card.kind === 'published' ? (card.project.websiteUrl?.trim() ?? '') : ''
+  const githubUrl = card.kind === 'published' ? (card.project.githubUrl?.trim() ?? '') : ''
+  const showWebsite = card.kind === 'published' && card.project.showWebsite && websiteUrl.length > 0
+  const showGithub = card.kind === 'published' && card.project.showGithub && githubUrl.length > 0
+  const hasActions = showWebsite || showGithub
   const cardContent = (
     <>
       <div
         data-testid="home-project-visual"
         className="relative aspect-[16/10] w-full overflow-hidden"
       >
-        <img
-          className="block h-full w-full object-cover object-center"
-          src={imageSource}
-          alt={usePublishedCover && card.kind === 'published' ? card.project.coverAlt : ''}
-          aria-hidden={usePublishedCover ? undefined : true}
-          data-image-source={usePublishedCover ? 'published-cover' : 'fallback'}
-          data-image-position={card.position}
-          width={usePublishedCover ? (coverWidth ?? undefined) : undefined}
-          height={usePublishedCover ? (coverHeight ?? undefined) : undefined}
-          loading="lazy"
-          onError={() => {
-            if (usePublishedCover && coverMediaId) setFailedCoverMediaId(coverMediaId)
-          }}
-        />
+        {usePublishedCover ? (
+          <img
+            className="block h-full w-full object-cover object-center"
+            src={`/api/media/${encodeURIComponent(coverMediaId ?? '')}`}
+            alt={card.kind === 'published' ? card.project.coverAlt : ''}
+            data-image-source="published-cover"
+            data-image-position={card.position}
+            width={coverWidth ?? undefined}
+            height={coverHeight ?? undefined}
+            loading="lazy"
+            onError={() => {
+              if (coverMediaId) setFailedCoverMediaId(coverMediaId)
+            }}
+          />
+        ) : (
+          <NoImagePlaceholder locale={locale} className="h-full w-full" />
+        )}
       </div>
       <div
         data-testid="home-project-caption"
@@ -91,27 +95,35 @@ export const HomeProjectCardView = ({
       ) : (
         cardContent
       )}
-      <div
-        data-testid="home-project-actions"
-        className="flex flex-wrap justify-end gap-2 border-b border-editorial-rule px-4 pb-3 pt-3 max-[760px]:px-3"
-      >
-        <button
-          type="button"
-          disabled
-          aria-label={unavailableLabel(websiteLabel)}
-          className="min-h-8 rounded border border-editorial-rule bg-transparent px-2.5 text-xs font-medium text-editorial-muted disabled:cursor-not-allowed disabled:opacity-60"
+      {hasActions && (
+        <div
+          data-testid="home-project-actions"
+          className="flex flex-wrap justify-end gap-2 border-b border-editorial-rule px-4 pb-3 pt-3 max-[760px]:px-3"
         >
-          {websiteLabel}
-        </button>
-        <button
-          type="button"
-          disabled
-          aria-label={unavailableLabel(githubLabel)}
-          className="min-h-8 rounded border border-editorial-rule bg-transparent px-2.5 text-xs font-medium text-editorial-muted disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {githubLabel}
-        </button>
-      </div>
+          {showWebsite && (
+            <a
+              data-testid="home-project-website"
+              className={actionLinkClass}
+              href={websiteUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {m.home_project_action_website({}, { locale })}
+            </a>
+          )}
+          {showGithub && (
+            <a
+              data-testid="home-project-github"
+              className={actionLinkClass}
+              href={githubUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {m.home_project_action_github({}, { locale })}
+            </a>
+          )}
+        </div>
+      )}
     </article>
   )
 }

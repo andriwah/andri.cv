@@ -25,6 +25,7 @@ import {
   saveProjectDraft,
 } from './project-admin-requests'
 import type {
+  LinkField,
   ProjectFormValues,
   ProjectLocale,
   ProjectServerFieldError,
@@ -171,6 +172,8 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
 
   const serverError = (locale: Locale, field: ProjectField) =>
     findServerFieldError(serverFieldErrors, locale, field)
+  const linkServerError = (field: LinkField) =>
+    serverFieldErrors.find((error) => error.field === field)?.message
   const markChanged = () => {
     setHasUnsavedChanges(true)
     setServerFieldErrors([])
@@ -246,6 +249,85 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
               />
             )}
           </form.Field>
+          <fieldset className="my-4 grid gap-4 border border-editorial-rule p-5">
+            <legend className="px-2 font-bold">{m.admin_links_heading()}</legend>
+            <form.Field name="websiteUrl">
+              {(field) => (
+                <ProjectTranslationField
+                  id="project-website-url"
+                  label={m.admin_website_url()}
+                  value={field.state.value}
+                  disabled={isSaving}
+                  help={m.admin_website_help()}
+                  errors={field.state.meta.errors}
+                  serverError={linkServerError('websiteUrl')}
+                  onChange={(value) => {
+                    field.handleChange(value)
+                    markChanged()
+                  }}
+                />
+              )}
+            </form.Field>
+            <form.Field name="githubUrl">
+              {(field) => (
+                <ProjectTranslationField
+                  id="project-github-url"
+                  label={m.admin_github_url()}
+                  value={field.state.value}
+                  disabled={isSaving}
+                  help={m.admin_github_help()}
+                  errors={field.state.meta.errors}
+                  serverError={linkServerError('githubUrl')}
+                  onChange={(value) => {
+                    field.handleChange(value)
+                    markChanged()
+                  }}
+                />
+              )}
+            </form.Field>
+            <div className="flex flex-wrap gap-6">
+              <form.Field name="showWebsite">
+                {(field) => (
+                  <Label
+                    className="inline-flex min-h-11 items-center gap-2"
+                    htmlFor="project-show-website"
+                  >
+                    <input
+                      id="project-show-website"
+                      type="checkbox"
+                      checked={field.state.value}
+                      disabled={isSaving}
+                      onChange={(event) => {
+                        field.handleChange(event.target.checked)
+                        markChanged()
+                      }}
+                    />
+                    {m.admin_show_website()}
+                  </Label>
+                )}
+              </form.Field>
+              <form.Field name="showGithub">
+                {(field) => (
+                  <Label
+                    className="inline-flex min-h-11 items-center gap-2"
+                    htmlFor="project-show-github"
+                  >
+                    <input
+                      id="project-show-github"
+                      type="checkbox"
+                      checked={field.state.value}
+                      disabled={isSaving}
+                      onChange={(event) => {
+                        field.handleChange(event.target.checked)
+                        markChanged()
+                      }}
+                    />
+                    {m.admin_show_github()}
+                  </Label>
+                )}
+              </form.Field>
+            </div>
+          </fieldset>
           <div className={`translation-grid ${translationGridClass}`}>
             {(['id', 'en'] as const).map((locale) => (
               <fieldset key={locale} className={`translation-panel ${translationPanelClass}`}>

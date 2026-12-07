@@ -2,6 +2,29 @@ import { z } from 'zod'
 
 const localeSchema = z.enum(['id', 'en'])
 
+const isHttpsUrl = (value: string) => {
+  try {
+    return new URL(value).protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+const websiteUrlSchema = z
+  .string()
+  .trim()
+  .max(300)
+  .refine((value) => value === '' || isHttpsUrl(value), 'Website harus URL https yang valid.')
+
+const githubUrlSchema = z
+  .string()
+  .trim()
+  .max(300)
+  .refine(
+    (value) => value === '' || /^https:\/\/github\.com\/[^\s]+$/i.test(value),
+    'GitHub harus URL https://github.com yang valid.',
+  )
+
 const draftMessages = {
   id: {
     title: 'Judul maksimal 120 karakter.',
@@ -108,6 +131,10 @@ const formTranslationSchema = (locale: 'id' | 'en') => {
 export const projectDraftFormSchema = z.object({
   featured: z.boolean(),
   coverMediaId: z.string().uuid().nullable(),
+  websiteUrl: websiteUrlSchema,
+  githubUrl: githubUrlSchema,
+  showWebsite: z.boolean(),
+  showGithub: z.boolean(),
   id: formTranslationSchema('id'),
   en: formTranslationSchema('en'),
 })
@@ -121,6 +148,10 @@ export const projectOrderSchema = z
 export const updateProjectSchema = z.object({
   featured: z.boolean(),
   coverMediaId: z.string().uuid().nullable().optional(),
+  websiteUrl: websiteUrlSchema.optional(),
+  githubUrl: githubUrlSchema.optional(),
+  showWebsite: z.boolean().optional(),
+  showGithub: z.boolean().optional(),
   translations: z.array(projectTranslationSchema).length(2),
 })
 
@@ -254,6 +285,9 @@ export const validateDraftTranslations = (value: unknown) => {
       success: false as const,
       status: 400 as const,
       errors: parsed.error.issues.map((issue) => {
+        const rootField = issue.path[0]
+        if (rootField === 'websiteUrl' || rootField === 'githubUrl')
+          return { locale: 'id' as const, field: rootField, message: issue.message }
         const translationIndex = issue.path[1]
         const translation =
           typeof translationIndex === 'number' &&

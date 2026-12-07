@@ -8,6 +8,10 @@ export type HomeProject = {
   coverWidth: number | null
   coverHeight: number | null
   coverAlt: string
+  websiteUrl: string | null
+  githubUrl: string | null
+  showWebsite: boolean
+  showGithub: boolean
 }
 
 export type HomeProjectCard =
@@ -15,12 +19,7 @@ export type HomeProjectCard =
   | { kind: 'placeholder'; position: number }
 
 export const selectHomeProjects = (projects: HomeProject[] | null) =>
-  projects === null
-    ? null
-    : [
-        ...projects.filter((project) => project.featured),
-        ...projects.filter((project) => !project.featured),
-      ].slice(0, 4)
+  projects === null ? null : projects.slice(0, 4)
 
 export const buildHomeProjectCards = (projects: HomeProject[] | null): HomeProjectCard[] | null => {
   const selectedProjects = selectHomeProjects(projects)

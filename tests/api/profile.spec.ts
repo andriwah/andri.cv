@@ -19,6 +19,10 @@ const ownerLogin = async (page: Page) => {
 
 const syntheticProfile = {
   name: 'Sample Profile Owner',
+  projectsDescription: {
+    id: 'Deskripsi section proyek sintetis untuk pengujian.',
+    en: 'Synthetic projects section description for testing.',
+  },
   location: 'Example City, Test Region',
   headline: {
     id: 'Software Engineer',
@@ -594,6 +598,12 @@ const assertHomeSections = async ({
   )
   const aboutCopy = page.locator('.editorial-about-copy')
   const badge = page.locator('.editorial-hero .editorial-identity-badge')
+  const projectsDescription = page.locator('[data-testid="home-project-description"]')
+  if (state === 'empty') {
+    await expect(projectsDescription).toContainText('Lorem ipsum dolor sit amet')
+  } else {
+    await expect(projectsDescription).toHaveText(syntheticProfile.projectsDescription[locale])
+  }
   if (state === 'empty') {
     await expect(aboutCopy).toContainText('Lorem ipsum dolor sit amet')
     await expect(badge).toContainText('Lorem Ipsum · Lorem Ipsum')

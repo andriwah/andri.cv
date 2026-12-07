@@ -65,6 +65,7 @@ const contactUrlSchema = (host: string) =>
 export const profileDraftSchema = z.object({
   name: z.string().max(100),
   homeDisplayTitle: homeDisplayTitleSchema,
+  projectsDescription: localeTextSchema.default({ id: '', en: '' }),
   publicIdentity: publicIdentitySchema,
   publicCountry: publicCountrySchema,
   countryFlagCode: countryFlagCodeSchema,
@@ -97,6 +98,7 @@ export const profileAdminDraftSchema = profileDraftSchema.extend({
 
 export const profileFormSchema = profileDraftSchema.extend({
   homeDisplayTitle: z.object({ id: z.string().max(64), en: z.string().max(64) }),
+  projectsDescription: z.object({ id: z.string().max(1200), en: z.string().max(1200) }),
   publicIdentity: z.object({ id: z.string().max(80), en: z.string().max(80) }),
   publicCountry: z.object({ id: z.string().max(80), en: z.string().max(80) }),
   countryFlagCode: z.enum(countryFlagCodes),
@@ -139,6 +141,7 @@ export const emptyProfileMediaReferences = (): ProfileMediaReferences => ({
 export const emptyProfileDraft = (): ProfileContent => ({
   name: '',
   homeDisplayTitle: { id: '', en: '' },
+  projectsDescription: { id: '', en: '' },
   publicIdentity: { id: 'Software Engineer', en: 'Software Engineer' },
   publicCountry: { id: 'Indonesia', en: 'Indonesia' },
   countryFlagCode: 'ID',

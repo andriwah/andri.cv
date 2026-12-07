@@ -63,6 +63,34 @@ export const ProfileHomeFields = ({
         </form.Field>
       ))}
     </div>
+    <div className={`translation-grid ${translationGridClass}`}>
+      {(['id', 'en'] as const).map((locale) => (
+        <form.Field key={locale} name={`projectsDescription.${locale}`}>
+          {(field) => (
+            <ProfileTextInput
+              id={`profile-projects-description-${locale}`}
+              label={
+                locale === 'id'
+                  ? m.profile_projects_description_id()
+                  : m.profile_projects_description_en()
+              }
+              value={field.state.value}
+              disabled={disabled}
+              multiline
+              placeholder={m.lorem_long()}
+              errors={[
+                ...field.state.meta.errors,
+                ...getServerFieldErrors(serverErrors, `projectsDescription.${locale}`, locale),
+              ]}
+              onChange={(value) => {
+                field.handleChange(value)
+                onEdit()
+              }}
+            />
+          )}
+        </form.Field>
+      ))}
+    </div>
     <div>
       <h4 className="mb-2 text-base font-semibold">{m.profile_identity_badge_heading()}</h4>
       <div className={`translation-grid ${translationGridClass}`}>

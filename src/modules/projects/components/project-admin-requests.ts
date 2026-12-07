@@ -22,6 +22,10 @@ const emptyTranslation = (): TranslationDraft => ({
 export const emptyProjectFormValues = (): ProjectFormValues => ({
   featured: false,
   coverMediaId: null,
+  websiteUrl: '',
+  githubUrl: '',
+  showWebsite: true,
+  showGithub: true,
   id: emptyTranslation(),
   en: emptyTranslation(),
 })
@@ -43,7 +47,9 @@ const parseServerFieldErrors = (value: unknown): ProjectServerFieldError[] => {
         field.field !== 'body' &&
         field.field !== 'coverAlt' &&
         field.field !== 'seoTitle' &&
-        field.field !== 'seoDescription') ||
+        field.field !== 'seoDescription' &&
+        field.field !== 'websiteUrl' &&
+        field.field !== 'githubUrl') ||
       !('message' in field) ||
       typeof field.message !== 'string'
     )
@@ -64,6 +70,14 @@ const parseProjectDraft = (value: unknown, expectedId: string) => {
     typeof value.published !== 'boolean' ||
     !('draftCoverMediaId' in value) ||
     !(typeof value.draftCoverMediaId === 'string' || value.draftCoverMediaId === null) ||
+    !('draftWebsiteUrl' in value) ||
+    !(typeof value.draftWebsiteUrl === 'string' || value.draftWebsiteUrl === null) ||
+    !('draftGithubUrl' in value) ||
+    !(typeof value.draftGithubUrl === 'string' || value.draftGithubUrl === null) ||
+    !('draftShowWebsite' in value) ||
+    typeof value.draftShowWebsite !== 'boolean' ||
+    !('draftShowGithub' in value) ||
+    typeof value.draftShowGithub !== 'boolean' ||
     !('translations' in value) ||
     !Array.isArray(value.translations)
   )
@@ -105,6 +119,10 @@ const parseProjectDraft = (value: unknown, expectedId: string) => {
     featured: value.featured,
     published: value.published,
     draftCoverMediaId: value.draftCoverMediaId,
+    draftWebsiteUrl: value.draftWebsiteUrl,
+    draftGithubUrl: value.draftGithubUrl,
+    draftShowWebsite: value.draftShowWebsite,
+    draftShowGithub: value.draftShowGithub,
     translations,
   }
 }
@@ -118,6 +136,10 @@ export const loadProjectDraft = async (projectId: string) => {
       values: {
         featured: draft.featured,
         coverMediaId: draft.draftCoverMediaId,
+        websiteUrl: draft.draftWebsiteUrl ?? '',
+        githubUrl: draft.draftGithubUrl ?? '',
+        showWebsite: draft.draftShowWebsite,
+        showGithub: draft.draftShowGithub,
         id: { ...emptyTranslation(), ...draft.translations.find((item) => item.locale === 'id') },
         en: { ...emptyTranslation(), ...draft.translations.find((item) => item.locale === 'en') },
       } satisfies ProjectFormValues,
@@ -138,6 +160,10 @@ export const saveProjectDraft = async (projectId: string, values: ProjectFormVal
       body: JSON.stringify({
         featured: values.featured,
         coverMediaId: values.coverMediaId,
+        websiteUrl: values.websiteUrl,
+        githubUrl: values.githubUrl,
+        showWebsite: values.showWebsite,
+        showGithub: values.showGithub,
         translations: [
           { locale: 'id', ...values.id },
           { locale: 'en', ...values.en },

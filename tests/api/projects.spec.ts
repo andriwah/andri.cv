@@ -741,3 +741,98 @@ test('owner can create, save, preview, and publish a project in the admin editor
     }
   }
 })
+
+test('project links validate, publish, and keep draft changes private', async ({ playwright }) => {
+  const owner = await playwright.request.newContext({ baseURL: appUrl })
+  try {
+    expect((await signIn(owner, testOwner)).status()).toBe(200)
+    const marker = randomUUID().replaceAll('-', '').slice(0, 8)
+    const createResponse = await owner.post('/api/admin/projects', { data: { featured: false } })
+    expect(createResponse.status()).toBe(201)
+    const projectId = parseId(await createResponse.json())
+    if (!projectId) throw new Error('Project API did not return an identifier.')
+    cleanupIds.push(projectId)
+    const idSlug = `links-${marker}-id`
+    const enSlug = `links-${marker}-en`
+    const translations = [
+      translation('id', idSlug, `Links ${marker}`, 'Ringkasan tautan.', 'Isi tautan Indonesia.'),
+      translation('en', enSlug, `Links ${marker}`, 'Link summary.', 'Link body in English.'),
+    ]
+    const publishedLinks = {
+      featured: false,
+      websiteUrl: 'https://example.com/work',
+      githubUrl: 'https://github.com/example/work',
+      showWebsite: true,
+      showGithub: false,
+      translations,
+    }
+    const saveResponse = await owner.put(`/api/admin/projects/${projectId}`, {
+      data: publishedLinks,
+    })
+    expect(saveResponse.status(), await saveResponse.text()).toBe(200)
+    expect(await (await owner.get(`/api/admin/projects/${projectId}`)).json()).toMatchObject({
+      draftWebsiteUrl: publishedLinks.websiteUrl,
+      draftGithubUrl: publishedLinks.githubUrl,
+      draftShowWebsite: true,
+      draftShowGithub: false,
+    })
+
+    const invalidWebsite = await owner.put(`/api/admin/projects/${projectId}`, {
+      data: { ...publishedLinks, websiteUrl: 'http://example.com/insecure' },
+    })
+    expect(invalidWebsite.status()).toBe(400)
+    expect(await invalidWebsite.json()).toMatchObject({
+      fields: expect.arrayContaining([
+        expect.objectContaining({
+          field: 'websiteUrl',
+          message: 'Website harus URL https yang valid.',
+        }),
+      ]),
+    })
+    const invalidGithub = await owner.put(`/api/admin/projects/${projectId}`, {
+      data: { ...publishedLinks, githubUrl: 'https://gitlab.com/example/work' },
+    })
+    expect(invalidGithub.status()).toBe(400)
+    expect(await invalidGithub.json()).toMatchObject({
+      fields: expect.arrayContaining([
+        expect.objectContaining({
+          field: 'githubUrl',
+          message: 'GitHub harus URL https://github.com yang valid.',
+        }),
+      ]),
+    })
+
+    expect((await owner.post(`/api/admin/projects/${projectId}/publish`)).status()).toBe(200)
+    const readPublished = async () => {
+      const list = (await (await owner.get('/api/projects/id')).json()) as Array<
+        Record<string, unknown>
+      >
+      return list.find((project) => project.id === projectId)
+    }
+    expect(await readPublished()).toMatchObject({
+      websiteUrl: publishedLinks.websiteUrl,
+      githubUrl: publishedLinks.githubUrl,
+      showWebsite: true,
+      showGithub: false,
+    })
+
+    const draftOnlyLinks = {
+      ...publishedLinks,
+      websiteUrl: 'https://example.com/draft-only',
+      githubUrl: 'https://github.com/example/draft-only',
+      showWebsite: false,
+      showGithub: true,
+    }
+    expect(
+      (await owner.put(`/api/admin/projects/${projectId}`, { data: draftOnlyLinks })).status(),
+    ).toBe(200)
+    expect(await readPublished()).toMatchObject({
+      websiteUrl: publishedLinks.websiteUrl,
+      githubUrl: publishedLinks.githubUrl,
+      showWebsite: true,
+      showGithub: false,
+    })
+  } finally {
+    await owner.dispose()
+  }
+})

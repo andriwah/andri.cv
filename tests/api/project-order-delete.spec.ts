@@ -44,6 +44,7 @@ const projectIds: string[] = []
 const mediaIds = new Set<string>()
 const screenshotRoot = resolve(process.cwd(), '.tools/state/wave-8/screenshots')
 const homeScreenshotRoot = resolve(process.cwd(), '.tools/state/wave-14/after-controls-right')
+const wave23ScreenshotRoot = resolve(process.cwd(), '.tools/state/wave-23')
 let initialProjectOrder: ProjectOrderSnapshot[] = []
 const syntheticCover = await sharp({
   create: { width: 96, height: 54, channels: 3, background: { r: 39, g: 59, b: 72 } },
@@ -124,9 +125,6 @@ const readPublishedProjects = async (context: APIRequestContext, locale: Locale)
   if (!response.ok()) throw new Error(`Could not read published projects in ${locale}.`)
   return parsePublishedProjects(await response.json())
 }
-
-const homeProjectFallbackSrc = (position: number) =>
-  `/home-project-${String(position).padStart(2, '0')}.webp`
 
 const makeTranslation = (locale: Locale, slug: string, title: string, coverAlt: string) => ({
   locale,
@@ -232,71 +230,42 @@ const assertNoHorizontalOverflow = async (page: Page, description: string) => {
   )
 }
 
-const assertDisabledProjectActions = async (card: Locator, title: string, locale: Locale) => {
-  const websiteButton = card.getByRole('button', {
-    name:
-      locale === 'id'
-        ? `Tautan Website untuk ${title} belum tersedia`
-        : `Website link for ${title} is not available yet`,
-  })
-  const githubButton = card.getByRole('button', {
-    name:
-      locale === 'id'
-        ? `Tautan GitHub untuk ${title} belum tersedia`
-        : `GitHub link for ${title} is not available yet`,
-  })
-  await expect(card.getByRole('button')).toHaveText(['Website', 'GitHub'])
-  await expect(websiteButton).toBeDisabled()
-  await expect(githubButton).toBeDisabled()
-  await expect(websiteButton).toHaveAttribute('type', 'button')
-  await expect(githubButton).toHaveAttribute('type', 'button')
-  expect(
-    await card
-      .getByRole('button')
-      .evaluateAll((buttons) => buttons.every((button) => !button.hasAttribute('href'))),
-  ).toBe(true)
+type ProjectLinkExpectation = {
+  websiteUrl: string
+  githubUrl: string
+  showWebsite: boolean
+  showGithub: boolean
 }
 
-const assertDisabledActionsForHomeCards = async (
-  cards: Locator,
-  titles: string[],
+const assertHomeProjectLinks = async (
+  card: Locator,
+  project: ProjectLinkExpectation,
   locale: Locale,
 ) => {
-  await expect(cards).toHaveCount(titles.length)
-  for (const [index, title] of titles.entries())
-    await assertDisabledProjectActions(cards.nth(index), title, locale)
-}
-
-const assertHomeCardActionAlignment = async (card: Locator, viewportWidth: number) => {
-  const geometry = await card.evaluate((element) => {
-    const caption = element.querySelector<HTMLElement>('[data-testid="home-project-caption"]')
-    const actions = element.querySelector<HTMLElement>('[data-testid="home-project-actions"]')
-    const title = caption?.querySelector<HTMLElement>('h3')
-    const summary = caption?.querySelector<HTMLElement>('p')
-    const github = actions?.querySelector<HTMLElement>('button:last-of-type')
-    if (!caption || !actions || !title || !summary || !github) return null
-    const actionStyle = getComputedStyle(actions)
-    return {
-      captionContentRight:
-        caption.getBoundingClientRect().right -
-        Number.parseFloat(getComputedStyle(caption).paddingRight),
-      captionLeft:
-        caption.getBoundingClientRect().left +
-        Number.parseFloat(getComputedStyle(caption).paddingLeft),
-      titleLeft: title.getBoundingClientRect().left,
-      summaryLeft: summary.getBoundingClientRect().left,
-      actionPaddingRight: Number.parseFloat(actionStyle.paddingRight),
-      actionContentRight:
-        actions.getBoundingClientRect().right - Number.parseFloat(actionStyle.paddingRight),
-      githubRight: github.getBoundingClientRect().right,
-    }
-  })
-  expect(geometry).not.toBeNull()
-  expect(geometry?.titleLeft).toBeCloseTo(geometry?.captionLeft ?? 0, 0)
-  expect(geometry?.summaryLeft).toBeCloseTo(geometry?.captionLeft ?? 0, 0)
-  expect(geometry?.githubRight).toBeCloseTo(geometry?.actionContentRight ?? 0, 0)
-  expect(geometry?.actionContentRight).toBeCloseTo(geometry?.captionContentRight ?? 0, 0)
-  expect(geometry?.actionPaddingRight).toBe(viewportWidth <= 760 ? 12 : 16)
+  const websiteVisible = Boolean(project.showWebsite && project.websiteUrl)
+  const githubVisible = Boolean(project.showGithub && project.githubUrl)
+  const actions = card.getByTestId('home-project-actions')
+  await expect(actions).toHaveCount(websiteVisible || githubVisible ? 1 : 0)
+  const website = card.getByTestId('home-project-website')
+  const github = card.getByTestId('home-project-github')
+  if (websiteVisible) {
+    await expect(website).toHaveAttribute('href', project.websiteUrl)
+    await expect(website).toHaveAttribute('target', '_blank')
+    await expect(website).toHaveAttribute('rel', 'noreferrer')
+    await expect(website).toHaveText('Website')
+  } else {
+    await expect(website).toHaveCount(0)
+  }
+  if (githubVisible) {
+    await expect(github).toHaveAttribute('href', project.githubUrl)
+    await expect(github).toHaveAttribute('target', '_blank')
+    await expect(github).toHaveAttribute('rel', 'noreferrer')
+    await expect(github).toHaveText('GitHub')
+  } else {
+    await expect(github).toHaveCount(0)
+  }
+  await expect(card.getByRole('button')).toHaveCount(0)
+  void locale
 }
 
 const tabToAccessibleButton = async (
@@ -552,11 +521,53 @@ const startIsolatedHomeServer = async () => {
                   summaries: Record<Locale, string>
                   slugs: Record<Locale, string>
                   coverMediaId: string | null
+                  websiteUrl: string
+                  githubUrl: string
+                  showWebsite: boolean
+                  showGithub: boolean
                 }> = []
+                const linkVariants = [
+                  {
+                    websiteUrl: 'https://example.com/one',
+                    githubUrl: 'https://github.com/example/one',
+                    showWebsite: true,
+                    showGithub: true,
+                  },
+                  {
+                    websiteUrl: 'https://example.com/two',
+                    githubUrl: '',
+                    showWebsite: true,
+                    showGithub: true,
+                  },
+                  {
+                    websiteUrl: '',
+                    githubUrl: 'https://github.com/example/three',
+                    showWebsite: true,
+                    showGithub: false,
+                  },
+                  {
+                    websiteUrl: 'https://example.com/four',
+                    githubUrl: 'https://github.com/example/four',
+                    showWebsite: false,
+                    showGithub: false,
+                  },
+                  {
+                    websiteUrl: 'https://example.com/five',
+                    githubUrl: 'https://github.com/example/five',
+                    showWebsite: true,
+                    showGithub: true,
+                  },
+                ] as const
                 for (let index = 0; index < count; index += 1) {
                   const id = randomUUID()
                   const featured = index === 1 || index === 3
                   const number = String(index + 1).padStart(2, '0')
+                  const links = linkVariants[index] ?? {
+                    websiteUrl: '',
+                    githubUrl: '',
+                    showWebsite: true,
+                    showGithub: true,
+                  }
                   const titles = {
                     id: `Proyek sintetis ${number}`,
                     en: `Synthetic project ${number}`,
@@ -570,13 +581,22 @@ const startIsolatedHomeServer = async () => {
                     en: `wave14-${token}-en-${index + 1}`,
                   }
                   await seedPool.query(
-                    `INSERT INTO projects (id, featured, published_featured, published_cover_media_id, sort_order, published_sort_order, published, published_at)
-                     VALUES ($1, $2, $3, $4, $5, $5, true, now())`,
+                    `INSERT INTO projects (
+                       id, featured, published_featured, published_cover_media_id,
+                       draft_website_url, published_website_url, draft_github_url, published_github_url,
+                       draft_show_website, published_show_website, draft_show_github, published_show_github,
+                       sort_order, published_sort_order, published, published_at
+                     )
+                     VALUES ($1, $2, $3, $4, $5, $5, $6, $6, $7, $7, $8, $8, $9, $9, true, now())`,
                     [
                       id,
                       index === 0 ? true : featured,
                       featured,
                       index === 0 ? publishedCoverMediaId : null,
+                      links.websiteUrl,
+                      links.githubUrl,
+                      links.showWebsite,
+                      links.showGithub,
                       index + 1,
                     ],
                   )
@@ -625,6 +645,10 @@ const startIsolatedHomeServer = async () => {
                     summaries,
                     slugs,
                     coverMediaId: index === 0 ? publishedCoverMediaId : null,
+                    websiteUrl: links.websiteUrl,
+                    githubUrl: links.githubUrl,
+                    showWebsite: links.showWebsite,
+                    showGithub: links.showGithub,
                   })
                 }
 
@@ -744,68 +768,33 @@ test.afterAll(async ({ playwright }) => {
   if (cleanupError) throw cleanupError
 })
 
-test('home selection prioritizes published featured projects and caps the result at four', () => {
+test('home selection follows CMS order and caps the result at four', () => {
+  const project = (id: string, featured = false) => ({
+    id,
+    featured,
+    title: id.toUpperCase(),
+    summary: '',
+    slug: id,
+    coverMediaId: null,
+    coverWidth: null,
+    coverHeight: null,
+    coverAlt: '',
+    websiteUrl: null,
+    githubUrl: null,
+    showWebsite: true,
+    showGithub: true,
+  })
+  const projects = [
+    project('a'),
+    project('b', true),
+    project('c'),
+    project('d', true),
+    project('e', true),
+  ]
   expect(selectHomeProjects(null)).toBeNull()
   expect(selectHomeProjects([])).toEqual([])
-  const projects = [
-    {
-      id: 'a',
-      featured: false,
-      title: 'A',
-      summary: '',
-      slug: 'a',
-      coverMediaId: null,
-      coverWidth: null,
-      coverHeight: null,
-      coverAlt: '',
-    },
-    {
-      id: 'b',
-      featured: true,
-      title: 'B',
-      summary: '',
-      slug: 'b',
-      coverMediaId: null,
-      coverWidth: null,
-      coverHeight: null,
-      coverAlt: '',
-    },
-    {
-      id: 'c',
-      featured: false,
-      title: 'C',
-      summary: '',
-      slug: 'c',
-      coverMediaId: null,
-      coverWidth: null,
-      coverHeight: null,
-      coverAlt: '',
-    },
-    {
-      id: 'd',
-      featured: true,
-      title: 'D',
-      summary: '',
-      slug: 'd',
-      coverMediaId: null,
-      coverWidth: null,
-      coverHeight: null,
-      coverAlt: '',
-    },
-    {
-      id: 'e',
-      featured: true,
-      title: 'E',
-      summary: '',
-      slug: 'e',
-      coverMediaId: null,
-      coverWidth: null,
-      coverHeight: null,
-      coverAlt: '',
-    },
-  ]
-  expect(selectHomeProjects(projects)?.map((project) => project.id)).toEqual(['b', 'd', 'e', 'a'])
-  expect(selectHomeProjects(projects)?.map((project) => project.id)).toHaveLength(4)
+  expect(selectHomeProjects(projects)?.map((item) => item.id)).toEqual(['a', 'b', 'c', 'd'])
+  expect(selectHomeProjects(projects)?.map((item) => item.id)).toHaveLength(4)
   expect(buildHomeProjectCards(null)).toBeNull()
   expect(buildHomeProjectCards([])).toEqual([
     { kind: 'placeholder', position: 1 },
@@ -866,17 +855,11 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
         ),
       ).toHaveCount(4)
       await expect(homeSection.locator('[data-testid="home-project-visual"]')).toHaveCount(4)
-      const fallbackImages = homeSection.locator('img[data-image-source="fallback"]')
-      await expect(fallbackImages).toHaveCount(4)
-      expect(
-        await fallbackImages.evaluateAll((images) =>
-          images.map((image) => ({
-            src: image.getAttribute('src'),
-            alt: image.getAttribute('alt'),
-          })),
-        ),
-      ).toEqual(
-        [1, 2, 3, 4].map((position) => ({ src: homeProjectFallbackSrc(position), alt: '' })),
+      await expect(homeSection.locator('img')).toHaveCount(0)
+      const emptyPlaceholders = homeSection.getByTestId('no-image-placeholder')
+      await expect(emptyPlaceholders).toHaveCount(4)
+      await expect(emptyPlaceholders.first()).toContainText(
+        locale === 'id' ? 'Tanpa gambar' : 'No image',
       )
       await expect(homeSection.locator('article h3')).toHaveText([
         'Lorem Ipsum 01',
@@ -893,14 +876,11 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
       const emptyCards = homeSection.locator(
         'article[data-testid="home-project-card"][data-project-kind="placeholder"]',
       )
-      for (const [index, title] of [
-        'Lorem Ipsum 01',
-        'Lorem Ipsum 02',
-        'Lorem Ipsum 03',
-        'Lorem Ipsum 04',
-      ].entries()) {
-        const card = emptyCards.nth(index)
-        await assertDisabledProjectActions(card, title, locale)
+      for (const card of await emptyCards.all()) {
+        await expect(card.locator('[data-testid="home-project-actions"]')).toHaveCount(0)
+        await expect(card.locator('a[data-testid="home-project-link"]')).toHaveCount(0)
+        await expect(card.getByRole('link')).toHaveCount(0)
+        await expect(card.getByRole('button')).toHaveCount(0)
       }
       await expect(homeSection).toContainText('Lorem ipsum dolor sit amet')
       await expect(homeSection.locator('[data-testid="home-projects-cta"]')).toHaveAttribute(
@@ -1011,6 +991,7 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
 
   try {
     await mkdir(homeScreenshotRoot, { recursive: true })
+    await mkdir(wave23ScreenshotRoot, { recursive: true })
     const emptyFixture = await isolatedServer.seedPublishedProjects(0)
     expect(
       (
@@ -1029,22 +1010,9 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
         })
         expect(await page.evaluate(() => document.fonts.check('200px "Bebas Neue"'))).toBe(true)
         await expect(homeCards).toHaveCount(4)
-        const fallbackImages = page.locator('#work img[data-image-source="fallback"]')
         await expect(page.locator('#work [data-testid="home-project-visual"]')).toHaveCount(4)
-        await expect(fallbackImages).toHaveCount(4)
-        expect(
-          await fallbackImages.evaluateAll((images) =>
-            images.map((image) => ({
-              src: image.getAttribute('src'),
-              alt: image.getAttribute('alt'),
-            })),
-          ),
-        ).toEqual(
-          [1, 2, 3, 4].map((position) => ({
-            src: homeProjectFallbackSrc(position),
-            alt: '',
-          })),
-        )
+        await expect(page.locator('#work img')).toHaveCount(0)
+        await expect(page.locator('#work').getByTestId('no-image-placeholder')).toHaveCount(4)
         await expect(page.locator('#work [data-testid="home-project-section-number"]')).toHaveText(
           '02',
         )
@@ -1063,22 +1031,10 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
           'Lorem ipsum',
           'Lorem ipsum',
         ])
-        for (const image of await fallbackImages.all()) {
-          await image.scrollIntoViewIfNeeded()
-          await expect
-            .poll(() =>
-              image.evaluate(
-                (element) =>
-                  element instanceof HTMLImageElement &&
-                  element.complete &&
-                  element.naturalWidth > 0,
-              ),
-            )
-            .toBe(true)
-        }
         for (const width of [1440, 768, 625, 390, 320]) {
           const height = width < 500 ? 844 : width < 800 ? 1024 : 900
           await page.setViewportSize({ width, height })
+          await page.evaluate(() => window.scrollTo(0, 0))
           await assertNoHorizontalOverflow(page, `${locale} empty Home at ${width}px`)
           const columnCount = await page
             .locator('[data-testid="home-project-grid"]')
@@ -1158,26 +1114,26 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
           expect(projectDescription?.y).toBeGreaterThanOrEqual(
             (projectHeadingBounds?.y ?? 0) + (projectHeadingBounds?.height ?? 0),
           )
-          const descriptionToGridGap =
-            (projectGridBounds?.y ?? 0) -
-            ((projectDescription?.y ?? 0) + (projectDescription?.height ?? 0))
+          const descriptionToGridGap = await page.locator('#work').evaluate((section) => {
+            const description = section.querySelector<HTMLElement>(
+              '[data-testid="home-project-description"]',
+            )
+            const grid = section.querySelector<HTMLElement>('[data-testid="home-project-grid"]')
+            if (!description || !grid) return null
+            return grid.getBoundingClientRect().top - description.getBoundingClientRect().bottom
+          })
           expect(projectDescription?.height).toBeLessThan(width > 1100 ? 120 : 220)
-          expect(Math.round(descriptionToGridGap)).toBe(16)
+          expect(descriptionToGridGap).not.toBeNull()
+          expect(Math.round(descriptionToGridGap ?? -1)).toBe(16)
           const firstCard = page.locator('#work [data-testid="home-project-card"]').first()
           const cardTitleBounds = await firstCard.locator('h3').boundingBox()
           const cardSummaryBounds = await firstCard.locator('p').boundingBox()
-          const cardActionsBounds = await firstCard
-            .locator('[data-testid="home-project-actions"]')
-            .boundingBox()
           expect(cardTitleBounds).not.toBeNull()
           expect(cardSummaryBounds).not.toBeNull()
-          expect(cardActionsBounds).not.toBeNull()
           expect(cardSummaryBounds?.y).toBeGreaterThanOrEqual(
             (cardTitleBounds?.y ?? 0) + (cardTitleBounds?.height ?? 0),
           )
-          expect(cardActionsBounds?.y).toBeGreaterThanOrEqual(
-            (cardSummaryBounds?.y ?? 0) + (cardSummaryBounds?.height ?? 0),
-          )
+          await expect(firstCard.locator('[data-testid="home-project-actions"]')).toHaveCount(0)
           const cardTextSizes = await firstCard.evaluate((card) => {
             const title = card.querySelector('h3')
             const summary = card.querySelector('p')
@@ -1189,9 +1145,6 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
           })
           expect(cardTextSizes?.title).toBeGreaterThanOrEqual(20)
           expect(cardTextSizes?.summary).toBeGreaterThanOrEqual(16)
-          if (width === 1440 || width === 390)
-            for (const card of await homeCards.all())
-              await assertHomeCardActionAlignment(card, width)
           if (width === 625) {
             const descriptionStyle = await page
               .locator('#work [data-testid="home-project-description"]')
@@ -1209,7 +1162,7 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
             expect(descriptionStyle.margin).toBe('0px')
             expect(descriptionStyle.padding).toBe('0px')
             expect(descriptionStyle.flexBasis).toBe('auto')
-            expect(Math.round(descriptionToGridGap)).toBe(16)
+            expect(Math.round(descriptionToGridGap ?? -1)).toBe(16)
           }
           const ctaBounds = await page.locator('[data-testid="home-projects-cta"]').boundingBox()
           expect(ctaBounds).not.toBeNull()
@@ -1223,12 +1176,12 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
             const firstVisual = await page
               .locator('[data-testid="home-project-card"]')
               .nth(0)
-              .locator('img')
+              .locator('[data-testid="home-project-visual"]')
               .boundingBox()
             const secondVisual = await page
               .locator('[data-testid="home-project-card"]')
               .nth(1)
-              .locator('img')
+              .locator('[data-testid="home-project-visual"]')
               .boundingBox()
             expect(firstVisual?.height).toBe(secondVisual?.height)
           }
@@ -1256,6 +1209,10 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
           await page.locator('#work').screenshot({
             path: resolve(homeScreenshotRoot, `empty-${locale}-${theme}-${width}.png`),
           })
+          if (width === 1440 || width === 768 || width === 390 || width === 320)
+            await page.locator('#work').screenshot({
+              path: resolve(wave23ScreenshotRoot, `projects-empty-${locale}-${theme}-${width}.png`),
+            })
         }
       }
     }
@@ -1270,10 +1227,7 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
       ).toBe(404)
       for (const locale of ['id', 'en'] as const) {
         await page.goto(`${isolatedServer.origin}/${locale}`)
-        const expectedProjects = [
-          ...seededProjects.filter((project) => project.featured),
-          ...seededProjects.filter((project) => !project.featured),
-        ]
+        const expectedProjects = seededProjects
         await expect(homeCards).toHaveCount(4)
         await expect(
           page.locator('#work [data-testid="home-project-card"][data-project-kind="published"]'),
@@ -1300,14 +1254,11 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
         await expect(page.locator('#work [data-testid="home-project-caption"] p')).toHaveText(
           expectedSummaries,
         )
-        await assertDisabledActionsForHomeCards(homeCards, expectedTitles, locale)
         for (const [index, project] of expectedProjects.entries()) {
-          const cardImage = page
-            .locator('#work [data-testid="home-project-card"]')
-            .nth(index)
-            .locator('img')
-          await expect(cardImage).toHaveAttribute('data-image-position', String(index + 1))
+          const card = homeCards.nth(index)
+          const cardImage = card.locator('img')
           if (project.coverMediaId) {
+            await expect(cardImage).toHaveAttribute('data-image-position', String(index + 1))
             await expect(cardImage).toHaveAttribute('data-image-source', 'published-cover')
             await expect(cardImage).toHaveAttribute('src', `/api/media/${project.coverMediaId}`)
             await expect(cardImage).toHaveAttribute(
@@ -1330,10 +1281,15 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
             expect(mediaResponse.status()).toBe(200)
             expect(mediaResponse.headers()['content-type']).toBe('image/png')
           } else {
-            await expect(cardImage).toHaveAttribute('data-image-source', 'fallback')
-            await expect(cardImage).toHaveAttribute('src', homeProjectFallbackSrc(index + 1))
-            await expect(cardImage).toHaveAttribute('alt', '')
+            await expect(cardImage).toHaveCount(0)
+            await expect(card.getByTestId('no-image-placeholder')).toHaveCount(1)
           }
+          await assertHomeProjectLinks(card, project, locale)
+        }
+        for (let index = count; index < 4; index += 1) {
+          const card = homeCards.nth(index)
+          await expect(card.locator('[data-testid="home-project-actions"]')).toHaveCount(0)
+          await expect(card.getByRole('link')).toHaveCount(0)
         }
         await expect(page.locator('#work')).not.toContainText('Draft only')
         await expect(page.locator('#work')).not.toContainText('Unpublished draft summary')
@@ -1346,10 +1302,7 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
     expect(
       (await page.request.get(`${isolatedServer.origin}/api/media/${draftCoverMediaId}`)).status(),
     ).toBe(404)
-    const featuredFirstProjects = [
-      ...seededProjects.filter((project) => project.featured),
-      ...seededProjects.filter((project) => !project.featured),
-    ].slice(0, 4)
+    const homeProjects = seededProjects.slice(0, 4)
     for (const locale of ['id', 'en'] as const) {
       await page.emulateMedia({ colorScheme: 'light' })
       await page.goto(`${isolatedServer.origin}/${locale}`)
@@ -1364,24 +1317,22 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
         ),
       ).toHaveCount(0)
       await expect(page.locator('#work [data-testid="home-project-visual"]')).toHaveCount(4)
-      await expect(page.locator('#work img')).toHaveCount(4)
-      for (const [index, project] of featuredFirstProjects.entries()) {
-        const cardImage = page
-          .locator('#work [data-testid="home-project-card"]')
-          .nth(index)
-          .locator('img')
-        await expect(cardImage).toHaveAttribute('data-image-position', String(index + 1))
-        await expect(cardImage).toHaveAttribute(
-          'data-image-source',
-          project.coverMediaId ? 'published-cover' : 'fallback',
-        )
-        if (project.coverMediaId)
+      await expect(page.locator('#work img')).toHaveCount(1)
+      for (const [index, project] of homeProjects.entries()) {
+        const card = homeCards.nth(index)
+        const cardImage = card.locator('img')
+        if (project.coverMediaId) {
+          await expect(cardImage).toHaveAttribute('data-image-position', String(index + 1))
+          await expect(cardImage).toHaveAttribute('data-image-source', 'published-cover')
           await expect(cardImage).toHaveAttribute('src', `/api/media/${project.coverMediaId}`)
-        else await expect(cardImage).toHaveAttribute('src', homeProjectFallbackSrc(index + 1))
+        } else {
+          await expect(cardImage).toHaveCount(0)
+          await expect(card.getByTestId('no-image-placeholder')).toHaveCount(1)
+        }
+        await assertHomeProjectLinks(card, project, locale)
       }
-      const featuredTitles = featuredFirstProjects.map((project) => project.titles[locale])
-      await expect(homeCards.locator('h3')).toHaveText(featuredTitles)
-      await assertDisabledActionsForHomeCards(homeCards, featuredTitles, locale)
+      const homeTitles = homeProjects.map((project) => project.titles[locale])
+      await expect(homeCards.locator('h3')).toHaveText(homeTitles)
       await page.setViewportSize({ width: 1440, height: 900 })
       const firstCard = page.locator('#work [data-testid="home-project-card"]').nth(0)
       const firstTitle = await firstCard
@@ -1409,13 +1360,13 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
         links.map((link) => link.getAttribute('href')),
       )
       expect(hrefs).toEqual(
-        featuredFirstProjects.map((project) => `/${locale}/projects/${project.slugs[locale]}`),
+        homeProjects.map((project) => `/${locale}/projects/${project.slugs[locale]}`),
       )
       for (const [index, href] of hrefs.entries()) {
         if (!href) throw new Error('Published Home project card is missing its detail href.')
         const detailResponse = await page.request.get(`${isolatedServer.origin}${href}`)
         expect(detailResponse.status()).toBe(200)
-        expect(await detailResponse.text()).toContain(featuredFirstProjects[index]?.titles[locale])
+        expect(await detailResponse.text()).toContain(homeProjects[index]?.titles[locale])
       }
 
       const firstPublishedCard = cardLinks.first()
@@ -1452,13 +1403,25 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
       await page.locator('#work').screenshot({
         path: resolve(homeScreenshotRoot, `published-${locale}-dark-390.png`),
       })
+      for (const theme of ['light', 'dark'] as const) {
+        await setTheme(theme)
+        for (const width of [1440, 768, 390, 320]) {
+          await page.setViewportSize({ width, height: width < 500 ? 844 : 900 })
+          await page.locator('#work').screenshot({
+            path: resolve(
+              wave23ScreenshotRoot,
+              `projects-published-${locale}-${theme}-${width}.png`,
+            ),
+          })
+        }
+      }
     }
   } finally {
     await isolatedServer.cleanup()
   }
 })
 
-test('owner stages and applies a stable bilingual order without exposing featured drafts', async ({
+test('owner stages and applies a stable bilingual CMS order without exposing drafts', async ({
   playwright,
   page,
 }) => {
@@ -1529,6 +1492,8 @@ test('owner stages and applies a stable bilingual order without exposing feature
       data: { projectIds: initialOrder },
     })
     expect(initialOrderSave.status()).toBe(200)
+    const slugsForOrder = (locale: Locale, order: string[]) =>
+      order.slice(0, 4).map((id) => created.find((project) => project.id === id)?.slugs[locale])
 
     for (const locale of ['id', 'en'] as const) {
       const initialPublic = await readPublishedProjects(owner, locale)
@@ -1549,12 +1514,7 @@ test('owner stages and applies a stable bilingual order without exposing feature
         `${appUrl}/${locale}`,
         created.length,
       )
-      expect(featuredHomeSlugs).toEqual([
-        created[1]?.slugs[locale],
-        created[3]?.slugs[locale],
-        created[0]?.slugs[locale],
-        created[2]?.slugs[locale],
-      ])
+      expect(featuredHomeSlugs).toEqual(slugsForOrder(locale, initialOrder))
     }
 
     const requestedOrder = [ids[3], ids[2], ids[1], ids[0], ...otherProjectIds]
@@ -1573,12 +1533,7 @@ test('owner stages and applies a stable bilingual order without exposing feature
       await page.goto(`${appUrl}/${locale}`)
       expect(
         await readPageSlugs(page, locale, marker, `${appUrl}/${locale}`, created.length),
-      ).toEqual([
-        created[1]?.slugs[locale],
-        created[3]?.slugs[locale],
-        created[0]?.slugs[locale],
-        created[2]?.slugs[locale],
-      ])
+      ).toEqual(slugsForOrder(locale, initialOrder))
     }
 
     const anonymousApply = await playwright.request.newContext({ baseURL: appUrl })
@@ -1614,12 +1569,7 @@ test('owner stages and applies a stable bilingual order without exposing feature
       await page.goto(`${appUrl}/${locale}`)
       expect(
         await readPageSlugs(page, locale, marker, `${appUrl}/${locale}`, created.length),
-      ).toEqual([
-        created[3]?.slugs[locale],
-        created[1]?.slugs[locale],
-        created[2]?.slugs[locale],
-        created[0]?.slugs[locale],
-      ])
+      ).toEqual(slugsForOrder(locale, appliedOrder))
     }
 
     const featuredDraft = await saveDraft(owner, ids[2] ?? '', marker, 3, true)
@@ -1630,12 +1580,7 @@ test('owner stages and applies a stable bilingual order without exposing feature
       await page.goto(`${appUrl}/${locale}`)
       expect(
         await readPageSlugs(page, locale, marker, `${appUrl}/${locale}`, created.length),
-      ).toEqual([
-        created[3]?.slugs[locale],
-        created[1]?.slugs[locale],
-        created[2]?.slugs[locale],
-        created[0]?.slugs[locale],
-      ])
+      ).toEqual(slugsForOrder(locale, appliedOrder))
     }
     expect(featuredDraft.title).toBe(created[2]?.title)
     expect((await owner.post(`/api/admin/projects/${ids[2]}/publish`)).status()).toBe(200)
@@ -1645,12 +1590,7 @@ test('owner stages and applies a stable bilingual order without exposing feature
       await page.goto(`${appUrl}/${locale}`)
       expect(
         await readPageSlugs(page, locale, marker, `${appUrl}/${locale}`, created.length),
-      ).toEqual([
-        created[3]?.slugs[locale],
-        created[2]?.slugs[locale],
-        created[1]?.slugs[locale],
-        created[0]?.slugs[locale],
-      ])
+      ).toEqual(slugsForOrder(locale, appliedOrder))
     }
 
     const restoredDraftOrder = [...ids, ...otherProjectIds]
@@ -1942,6 +1882,10 @@ test('project editor exposes bilingual labels and field-linked validation errors
       await page.context().addCookies([{ name: 'PARAGLIDE_LOCALE', value: locale, url: appUrl }])
       await page.goto(`${appUrl}/admin/projects/${project.id}`)
       await expect(page.locator('html')).toHaveAttribute('lang', locale)
+      await expect(page.locator('#project-website-url')).toHaveAccessibleName('Website URL')
+      await expect(page.locator('#project-github-url')).toHaveAccessibleName('GitHub URL')
+      await expect(page.locator('#project-show-website')).toBeVisible()
+      await expect(page.locator('#project-show-github')).toBeVisible()
       await expect(page.locator('#id-title')).toHaveValue(project.title)
       await expect(page.locator('#id-title')).toHaveAccessibleName('Judul')
       await expect(page.locator('#en-title')).toHaveAccessibleName('Title')

@@ -253,6 +253,22 @@ export const saveProjectDraft = async (projectId: string, input: unknown) => {
       .set({
         featured: validated.data.featured,
         draftCoverMediaId,
+        draftWebsiteUrl:
+          validated.data.websiteUrl === undefined
+            ? project.draftWebsiteUrl
+            : validated.data.websiteUrl,
+        draftGithubUrl:
+          validated.data.githubUrl === undefined
+            ? project.draftGithubUrl
+            : validated.data.githubUrl,
+        draftShowWebsite:
+          validated.data.showWebsite === undefined
+            ? project.draftShowWebsite
+            : validated.data.showWebsite,
+        draftShowGithub:
+          validated.data.showGithub === undefined
+            ? project.draftShowGithub
+            : validated.data.showGithub,
         updatedAt: new Date(),
       })
       .where(eq(projects.id, projectId))
@@ -442,6 +458,10 @@ export const publishProject = async (projectId: string) =>
         published: true,
         publishedCoverMediaId: project.draftCoverMediaId,
         publishedFeatured: project.featured,
+        publishedWebsiteUrl: project.draftWebsiteUrl,
+        publishedGithubUrl: project.draftGithubUrl,
+        publishedShowWebsite: project.draftShowWebsite,
+        publishedShowGithub: project.draftShowGithub,
         publishedSortOrder:
           project.publishedAt === null ? project.sortOrder : project.publishedSortOrder,
         publishedAt: new Date(),
@@ -587,6 +607,10 @@ export const listPublishedProjects = async (locale: 'id' | 'en') =>
       slug: projectPublications.slug,
       seoTitle: projectPublications.seoTitle,
       seoDescription: projectPublications.seoDescription,
+      websiteUrl: projects.publishedWebsiteUrl,
+      githubUrl: projects.publishedGithubUrl,
+      showWebsite: projects.publishedShowWebsite,
+      showGithub: projects.publishedShowGithub,
     })
     .from(projectPublications)
     .innerJoin(
@@ -615,6 +639,10 @@ export const getPublishedProject = async (locale: 'id' | 'en', slug: string) => 
       slug: projectPublications.slug,
       seoTitle: projectPublications.seoTitle,
       seoDescription: projectPublications.seoDescription,
+      websiteUrl: projects.publishedWebsiteUrl,
+      githubUrl: projects.publishedGithubUrl,
+      showWebsite: projects.publishedShowWebsite,
+      showGithub: projects.publishedShowGithub,
       body: projectPublications.body,
     })
     .from(projectPublications)

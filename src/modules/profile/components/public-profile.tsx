@@ -162,7 +162,15 @@ export const PublicHome = ({
               </p>
             </div>
           </section>
-          {!isPreview && <ProjectSection cards={projectCards} locale={locale} />}
+          {!isPreview && (
+            <ProjectSection
+              cards={projectCards}
+              locale={locale}
+              description={
+                profile?.projectsDescription[locale].trim() || m.lorem_long({}, { locale })
+              }
+            />
+          )}
           <TechStackSection locale={locale} />
           <ExperienceSection locale={locale} />
           <ProfileContact
