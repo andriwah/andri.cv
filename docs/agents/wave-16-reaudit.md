@@ -58,9 +58,38 @@ Tidak ada `any` manual, secret, atau perubahan di luar scope pada diff. Perilaku
 
 **BELUM LULUS.** Implementasi visual dan perilaku Section `03` sesuai spec, dan kedua state terbukti berjalan saat diperiksa langsung. Namun acceptance criterion handoff untuk assertion “kondisi sebelum dan sesudah profil terbit” belum dipenuhi oleh tes yang deterministik, dan gate `git diff --check` gagal pada dokumen yang di-commit. Revisi harus diserahkan sebagai commit lanjutan; jangan meng-amend atau menulis ulang `836be91`. Tidak ada push atau deployment.
 
+## Tindak lanjut revisi — 7 Desember 2026, 21:05 WIB
+
+Status: **LULUS** untuk revisi tes dan dokumen. Implementasi Section `03` tidak berubah; diff worktree hanya `tests/api/profile.spec.ts` dan `docs/agents/wave-16-tukang-handoff.md`.
+
+### Temuan yang ditutup
+
+1. **[P2] Tes deterministik dua state — ditutup.** Tes kini dibungkus `withPreservedProfileState`; fase kosong memanggil `clearPublication()`, fase terbit memakai sign-in owner, `PUT` profil sintetis, lalu `POST publish` melalui alur API resmi. Matriks `1440/768/390/320 px` × `id/en` × `light/dark` dijalankan pada kedua state dan fixture memulihkan state semula.
+2. **[P3] Assertion isi baris — ditutup.** Setiap baris memverifikasi lima item Lorem dan empat pemisah `aria-hidden`.
+3. **[P3] Higiene tema — ditutup.** `addInitScript` dipasang sekali per `BrowserContext` baru per tema; kelas `dark` di-assert sebelum screenshot.
+4. **[P3] Trailing whitespace — ditutup.** Baris 3–4 handoff sudah dibersihkan; `git diff --check` lulus.
+
+### Gate aktual mandor
+
+| Perintah                                 | Hasil aktual                                                                   |
+| ---------------------------------------- | ------------------------------------------------------------------------------ |
+| `bun run lint`                           | Lulus, exit 0                                                                  |
+| `bun run typecheck`                      | Lulus, exit 0                                                                  |
+| `bun run build`                          | Lulus, exit 0                                                                  |
+| `bun run test:api` (suite penuh)         | **Lulus 35/35**, exit 0 (2,3 menit)                                            |
+| `bunx prettier --check` pada file revisi | Lulus, exit 0                                                                  |
+| `./scripts/rtk git diff --check`         | Lulus, exit 0                                                                  |
+| `bun run check`                          | Gagal hanya karena `.claude/settings.local.json` untracked; file revisi lulus. |
+
+`src/` dan `messages/` tidak berubah (diff kosong). Tiga puluh dua screenshot baru (`stack-empty-*` dan `stack-published-*`) tersedia; state kosong 320 px dark dan state terbit 1440 px light diperiksa langsung. Enam SVG sumber Andri tetap untracked.
+
+### Keputusan
+
+Revisi **LULUS**. Mandor dapat meng-commit tes dan handoff revisi. Wave 17 (kicker hanya `03` dan judul satu tipografi) tetap menjadi wave berikutnya; perubahan desain tersebut belum diterapkan.
+
 ## Revisi lanjutan
 
-Keputusan desain Andri 7 Desember 2026 (kicker hanya `03` dan judul dengan satu tipografi) digabungkan dengan penutupan temuan di atas melalui [handoff Wave 17](./wave-17-handoff.md).
+Keputusan desain Andri 7 Desember 2026 (kicker hanya `03` dan judul dengan satu tipografi) digabungkan dengan penutupan temuan di atas melalui [handoff Wave 17](./wave-17-handoff.md). Prompt di bawah adalah prompt revisi lama; gunakan prompt Wave 17 dengan baseline commit terbaru.
 
 ## Prompt revisi siap kirim kepada coder/tukang
 

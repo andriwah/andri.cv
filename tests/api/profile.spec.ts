@@ -482,58 +482,134 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
   })
 })
 
-test('section 03 tech stack renders in empty and published states without overflow across viewports and themes', async ({
+const stackViewports = [
+  { width: 1440, height: 900 },
+  { width: 768, height: 1024 },
+  { width: 390, height: 844 },
+  { width: 320, height: 568 },
+]
+
+const stackRows: { label: Record<'id' | 'en', string>; items: string[] }[] = [
+  {
+    label: { id: 'Frontend', en: 'Frontend' },
+    items: ['Lorem ipsum', 'Dolor sit', 'Amet elit', 'Sed tempor', 'Magna aliqua'],
+  },
+  {
+    label: { id: 'Backend', en: 'Backend' },
+    items: ['Ut enim', 'Minim veniam', 'Quis nostrud', 'Ullamco laboris', 'Commodo'],
+  },
+  {
+    label: { id: 'Arsitektur & Kualitas', en: 'Architecture & Quality' },
+    items: ['Duis aute', 'Irure dolor', 'Reprehenderit', 'Voluptate velit', 'Fugiat nulla'],
+  },
+  {
+    label: { id: 'Infra & Tools', en: 'Infra & Tools' },
+    items: ['Excepteur sint', 'Occaecat non', 'Proident sunt', 'Culpa officia', 'Mollit anim'],
+  },
+]
+
+const assertStackSection = async ({
   page,
+  locale,
+  state,
+}: {
+  page: Page
+  locale: 'id' | 'en'
+  state: 'empty' | 'published'
 }) => {
-  const viewports = [
-    { width: 1440, height: 900 },
-    { width: 768, height: 1024 },
-    { width: 390, height: 844 },
-    { width: 320, height: 568 },
-  ] as const
+  const stack = page.locator('#stack')
+  await expect(stack).toBeVisible()
+  await expect(stack).toContainText('03')
+  await expect(stack).toContainText(locale === 'id' ? 'KAPABILITAS TEKNIS' : 'TECHNICAL STACK')
+  const title = page.locator('#stack-title')
+  await expect(title).toContainText(
+    locale === 'id' ? 'Fondasi yang saya andalkan.' : 'Crafted with the right tools.',
+  )
+  await expect(title.locator('span.italic')).toContainText(
+    locale === 'id' ? 'saya andalkan.' : 'the right tools.',
+  )
 
-  for (const locale of ['id', 'en'] as const) {
+  for (const [index, rowSpec] of stackRows.entries()) {
+    const row = stack.locator('dl > div').nth(index)
+    await expect(row.locator('dt')).toHaveText(rowSpec.label[locale])
+    const items = row.locator('dd > span > span:not([aria-hidden])')
+    await expect(items).toHaveCount(5)
+    await expect(items).toHaveText(rowSpec.items)
+    await expect(row.locator('dd [aria-hidden="true"]')).toHaveCount(4)
+  }
+
+  await expect(page.locator('main')).not.toContainText('Example University')
+
+  if (state === 'empty') {
+    await expect(page.locator('#contact')).toHaveCount(0)
+    await expect(page.locator('main')).not.toContainText(syntheticProfile.intro[locale])
+  } else {
+    await expect(page.locator('#contact')).toHaveCount(1)
+    await expect(page.locator('main')).toContainText(syntheticProfile.name)
+    await expect(page.locator('main')).toContainText(syntheticProfile.intro[locale])
+  }
+}
+
+test('section 03 tech stack renders in empty and published states without overflow across viewports and themes', async ({
+  browser,
+}) => {
+  test.setTimeout(120_000)
+  const runMatrix = async (state: 'empty' | 'published') => {
     for (const theme of ['light', 'dark'] as const) {
-      await page.addInitScript((selectedTheme) => {
-        localStorage.setItem('andri-portfolio-theme', selectedTheme)
-        document.documentElement.classList.toggle('dark', selectedTheme === 'dark')
-      }, theme)
+      const context = await browser.newContext()
+      try {
+        await context.addInitScript((selectedTheme) => {
+          localStorage.setItem('andri-portfolio-theme', selectedTheme)
+          document.documentElement.classList.toggle('dark', selectedTheme === 'dark')
+        }, theme)
+        const page = await context.newPage()
 
-      for (const viewport of viewports) {
-        await page.setViewportSize(viewport)
-        await page.goto(`${appUrl}/${locale}`, { waitUntil: 'networkidle' })
-        const stack = page.locator('#stack')
-        await expect(stack).toBeVisible()
-        await expect(stack).toContainText('03')
-        await expect(stack).toContainText(
-          locale === 'id' ? 'KAPABILITAS TEKNIS' : 'TECHNICAL STACK',
-        )
-        const title = page.locator('#stack-title')
-        await expect(title).toContainText(
-          locale === 'id' ? 'Fondasi yang saya andalkan.' : 'Crafted with the right tools.',
-        )
-        await expect(title.locator('span.italic')).toContainText(
-          locale === 'id' ? 'saya andalkan.' : 'the right tools.',
-        )
-        const expectedCategories =
-          locale === 'id'
-            ? ['Frontend', 'Backend', 'Arsitektur & Kualitas', 'Infra & Tools']
-            : ['Frontend', 'Backend', 'Architecture & Quality', 'Infra & Tools']
-        for (const category of expectedCategories) {
-          await expect(stack.locator('dt', { hasText: category })).toBeVisible()
+        for (const locale of ['id', 'en'] as const) {
+          for (const viewport of stackViewports) {
+            await page.setViewportSize(viewport)
+            await page.goto(`${appUrl}/${locale}`, { waitUntil: 'networkidle' })
+            const isDark = await page.evaluate(() =>
+              document.documentElement.classList.contains('dark'),
+            )
+            expect(isDark, `theme ${theme} at ${viewport.width}px`).toBe(theme === 'dark')
+            await assertStackSection({ page, locale, state })
+
+            const overflow = await page.evaluate(
+              () => document.documentElement.scrollWidth > window.innerWidth,
+            )
+            expect(overflow, `horizontal overflow at ${viewport.width}px`).toBe(false)
+
+            await page.locator('#stack').scrollIntoViewIfNeeded()
+            await page.screenshot({
+              path: `.tools/state/wave-16/stack-${state}-${locale}-${theme}-${viewport.width}.png`,
+            })
+          }
         }
-        await expect(page.locator('main')).not.toContainText('Example University')
-
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth > window.innerWidth,
-        )
-        expect(overflow).toBe(false)
-
-        await stack.scrollIntoViewIfNeeded()
-        await page.screenshot({
-          path: `.tools/state/wave-16/stack-${locale}-${theme}-${viewport.width}.png`,
-        })
+      } finally {
+        await context.close()
       }
     }
   }
+
+  await withPreservedProfileState(async ({ clearPublication }) => {
+    await clearPublication()
+    await runMatrix('empty')
+
+    const authContext = await browser.newContext()
+    try {
+      const authPage = await authContext.newPage()
+      const signIn = await authPage.request.post(`${appUrl}/api/auth/sign-in/email`, {
+        data: { email: testOwner.email, password: testOwner.password },
+      })
+      expect(signIn.status()).toBe(200)
+      expect((await authPage.request.put(profileUrl, { data: syntheticProfile })).status()).toBe(
+        200,
+      )
+      expect((await authPage.request.post(`${profileUrl}/publish`)).status()).toBe(200)
+    } finally {
+      await authContext.close()
+    }
+
+    await runMatrix('published')
+  })
 })

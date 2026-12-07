@@ -30,4 +30,4 @@ Wave 16 **LULUS**. Tidak ada temuan aktif dalam scope slicing Section `03`. Mand
 
 ## Audit ulang 7 Desember 2026
 
-Re-audit independen menemukan bahwa tes Section `03` belum deterministik untuk state kosong vs terbit dan `git diff --check` gagal pada dokumen handoff. Status re-audit: **BELUM LULUS**; temuan dan prompt revisi ada di [wave-16-reaudit.md](./wave-16-reaudit.md).
+Re-audit independen menemukan bahwa tes Section `03` belum deterministik untuk state kosong vs terbit dan `git diff --check` gagal pada dokumen handoff. Status re-audit awal: **BELUM LULUS**. Revisi tes kemudian menutup seluruh temuan dan dinyatakan **LULUS**; bukti dan rinciannya ada di [wave-16-reaudit.md](./wave-16-reaudit.md).
