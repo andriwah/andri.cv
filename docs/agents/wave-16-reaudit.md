@@ -58,6 +58,10 @@ Tidak ada `any` manual, secret, atau perubahan di luar scope pada diff. Perilaku
 
 **BELUM LULUS.** Implementasi visual dan perilaku Section `03` sesuai spec, dan kedua state terbukti berjalan saat diperiksa langsung. Namun acceptance criterion handoff untuk assertion “kondisi sebelum dan sesudah profil terbit” belum dipenuhi oleh tes yang deterministik, dan gate `git diff --check` gagal pada dokumen yang di-commit. Revisi harus diserahkan sebagai commit lanjutan; jangan meng-amend atau menulis ulang `836be91`. Tidak ada push atau deployment.
 
+## Revisi lanjutan
+
+Keputusan desain Andri 7 Desember 2026 (kicker hanya `03` dan judul dengan satu tipografi) digabungkan dengan penutupan temuan di atas melalui [handoff Wave 17](./wave-17-handoff.md).
+
 ## Prompt revisi siap kirim kepada coder/tukang
 
 ```text
