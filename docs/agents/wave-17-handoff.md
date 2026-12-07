@@ -1,6 +1,6 @@
 # Wave 17 — Kicker dan tipografi judul Section 03
 
-Status: **siap dikerjakan coder/tukang**, 7 Desember 2026. Branch `codex/portfolio-rewrite`. Baseline commit `fd7663b` ditambah revisi tes Wave 16 yang sedang berjalan di worktree (`tests/api/profile.spec.ts` sudah dimodifikasi dan belum di-commit). Wave ini menggabungkan keputusan desain terbaru Andri dengan penutupan temuan re-audit Wave 16.
+Status: **siap dikerjakan coder/tukang**, 7 Desember 2026. Branch `codex/portfolio-rewrite`. Baseline commit `e3f0d09` (revisi tes Wave 16 sudah lulus audit dan di-commit). Wave ini menerapkan keputusan desain terbaru Andri di atas tes yang sudah deterministik.
 
 ## Keputusan Andri — 7 Desember 2026
 
@@ -14,11 +14,11 @@ Keputusan ini menggantikan bagian kicker dan tipografi judul pada [handoff Wave 
 
 ## Hubungan dengan re-audit Wave 16
 
-[Re-audit Wave 16](./wave-16-reaudit.md) berstatus **BELUM LULUS** karena tes Section `03` tidak deterministik untuk state kosong vs terbit, trailing whitespace pada handoff tukang, dan assertion item yang belum lengkap. Revisi tes sudah mulai dikerjakan di worktree. Wave 17 **melanjutkan** revisi itu, bukan meresetnya:
+[Re-audit Wave 16](./wave-16-reaudit.md) sempat **BELUM LULUS** karena tes Section `03` tidak deterministik, trailing whitespace, dan assertion item yang belum lengkap. Revisi tes sudah lulus audit dan di-commit sebagai `e3f0d09`. Wave 17 **melanjutkan** hasil revisi tersebut:
 
-- Pertahankan helper `assertStackSection`, `stackRows`, state kosong/terbit melalui `withPreservedProfileState`, context baru per tema, dan screenshot per state yang sudah mulai dibuat.
-- Sesuaikan assertion dengan keputusan desain baru.
-- Setelah Wave 17 lulus audit, temuan P2/P3 re-audit Wave 16 dinyatakan tertutup.
+- Pertahankan helper `assertStackSection`, `stackRows`, state kosong/terbit melalui `withPreservedProfileState`, context baru per tema, dan screenshot per state.
+- Sesuaikan hanya assertion kicker dan judul dengan keputusan desain baru.
+- Temuan P2/P3 re-audit Wave 16 sudah ditutup; tidak perlu mengulang pekerjaan tersebut.
 
 ## Scope dan batas pekerjaan
 
@@ -35,11 +35,9 @@ Keputusan ini menggantikan bagian kicker dan tipografi judul pada [handoff Wave 
    - Sesuaikan `assertStackSection`:
      - Kicker: `stack.getByTestId('stack-kicker')` harus tepat `03`; tidak boleh memuat `TECHNICAL STACK` maupun `KAPABILITAS TEKNIS`.
      - Judul: teks persis sesuai bahasa; `#stack-title span` berjumlah `0` (tidak ada span bergaya italic), dan `#stack-title` tidak memiliki turunan dengan `font-style: italic`.
-   - Pertahankan dan selesaikan revisi yang sedang berjalan: dua state deterministik, 5 item per baris, 4 pemisah `aria-hidden` per baris, 1440/768/390/320 px, ID/EN, light/dark, tanpa overflow, tanpa Education, screenshot per state.
+   - Pertahankan tes deterministik yang sudah ada: dua state, 5 item per baris, 4 pemisah `aria-hidden` per baris, 1440/768/390/320 px, ID/EN, light/dark, tanpa overflow, tanpa Education, screenshot per state.
    - Simpan screenshot di `.tools/state/wave-17/`.
-4. **`docs/agents/wave-16-tukang-handoff.md`**
-   - Hapus trailing whitespace pada baris 3–4 agar `git diff --check` lulus.
-5. **`docs/agents/wave-17-tukang-handoff.md`**
+4. **`docs/agents/wave-17-tukang-handoff.md`**
    - Tulis laporan serah terima mengikuti [template](./coder-tukang-handoff-template.md), termasuk bukti dua state, hasil gate aktual, dan `git status --short --branch`.
 
 ### Di luar cakupan (JANGAN disentuh)
@@ -63,7 +61,9 @@ Keputusan ini menggantikan bagian kicker dan tipografi judul pada [handoff Wave 
 ## Prompt siap kirim kepada coder/tukang
 
 ```text
-Lanjutkan revisi Wave 16 dan kerjakan Wave 17 pada branch codex/portfolio-rewrite (baseline commit fd7663b; tests/api/profile.spec.ts sudah dimodifikasi di worktree — pertahankan dan lanjutkan, jangan reset). Baca AGENTS.md, .agents/skills/coder-tukang/SKILL.md, docs/agents/coding-standards.md, docs/agents/wave-16-handoff.md, docs/agents/wave-16-reaudit.md, dan docs/agents/wave-17-handoff.md.
+Kerjakan Wave 17 pada branch codex/portfolio-rewrite (baseline commit e3f0d09; revisi tes Wave 16 sudah lulus audit dan di-commit). Baca AGENTS.md, .agents/skills/coder-tukang/SKILL.md, .agents/skills/design-taste-frontend/SKILL.md, docs/agents/coding-standards.md, docs/agents/wave-16-handoff.md, docs/agents/wave-16-reaudit.md, dan docs/agents/wave-17-handoff.md.
+
+Wajib hemat dan disiplin tooling: gunakan ./scripts/rtk untuk command shell yang didukung (rtk git, rtk grep, rtk ls, rtk find, rtk git diff), batch command terkait dalam satu panggilan, dan baca/tulis file dengan tool file (bukan cat/sed). Jika command otomatis ditulis ulang menjadi `rtk ...`, itu normal. Ikuti skill coder-tukang dan coding-standards; jangan mengubah di luar scope.
 
 Keputusan desain baru Andri (7 Desember 2026):
 1. Kicker Section 03 tidak lagi memakai kata-kata. Hapus label "TECHNICAL STACK" / "KAPABILITAS TEKNIS" dan titik pemisah di kedua bahasa; kicker hanya menampilkan "03" dengan warna aksen dan tabular-nums. Tambahkan data-testid="stack-kicker".
@@ -72,8 +72,7 @@ Keputusan desain baru Andri (7 Desember 2026):
 Implementasi:
 - public-profile.tsx: sederhanakan kicker; render judul sebagai satu pesan tanpa span; pertahankan leading/tracking/wrap dan skala responsif.
 - messages/id.json dan en.json: hapus stack_kicker_label, stack_title_lead, stack_title_accent; tambah stack_title. Jangan edit src/paraglide manual.
-- tests/api/profile.spec.ts: sesuaikan assertStackSection — kicker tepat "03" dan tidak memuat label lama; judul teks persis dan tidak punya span/italic. Pertahankan revisi deterministik dua state (withPreservedProfileState + clearPublication lalu PUT/publish oleh owner), 5 item per baris, 4 pemisah, 1440/768/390/320 px, ID/EN, light/dark, tanpa overflow, tanpa Education. Simpan screenshot di .tools/state/wave-17/.
-- docs/agents/wave-16-tukang-handoff.md: hapus trailing whitespace baris 3–4.
+- tests/api/profile.spec.ts: sesuaikan assertStackSection — kicker tepat "03" dan tidak memuat label lama; judul teks persis dan tidak punya span/italic. Pertahankan tes deterministik yang sudah ada: dua state (withPreservedProfileState + clearPublication lalu PUT/publish oleh owner), 5 item per baris, 4 pemisah, 1440/768/390/320 px, ID/EN, light/dark, tanpa overflow, tanpa Education. Simpan screenshot di .tools/state/wave-17/.
 - Tulis docs/agents/wave-17-tukang-handoff.md sesuai template dengan bukti dua state, hasil gate aktual, dan git status.
 
 Jalankan bun run lint, bun run typecheck, bun run build, bun run test:api penuh, bunx prettier --check pada file yang diubah, dan ./scripts/rtk git diff --check. Catat hasil aktual bun run check (kegagalan lokal hanya karena .claude/settings.local.json yang untracked tidak boleh "diperbaiki" dengan mengubah konfigurasi repo). Jangan commit, push, atau deploy; berhenti untuk audit mandor.

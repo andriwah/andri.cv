@@ -52,7 +52,9 @@ Tulis `docs/agents/wave-18-tukang-handoff.md` mengikuti [template](./coder-tukan
 ## Prompt siap kirim kepada coder/tukang
 
 ```text
-Kerjakan Wave 18 HANYA setelah Wave 17 lulus audit dan sudah di-commit mandor. Di branch codex/portfolio-rewrite, baca AGENTS.md, .agents/skills/coder-tukang/SKILL.md, docs/agents/coding-standards.md, docs/agents/portfolio-architecture.md, docs/agents/wave-17-handoff.md, dan docs/agents/wave-18-handoff.md. Periksa HEAD, status, dan diff sebelum mulai; jangan menyentuh perubahan yang belum di-commit di luar scope.
+Kerjakan Wave 18 HANYA setelah Wave 17 lulus audit dan sudah di-commit mandor. Di branch codex/portfolio-rewrite, baca AGENTS.md, .agents/skills/coder-tukang/SKILL.md, .agents/skills/design-taste-frontend/SKILL.md, docs/agents/coding-standards.md, docs/agents/portfolio-architecture.md, docs/agents/wave-17-handoff.md, dan docs/agents/wave-18-handoff.md. Periksa HEAD, status, dan diff sebelum mulai; jangan menyentuh perubahan yang belum di-commit di luar scope.
+
+Wajib hemat dan disiplin tooling: gunakan ./scripts/rtk untuk command shell yang didukung (rtk git, rtk grep, rtk ls, rtk find, rtk git diff), batch command terkait dalam satu panggilan, dan baca/tulis file dengan tool file (bukan cat/sed). Jika command otomatis ditulis ulang menjadi `rtk ...`, itu normal. Ikuti skill coder-tukang, design-taste-frontend, dan coding-standards.
 
 Ini refactor murni tanpa perubahan perilaku/visual. Pecah src/modules/profile/components/public-profile.tsx (556 baris, lima komponen) menjadi:
 - src/modules/profile/components/public-profile.tsx: hanya PublicHome + impor komponen anak.
