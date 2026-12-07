@@ -21,6 +21,7 @@ Status: keputusan Andri, 2 Desember 2026. Berlaku untuk kode baru dan kode yang 
 ## Split kode, clean code, dan optimasi
 
 - Satu route terutama mengurus routing dan komposisi; aturan bisnis serta operasi data berada dekat modul pemiliknya. Komponen UI menangani presentasi dan interaksi lokal.
+- File komponen induk hanya memuat komponen induk dan komposisinya. Komponen anak yang punya tanggung jawab atau tampilan sendiri dipisah ke file masing-masing; helper privat yang sangat kecil dan hanya bermakna di dalam induk boleh tetap di file induk dengan alasan yang jelas.
 - Pisahkan file ketika tanggung jawabnya berbeda atau perubahan satu fitur mulai memaksa edit area tak terkait. Jangan memecah file hanya demi jumlah baris rendah.
 - Hilangkan duplikasi logika, nama ambigu, kode mati, import tidak dipakai, dan konfigurasi sisa stack lama. Pertahankan interface modul kecil dan jelas.
 - Optimasi berdasarkan masalah terukur: ukuran bundle, waktu render, query berlebih, dan gambar terlalu berat. Jangan menambah cache, store global, memoization, atau dependency hanya karena kemungkinan bottleneck.
