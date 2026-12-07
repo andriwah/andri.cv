@@ -25,7 +25,7 @@ export const ProfileContact = ({
       aria-labelledby="contact-title"
     >
       <div className="editorial-section-label mb-0 flex items-start justify-between gap-4 text-type-editorial-label tabular-nums text-editorial-accent">
-        <span>04</span>
+        <span>05</span>
         <p className="m-0 font-editorial-serif text-type-editorial-program italic text-editorial-kicker">
           {m.contact_heading({}, { locale })}
         </p>

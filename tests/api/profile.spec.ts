@@ -274,6 +274,8 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     await expect(previewRegion.locator('.editorial-header')).toHaveCount(1)
     await expect(previewRegion.locator('.editorial-hero')).toHaveCount(1)
     await expect(previewRegion.locator('.editorial-footer')).toHaveCount(1)
+    await expect(previewRegion.locator('#experience')).toBeVisible()
+    await expect(previewRegion.getByTestId('experience-kicker')).toHaveText('04')
     await expect(page).toHaveTitle('Preview profil privat')
     await expect(page.getByRole('button', { name: 'EN', exact: true })).toHaveAttribute(
       'aria-pressed',
@@ -508,7 +510,37 @@ const stackRows: { label: Record<'id' | 'en', string>; items: string[] }[] = [
   },
 ]
 
-const assertStackSection = async ({
+const experienceRows = [
+  {
+    period: { id: '2024 — Sekarang', en: '2024 — Present' },
+    role: { id: 'Peran Contoh', en: 'Sample Role' },
+    company: { id: 'Perusahaan Contoh', en: 'Sample Company' },
+    description: [
+      'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+      'Sed do eiusmod tempor incididunt ut labore.',
+    ],
+  },
+  {
+    period: { id: '2022 — 2024', en: '2022 — 2024' },
+    role: { id: 'Peran Sebelumnya', en: 'Previous Role' },
+    company: { id: 'Perusahaan Sebelumnya', en: 'Previous Company' },
+    description: [
+      'Ut enim ad minim veniam, quis nostrud exercitation.',
+      'Duis aute irure dolor in reprehenderit in voluptate.',
+    ],
+  },
+  {
+    period: { id: '2020 — 2022', en: '2020 — 2022' },
+    role: { id: 'Peran Awal', en: 'Early Role' },
+    company: { id: 'Perusahaan Awal', en: 'Early Company' },
+    description: [
+      'Excepteur sint occaecat cupidatat non proident.',
+      'Sunt in culpa qui officia deserunt mollit anim.',
+    ],
+  },
+]
+
+const assertHomeSections = async ({
   page,
   locale,
   state,
@@ -539,6 +571,30 @@ const assertStackSection = async ({
     await expect(row.locator('dd [aria-hidden="true"]')).toHaveCount(4)
   }
 
+  const experience = page.locator('#experience')
+  await expect(experience).toBeVisible()
+  const experienceKicker = experience.getByTestId('experience-kicker')
+  await expect(experienceKicker).toHaveText('04')
+  await expect(experienceKicker).not.toContainText(/EXPERIENCE|PENGALAMAN/)
+  const experienceTitle = page.locator('#experience-title')
+  await expect(experienceTitle).toHaveText(
+    locale === 'id' ? 'Jejak kerja.' : 'A record of the work.',
+  )
+  await expect(experienceTitle.locator('span')).toHaveCount(0)
+  await expect(experienceTitle).toHaveCSS('font-style', 'normal')
+  await expect(experienceTitle).toHaveCSS('font-weight', '850')
+
+  const experienceItems = experience.locator('ol > li')
+  await expect(experienceItems).toHaveCount(3)
+  for (const [index, rowSpec] of experienceRows.entries()) {
+    const row = experienceItems.nth(index)
+    await expect(row).toContainText(rowSpec.period[locale])
+    const heading = row.locator('h3')
+    await expect(heading).toContainText(rowSpec.role[locale])
+    await expect(heading).toContainText(rowSpec.company[locale])
+    for (const line of rowSpec.description) await expect(row).toContainText(line)
+  }
+
   await expect(page.locator('main')).not.toContainText('Example University')
 
   if (state === 'empty') {
@@ -546,12 +602,13 @@ const assertStackSection = async ({
     await expect(page.locator('main')).not.toContainText(syntheticProfile.intro[locale])
   } else {
     await expect(page.locator('#contact')).toHaveCount(1)
+    await expect(page.locator('#contact .editorial-section-label > span')).toHaveText('05')
     await expect(page.locator('main')).toContainText(syntheticProfile.name)
     await expect(page.locator('main')).toContainText(syntheticProfile.intro[locale])
   }
 }
 
-test('section 03 tech stack renders in empty and published states without overflow across viewports and themes', async ({
+test('home stack and experience sections render in empty and published states without overflow across viewports and themes', async ({
   browser,
 }) => {
   test.setTimeout(120_000)
@@ -573,7 +630,7 @@ test('section 03 tech stack renders in empty and published states without overfl
               document.documentElement.classList.contains('dark'),
             )
             expect(isDark, `theme ${theme} at ${viewport.width}px`).toBe(theme === 'dark')
-            await assertStackSection({ page, locale, state })
+            await assertHomeSections({ page, locale, state })
 
             const overflow = await page.evaluate(
               () => document.documentElement.scrollWidth > window.innerWidth,
@@ -582,7 +639,11 @@ test('section 03 tech stack renders in empty and published states without overfl
 
             await page.locator('#stack').scrollIntoViewIfNeeded()
             await page.screenshot({
-              path: `.tools/state/wave-17/stack-${state}-${locale}-${theme}-${viewport.width}.png`,
+              path: `.tools/state/wave-19/stack-${state}-${locale}-${theme}-${viewport.width}.png`,
+            })
+            await page.locator('#experience').scrollIntoViewIfNeeded()
+            await page.screenshot({
+              path: `.tools/state/wave-19/experience-${state}-${locale}-${theme}-${viewport.width}.png`,
             })
           }
         }

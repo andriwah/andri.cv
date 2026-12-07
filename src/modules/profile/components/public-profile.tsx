@@ -8,6 +8,7 @@ import { ProjectSection } from '../../projects/components/home-projects-section'
 import type { ProfileContent, ProfileLocale, ProfileMediaReferences } from '../schemas'
 import { PublicIdentityMap } from './public-identity-map'
 import { PublicNavigation } from './public-navigation'
+import { ExperienceSection } from './public-experience-section'
 import { ProfileContact } from './public-profile-contact'
 import { TechStackSection } from './public-tech-stack-section'
 
@@ -205,6 +206,7 @@ export const PublicHome = ({
           </section>
           {!isPreview && <ProjectSection cards={projectCards} locale={locale} />}
           <TechStackSection locale={locale} />
+          <ExperienceSection locale={locale} />
           <ProfileContact
             profile={profile}
             locale={locale}
