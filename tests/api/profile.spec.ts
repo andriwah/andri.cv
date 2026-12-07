@@ -353,9 +353,10 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
       expect(html).not.toContain('since January 2024–present')
     }
     await page.goto(`${appUrl}/en`)
-    await expect(page.locator('.editorial-facts-content')).toContainText(
-      'August 2022–February 2023',
-    )
+    await expect(page.locator('#stack')).toBeVisible()
+    await expect(page.locator('#stack-title')).toContainText('Crafted with the right tools.')
+    await expect(page.locator('main')).not.toContainText('August 2022–February 2023')
+    await expect(page.locator('main')).not.toContainText('Example University')
     await page.goto(`${appUrl}/id/projects`)
     await page.getByRole('link', { name: 'EN', exact: true }).click()
     await expect(page).toHaveURL(`${appUrl}/en/projects`)
@@ -469,37 +470,70 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     expect((await page.request.put(profileUrl, { data: sparseProfile })).status()).toBe(200)
     expect((await page.request.post(`${profileUrl}/publish`)).status()).toBe(200)
     for (const locale of ['id', 'en'] as const) {
-      for (const pagePath of ['']) {
-        const sparsePublicPage = await request.get(`${appUrl}/${locale}${pagePath}`)
-        const sparseHtml = await sparsePublicPage.text()
-        expect(sparseHtml).not.toContain('href="#contact"')
-        expect(sparseHtml).not.toContain('id="contact"')
-        if (pagePath === '') {
-          expect(sparseHtml).toContain('Example University')
-          expect(sparseHtml).not.toContain('Sample Academy')
-          expect(sparseHtml).not.toContain('Example University ·')
-        }
-        await page.goto(`${appUrl}/${locale}${pagePath}`)
-        const expectedProgram = locale === 'id' ? 'Program Contoh' : 'Sample Program'
-        if (pagePath === '') {
-          const educationRow = page
-            .locator('.editorial-facts-content > div')
-            .first()
-            .locator('p')
-            .filter({ hasText: 'Example University' })
-          await expect(educationRow).toContainText('Example University')
-          await expect(educationRow).toContainText(expectedProgram)
-          await expect(educationRow).not.toContainText('·')
-        } else {
-          const educationSection = page
-            .locator('.editorial-facts div')
-            .filter({ has: page.getByRole('heading', { name: /Education|Pendidikan/ }) })
-          const educationRow = educationSection.locator('p').first()
-          await expect(educationRow).toContainText(expectedProgram)
-          await expect(educationRow).toContainText('Example University')
-          await expect(educationRow).not.toContainText('·')
-        }
-      }
+      const sparsePublicPage = await request.get(`${appUrl}/${locale}`)
+      const sparseHtml = await sparsePublicPage.text()
+      expect(sparseHtml).not.toContain('href="#contact"')
+      expect(sparseHtml).not.toContain('id="contact"')
+      expect(sparseHtml).toContain('id="stack"')
+      await page.goto(`${appUrl}/${locale}`)
+      await expect(page.locator('main')).not.toContainText('Example University')
+      await expect(page.locator('main')).not.toContainText('Sample Academy')
     }
   })
+})
+
+test('section 03 tech stack renders in empty and published states without overflow across viewports and themes', async ({
+  page,
+}) => {
+  const viewports = [
+    { width: 1440, height: 900 },
+    { width: 768, height: 1024 },
+    { width: 390, height: 844 },
+    { width: 320, height: 568 },
+  ] as const
+
+  for (const locale of ['id', 'en'] as const) {
+    for (const theme of ['light', 'dark'] as const) {
+      await page.addInitScript((selectedTheme) => {
+        localStorage.setItem('andri-portfolio-theme', selectedTheme)
+        document.documentElement.classList.toggle('dark', selectedTheme === 'dark')
+      }, theme)
+
+      for (const viewport of viewports) {
+        await page.setViewportSize(viewport)
+        await page.goto(`${appUrl}/${locale}`, { waitUntil: 'networkidle' })
+        const stack = page.locator('#stack')
+        await expect(stack).toBeVisible()
+        await expect(stack).toContainText('03')
+        await expect(stack).toContainText(
+          locale === 'id' ? 'KAPABILITAS TEKNIS' : 'TECHNICAL STACK',
+        )
+        const title = page.locator('#stack-title')
+        await expect(title).toContainText(
+          locale === 'id' ? 'Fondasi yang saya andalkan.' : 'Crafted with the right tools.',
+        )
+        await expect(title.locator('span.italic')).toContainText(
+          locale === 'id' ? 'saya andalkan.' : 'the right tools.',
+        )
+        const expectedCategories =
+          locale === 'id'
+            ? ['Frontend', 'Backend', 'Arsitektur & Kualitas', 'Infra & Tools']
+            : ['Frontend', 'Backend', 'Architecture & Quality', 'Infra & Tools']
+        for (const category of expectedCategories) {
+          await expect(stack.locator('dt', { hasText: category })).toBeVisible()
+        }
+        await expect(page.locator('main')).not.toContainText('Example University')
+
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth,
+        )
+        expect(overflow).toBe(false)
+
+        await stack.scrollIntoViewIfNeeded()
+        await page.screenshot({
+          path: `.tools/state/wave-16/stack-${locale}-${theme}-${viewport.width}.png`,
+        })
+      }
+    }
+  }
 })

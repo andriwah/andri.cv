@@ -8,6 +8,82 @@ import type { ProfileContent, ProfileLocale, ProfileMediaReferences } from '../s
 import { PublicIdentityMap } from './public-identity-map'
 import { PublicNavigation } from './public-navigation'
 
+type TechStackRow = {
+  id: string
+  label: string
+  items: readonly string[]
+}
+
+const TechStackSection = ({ locale }: { locale: ProfileLocale }) => {
+  const rows: readonly TechStackRow[] = [
+    {
+      id: 'frontend',
+      label: m.stack_category_frontend({}, { locale }),
+      items: ['Lorem ipsum', 'Dolor sit', 'Amet elit', 'Sed tempor', 'Magna aliqua'],
+    },
+    {
+      id: 'backend',
+      label: m.stack_category_backend({}, { locale }),
+      items: ['Ut enim', 'Minim veniam', 'Quis nostrud', 'Ullamco laboris', 'Commodo'],
+    },
+    {
+      id: 'architecture',
+      label: m.stack_category_architecture({}, { locale }),
+      items: ['Duis aute', 'Irure dolor', 'Reprehenderit', 'Voluptate velit', 'Fugiat nulla'],
+    },
+    {
+      id: 'infra',
+      label: m.stack_category_infra({}, { locale }),
+      items: ['Excepteur sint', 'Occaecat non', 'Proident sunt', 'Culpa officia', 'Mollit anim'],
+    },
+  ]
+
+  return (
+    <section id="stack" aria-labelledby="stack-title" className="py-[clamp(2.5rem,5vw,4.5rem)]">
+      <div className="mb-4 flex items-center gap-2 text-type-editorial-label uppercase tracking-wider">
+        <span className="tabular-nums text-editorial-accent">03</span>
+        <span aria-hidden="true" className="text-editorial-muted">
+          ·
+        </span>
+        <span className="text-editorial-kicker">{m.stack_kicker_label({}, { locale })}</span>
+      </div>
+      <h2
+        id="stack-title"
+        className="m-0 mb-8 text-type-about-heading font-editorial-heavy leading-editorial-display tracking-editorial-about wrap-anywhere text-editorial-ink max-[760px]:text-[clamp(2.4rem,10vw,3.5rem)]"
+      >
+        {m.stack_title_lead({}, { locale })}{' '}
+        <span className="font-editorial-serif font-normal italic">
+          {m.stack_title_accent({}, { locale })}
+        </span>
+      </h2>
+      <dl className="m-0 border-b border-editorial-rule">
+        {rows.map((row) => (
+          <div
+            key={row.id}
+            className="grid grid-cols-[minmax(11rem,0.32fr)_minmax(0,1fr)] items-baseline gap-x-8 gap-y-2 border-t border-editorial-rule py-5 max-[760px]:grid-cols-1 max-[760px]:gap-y-2 max-[760px]:py-4"
+          >
+            <dt className="text-type-editorial-label font-medium uppercase tracking-wider text-editorial-kicker">
+              {row.label}
+            </dt>
+            <dd className="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-type-editorial-body font-medium leading-editorial-body text-editorial-ink">
+              {row.items.map((item, index) => (
+                <span key={`${row.id}-${item}`} className="inline-flex items-center gap-2.5">
+                  {index > 0 && (
+                    <span aria-hidden="true" className="text-editorial-muted">
+                      ·
+                    </span>
+                  )}
+                  <span>{item}</span>
+                </span>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
 const ProfileContact = ({
   profile,
   locale,
@@ -456,59 +532,7 @@ export const PublicHome = ({
             </div>
           </section>
           {!isPreview && <ProjectSection cards={projectCards} locale={locale} />}
-          {profile && (
-            <section
-              className="editorial-facts grid grid-cols-[minmax(10rem,0.8fr)_minmax(0,1.2fr)] gap-12 py-[clamp(2rem,4vw,3.5rem)] max-[760px]:grid-cols-1 max-[760px]:gap-8"
-              aria-label={m.education_heading({}, { locale })}
-            >
-              <div className="editorial-section-label mb-0 flex items-start justify-between gap-4 text-type-editorial-label tabular-nums text-editorial-accent">
-                <span>03</span>
-                <p className="m-0 font-editorial-serif text-type-editorial-program italic text-editorial-kicker">
-                  {m.education_heading({}, { locale })} &amp;{' '}
-                  {m.current_stack_heading({}, { locale })}
-                </p>
-              </div>
-              <div className="editorial-facts-content grid grid-cols-2 gap-12 max-[420px]:grid-cols-1">
-                <div>
-                  <h2 className="m-0 mb-editorial-section-heading-gap text-type-section-heading font-editorial-display leading-editorial-display tracking-editorial-display wrap-anywhere uppercase">
-                    {m.education_heading({}, { locale })}
-                  </h2>
-                  {profile.education
-                    .filter(
-                      (item) => item.institution || item.program[locale] || item.period[locale],
-                    )
-                    .map((item) => (
-                      <p className="my-0 py-4" key={item.institution}>
-                        <strong className="block">{item.institution}</strong>
-                        <span className="mt-editorial-education-gap block text-type-editorial-program leading-editorial-metadata text-editorial-body">
-                          {item.program[locale]}
-                          {item.program[locale] && item.period[locale] ? ' · ' : ''}
-                          {item.period[locale]}
-                        </span>
-                      </p>
-                    ))}
-                </div>
-                <div>
-                  <h2 className="m-0 mb-editorial-section-heading-gap text-type-section-heading font-editorial-display leading-editorial-display tracking-editorial-display wrap-anywhere uppercase">
-                    {m.current_stack_heading({}, { locale })}
-                  </h2>
-                  <p className="editorial-stack-since -mt-4 mx-0 mb-5 py-4 text-type-editorial-small-note text-editorial-body">
-                    {m.full_stack_work_since({ date: profile.fullStackSince }, { locale })}
-                  </p>
-                  <ul className="m-0 flex list-none flex-wrap gap-[0.55rem] p-0">
-                    {profile.stack.map((item) => (
-                      <li
-                        className="border border-editorial-rule px-3 py-2.5 text-[0.86rem]"
-                        key={item}
-                      >
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </section>
-          )}
+          <TechStackSection locale={locale} />
           <ProfileContact
             profile={profile}
             locale={locale}
