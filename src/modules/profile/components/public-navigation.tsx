@@ -52,26 +52,26 @@ const PublicLogo = ({
 
   return (
     <a
-      className="editorial-wordmark inline-flex min-h-11 shrink-0 items-center whitespace-nowrap max-[420px]:max-w-[5.5rem] max-[420px]:truncate"
+      className="editorial-wordmark inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-type-editorial-wordmark font-extrabold tracking-editorial-tight no-underline max-[420px]:max-w-[5.5rem] max-[420px]:truncate"
       href={`/${locale}`}
     >
       {profile?.logoMode === 'image' && logoLightId && !lightFailed ? (
         <>
           <img
-            className="editorial-logo-light max-h-12 max-w-40 object-contain max-[900px]:max-h-9 max-[900px]:max-w-24"
+            className="editorial-logo-light block max-h-12 max-w-40 object-contain max-[900px]:max-h-9 max-[900px]:max-w-24 dark:hidden"
             src={mediaUrl(logoLightId)}
             alt={name}
             onError={() => setLightFailed(true)}
           />
           {mediaReferences.logoDarkMediaId && !darkFailed ? (
             <img
-              className="editorial-logo-dark max-h-12 max-w-40 object-contain max-[900px]:max-h-9 max-[900px]:max-w-24"
+              className="editorial-logo-dark hidden max-h-12 max-w-40 object-contain max-[900px]:max-h-9 max-[900px]:max-w-24 dark:block"
               src={mediaUrl(mediaReferences.logoDarkMediaId)}
               alt={name}
               onError={() => setDarkFailed(true)}
             />
           ) : (
-            <span className="editorial-logo-dark-fallback">{name}</span>
+            <span className="editorial-logo-dark-fallback hidden dark:inline">{name}</span>
           )}
         </>
       ) : (
@@ -198,7 +198,7 @@ export const PublicNavigation = ({
               {(['id', 'en'] as const).map((targetLocale) => (
                 <a
                   key={targetLocale}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded px-2 text-sm font-semibold text-editorial-ink-soft no-underline hover:text-editorial-accent"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded px-2 text-sm font-semibold text-editorial-ink-soft no-underline hover:text-editorial-accent aria-[current=page]:font-editorial-current aria-[current=page]:text-editorial-accent"
                   aria-current={locale === targetLocale ? 'page' : undefined}
                   href={languageHrefs?.[targetLocale] ?? pagePath(activePage, targetLocale)}
                   onClick={closeMenu}
@@ -223,7 +223,7 @@ export const PublicNavigation = ({
             {(['id', 'en'] as const).map((targetLocale) => (
               <a
                 key={targetLocale}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-[0.86rem] text-editorial-ink-soft no-underline hover:text-editorial-accent hover:underline"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-[0.86rem] text-editorial-ink-soft no-underline hover:text-editorial-accent hover:underline aria-[current=page]:font-editorial-current aria-[current=page]:text-editorial-accent"
                 aria-current={locale === targetLocale ? 'page' : undefined}
                 href={languageHrefs?.[targetLocale] ?? pagePath(activePage, targetLocale)}
               >

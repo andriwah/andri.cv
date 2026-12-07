@@ -65,7 +65,10 @@ const AdminProfilePreview = () => {
   return (
     <>
       <div className="preview-controls mx-auto flex max-w-[1512px] items-center justify-between gap-4 px-[clamp(1.25rem,5.1vw,5rem)] py-4 max-[420px]:px-4">
-        <p className="preview-banner" role="status">
+        <p
+          className="preview-banner bg-editorial-ink px-8 py-4 text-center text-editorial-paper-raised"
+          role="status"
+        >
           {m.private_profile_preview({ locale: locale.toUpperCase() }, { locale })}
         </p>
         <div

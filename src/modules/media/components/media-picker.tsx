@@ -177,7 +177,7 @@ export const MediaPicker = ({
           </div>
         </div>
       )}
-      <label className="grid max-w-xl gap-2 text-sm font-medium" htmlFor={selectId}>
+      <label className="grid w-full min-w-0 max-w-xl gap-2 text-sm font-medium" htmlFor={selectId}>
         {label ??
           (kind === 'project_image'
             ? m.media_cover_select()
@@ -191,7 +191,7 @@ export const MediaPicker = ({
           aria-invalid={errors.length > 0 ? true : undefined}
           aria-describedby={errors.length > 0 ? errorId : undefined}
           onChange={(event) => onChange(event.target.value || null)}
-          className="min-h-11 rounded border border-editorial-rule bg-transparent px-3"
+          className="min-h-11 w-full min-w-0 rounded border border-editorial-rule bg-transparent px-3"
         >
           <option value="">
             {kind === 'project_image'

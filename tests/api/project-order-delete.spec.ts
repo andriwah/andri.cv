@@ -366,10 +366,12 @@ const assertPublicNavigationTargets = async (page: Page) => {
 }
 
 const assertSkipLinkFocus = async (page: Page, locale: Locale) => {
-  await page.keyboard.press('Tab')
   const skipLink = page.getByRole('link', {
     name: locale === 'id' ? 'Langsung ke konten' : 'Skip to content',
   })
+  const hiddenTop = await skipLink.evaluate((element) => element.getBoundingClientRect().top)
+  expect(hiddenTop).toBeLessThan(0)
+  await page.keyboard.press('Tab')
   await expect(skipLink).toBeFocused()
   await expect(skipLink).toHaveAttribute('href', '#main-content')
   const focusStyle = await skipLink.evaluate((element) => {
@@ -380,14 +382,13 @@ const assertSkipLinkFocus = async (page: Page, locale: Locale) => {
       left: bounds.left,
       outlineStyle: style.outlineStyle,
       outlineWidth: style.outlineWidth,
-      transform: style.transform,
     }
   })
   expect(focusStyle.top).toBeGreaterThanOrEqual(0)
+  expect(focusStyle.top).toBeLessThan(16)
   expect(focusStyle.left).toBeGreaterThanOrEqual(0)
   expect(focusStyle.outlineStyle).toBe('solid')
   expect(focusStyle.outlineWidth).toBe('3px')
-  expect(focusStyle.transform).toBe('matrix(1, 0, 0, 1, 0, 0)')
 }
 
 const verifyVisualWidths = async (page: Page, locale: Locale, route: string) => {

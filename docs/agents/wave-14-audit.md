@@ -10,12 +10,12 @@ Regresi empty state profil **selesai**: [profile.spec.ts](../../tests/api/profil
 
 ## Standards dan gate aktual
 
-| Gate                                                                  | Hasil mandor                                                                              |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `bun run check`, `bun run lint`, `bun run typecheck`, `bun run build` | Lulus, exit 0.                                                                            |
-| `./scripts/rtk git diff --check`                                      | Lulus, exit 0.                                                                            |
+| Gate                                                                  | Hasil mandor                                                              |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `bun run check`, `bun run lint`, `bun run typecheck`, `bun run build` | Lulus, exit 0.                                                            |
+| `./scripts/rtk git diff --check`                                      | Lulus, exit 0.                                                            |
 | `bun run test:api` penuh                                              | **Lulus: 34/34**, exit 0, dijalankan ulang oleh mandor setelah perbaikan. |
-| Tes pengurutan proyek dijalankan berulang oleh tukang                  | Lulus 5/5; laporan handoff mencatat perintah dan diagnosis. |
+| Tes pengurutan proyek dijalankan berulang oleh tukang                 | Lulus 5/5; laporan handoff mencatat perintah dan diagnosis.               |
 
 ### Temuan sebelumnya yang ditutup
 

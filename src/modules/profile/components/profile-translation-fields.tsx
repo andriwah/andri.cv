@@ -2,6 +2,7 @@ import { m } from '../../../paraglide/messages.js'
 import { ProfileTextInput } from './profile-fields'
 import { getServerFieldErrors } from './profile-form'
 import type { ProfileEditorForm, ProfileServerFieldError } from './profile-form'
+import { translationGridClass, translationPanelClass } from '../../../lib/editorial-classes'
 
 export const ProfileTranslationFields = ({
   form,
@@ -14,8 +15,10 @@ export const ProfileTranslationFields = ({
   serverErrors: ProfileServerFieldError[]
   onEdit: () => void
 }) => (
-  <div className="translation-grid profile-translation-grid">
-    <fieldset className="translation-panel">
+  <div
+    className={`translation-grid profile-translation-grid ${translationGridClass} items-start [&_.translation-panel]:gap-editorial-panel-gap`}
+  >
+    <fieldset className={`translation-panel ${translationPanelClass}`}>
       <legend>{m.profile_language_id()}</legend>
       <form.Field name="headline.id">
         {(field) => (
@@ -92,7 +95,7 @@ export const ProfileTranslationFields = ({
         )}
       </form.Field>
     </fieldset>
-    <fieldset className="translation-panel">
+    <fieldset className={`translation-panel ${translationPanelClass}`}>
       <legend>{m.profile_language_en()}</legend>
       <form.Field name="headline.en">
         {(field) => (

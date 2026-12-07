@@ -34,7 +34,8 @@ export const RichEditor = ({
     () => ({
       id,
       'aria-label': `${m.admin_content({}, { locale })} ${locale.toUpperCase()}`,
-      class: 'editor-surface',
+      class:
+        'editor-surface min-h-56 p-editorial-control-padding outline-none [&_p]:mt-editorial-editor-paragraph-top [&_p]:mb-editorial-editor-paragraph-bottom',
       ...(invalid ? { 'aria-invalid': 'true', 'aria-describedby': describedBy } : {}),
     }),
     [describedBy, id, invalid, locale],
@@ -67,9 +68,9 @@ export const RichEditor = ({
   }, [disabled, editor])
 
   return (
-    <div className="editor-wrap">
+    <div className="editor-wrap border border-editorial-rule bg-editorial-paper-raised">
       <div
-        className="editor-toolbar"
+        className="editor-toolbar flex gap-editorial-label-gap border-b border-editorial-rule p-2 [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:px-editorial-toolbar-button-x [&_button]:py-editorial-toolbar-button-y [&_button]:text-type-editorial-toolbar"
         role="group"
         aria-label={m.formatting_toolbar({}, { locale })}
       >

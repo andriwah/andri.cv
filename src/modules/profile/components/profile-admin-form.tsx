@@ -15,6 +15,12 @@ import { getServerFieldErrors } from './profile-form'
 import { ProfileTranslationFields } from './profile-translation-fields'
 import { ProfileHomeFields } from './profile-home-fields'
 import type { ProfileMediaReferences } from '../schemas'
+import {
+  editorHeadingClass,
+  formStatusClass,
+  profileSectionFieldsClass,
+  sectionKickerClass,
+} from '../../../lib/editorial-classes'
 
 export const ProfileAdminForm = ({
   form,
@@ -60,10 +66,15 @@ export const ProfileAdminForm = ({
   }
 
   return (
-    <section className="admin-profile-editor" aria-busy={isBusy}>
-      <header className="editor-heading">
+    <section
+      className="admin-profile-editor pt-4 pb-12 [&_button:disabled]:cursor-wait [&_button:disabled]:opacity-60"
+      aria-busy={isBusy}
+    >
+      <header className={`editor-heading ${editorHeadingClass}`}>
         <div>
-          <p className="section-kicker mb-4 mt-0">{m.profile_form_section()}</p>
+          <p className={`section-kicker mb-4 mt-0 ${sectionKickerClass}`}>
+            {m.profile_form_section()}
+          </p>
           <h2>{m.profile_form_heading()}</h2>
         </div>
       </header>
@@ -77,7 +88,7 @@ export const ProfileAdminForm = ({
           onMediaChange={onMediaChange}
           onMediaUploadStateChange={onMediaUploadStateChange}
         />
-        <div className="profile-fields-shared">
+        <div className={`profile-fields-shared ${profileSectionFieldsClass}`}>
           <form.Field name="name">
             {(field) => (
               <ProfileTextInput
@@ -123,7 +134,7 @@ export const ProfileAdminForm = ({
           onChange={(value) => onMediaChange('cvMediaId', value)}
           onUploadStateChange={onMediaUploadStateChange}
         />
-        <div className="editor-actions">
+        <div className="editor-actions my-6 flex flex-wrap items-center gap-4 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:px-editorial-profile-action-x [&_a]:py-0 [&_button]:min-h-11">
           <Button
             className="rounded bg-editorial-ink text-editorial-paper hover:bg-editorial-ink-soft"
             type="submit"
@@ -134,6 +145,7 @@ export const ProfileAdminForm = ({
           <Link
             to="/admin/profile/preview"
             aria-disabled={isBusy || hasUnsavedChanges}
+            className="aria-disabled:opacity-50"
             onClick={(event) => {
               if (isMediaUploading) {
                 event.preventDefault()
@@ -165,11 +177,11 @@ export const ProfileAdminForm = ({
           </Button>
         </div>
         {hasUnsavedChanges && !isSaving && (
-          <p className="form-status" role="status">
+          <p className={`form-status ${formStatusClass}`} role="status">
             {m.profile_unsaved()}
           </p>
         )}
-        <p className="form-status" aria-live="polite" role="status">
+        <p className={`form-status ${formStatusClass}`} aria-live="polite" role="status">
           {message}
         </p>
         {serverErrors.some((error) => error.field === 'profile') && (

@@ -2,6 +2,10 @@ import { m } from '../../../paraglide/messages.js'
 import { ProfileTextInput } from './profile-fields'
 import { getServerFieldErrors } from './profile-form'
 import type { ProfileEditorForm, ProfileServerFieldError } from './profile-form'
+import {
+  profileEducationEntryClass,
+  profileSectionFieldsClass,
+} from '../../../lib/editorial-classes'
 
 type ProfileFieldProps = {
   form: ProfileEditorForm
@@ -16,7 +20,7 @@ export const ProfileEmploymentFields = ({
   serverErrors,
   onEdit,
 }: ProfileFieldProps) => (
-  <fieldset className="profile-section-fields">
+  <fieldset className={`profile-section-fields ${profileSectionFieldsClass}`}>
     <legend>{m.profile_employment_heading()}</legend>
     <form.Field name="employer">
       {(field) => (
@@ -96,11 +100,11 @@ export const ProfileEducationFields = ({
   serverErrors,
   onEdit,
 }: ProfileFieldProps) => (
-  <fieldset className="profile-section-fields">
+  <fieldset className={`profile-section-fields ${profileSectionFieldsClass}`}>
     <legend>{m.profile_education_heading()}</legend>
     {[0, 1].map((index) => (
       <section
-        className="profile-education-entry"
+        className={`profile-education-entry ${profileEducationEntryClass}`}
         key={index}
         aria-label={m.profile_education_entry({ number: String(index + 1) })}
       >
@@ -302,7 +306,7 @@ export const ProfileStackContactFields = ({
   serverErrors,
   onEdit,
 }: ProfileFieldProps) => (
-  <fieldset className="profile-section-fields">
+  <fieldset className={`profile-section-fields ${profileSectionFieldsClass}`}>
     <legend>{m.profile_stack_contact_heading()}</legend>
     <form.Field name="stack">
       {(field) => (

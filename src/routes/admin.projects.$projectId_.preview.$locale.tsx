@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { ProjectContent } from '../modules/projects/components/project-content'
 import { m } from '../paraglide/messages.js'
 import { getLocale } from '../paraglide/runtime.js'
+import { projectArticleHeadingClass, sectionKickerClass } from '../lib/editorial-classes'
 import { localeParamSchema, parseEditorDocument } from '../modules/projects/schemas'
 import type { EditorDocument } from '../modules/projects/schemas'
 
@@ -101,7 +102,7 @@ const ProjectPreviewPage = () => {
       <Link to="/admin/projects/$projectId" params={{ projectId }}>
         ← {m.preview_back({}, { locale: messageLocale })}
       </Link>
-      <p className="section-kicker mb-4 mt-0">
+      <p className={`section-kicker mb-4 mt-0 ${sectionKickerClass}`}>
         {m.admin_preview({}, { locale: messageLocale })} · {rawLocale.toUpperCase()}
       </p>
       {message && <p role="status">{message}</p>}
@@ -116,7 +117,7 @@ const ProjectPreviewPage = () => {
               alt={preview.coverAlt}
             />
           )}
-          <h1>{preview.title}</h1>
+          <h1 className={projectArticleHeadingClass}>{preview.title}</h1>
           <p className="project-summary mb-16 mt-0 max-w-[65ch] text-xl leading-[1.6] text-editorial-body">
             {preview.summary}
           </p>

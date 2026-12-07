@@ -3,10 +3,11 @@ import { HeadContent, Scripts, createRootRoute, Link } from '@tanstack/react-rou
 import appCss from '../styles.css?url'
 import { getLocale } from '../paraglide/runtime'
 import { m } from '../paraglide/messages.js'
+import { sectionKickerClass } from '../lib/editorial-classes'
 
 const NotFoundPage = () => (
   <main className="mx-auto max-w-[1280px] px-[clamp(1.25rem,5vw,5rem)] pb-24 pt-8">
-    <p className="section-kicker mb-4 mt-0">404</p>
+    <p className={`section-kicker mb-4 mt-0 ${sectionKickerClass}`}>404</p>
     <h1>{m.project_not_found()}</h1>
     <Link to="/projects">{m.project_back()}</Link>
   </main>

@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 
 import { m } from '../../../paraglide/messages.js'
+import { editorHeadingClass, sectionKickerClass } from '../../../lib/editorial-classes'
 
 type Locale = 'id' | 'en'
 type AdminProject = {
@@ -152,10 +153,10 @@ export const ProjectAdminList = () => {
   const orderPending = projects !== null && hasPendingPublishedOrder(projects)
 
   return (
-    <section className="admin-project-list" aria-labelledby="admin-projects-heading">
-      <header className="editor-heading">
+    <section className="admin-project-list pt-4 pb-12" aria-labelledby="admin-projects-heading">
+      <header className={`editor-heading ${editorHeadingClass}`}>
         <div>
-          <p className="section-kicker mb-4 mt-0">{m.admin_area()}</p>
+          <p className={`section-kicker mb-4 mt-0 ${sectionKickerClass}`}>{m.admin_area()}</p>
           <h2 id="admin-projects-heading">{m.admin_projects()}</h2>
         </div>
         <Link
@@ -199,17 +200,19 @@ export const ProjectAdminList = () => {
               m.project_untitled()
             return (
               <li
-                className="flex flex-wrap items-center justify-between gap-4 border-b border-editorial-rule py-5"
+                className="flex flex-wrap items-center justify-between gap-4 border-b border-editorial-rule py-4"
                 key={project.id}
               >
                 <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-                  <span aria-hidden="true" className="text-editorial-muted">
+                  <span aria-hidden="true" className="text-[0.8rem] text-editorial-muted">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   <Link to="/admin/projects/$projectId" params={{ projectId: project.id }}>
                     {title}
                   </Link>
-                  <span>{project.published ? m.admin_published() : m.admin_draft()}</span>
+                  <span className="text-[0.8rem] text-editorial-muted">
+                    {project.published ? m.admin_published() : m.admin_draft()}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button

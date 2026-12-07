@@ -26,7 +26,11 @@ const FieldErrors = ({
   const messages = fieldErrorMessages(errors, serverError)
   if (messages.length === 0) return null
   return (
-    <span id={id} className="field-error" role="alert">
+    <span
+      id={id}
+      className="field-error mt-[0.35rem] block text-[0.875rem] text-editorial-error"
+      role="alert"
+    >
       {messages.join(' ')}
     </span>
   )

@@ -1,4 +1,5 @@
 import type { EditorDocument, EditorNode } from '../schemas'
+import { projectProseClass } from '../../../lib/editorial-classes'
 
 type NodeProps = { node: EditorNode }
 
@@ -42,7 +43,7 @@ const ProjectNode = ({ node }: NodeProps): React.ReactNode => {
 }
 
 export const ProjectContent = ({ document }: { document: EditorDocument }) => (
-  <div className="project-prose">
+  <div className={`project-prose ${projectProseClass}`}>
     <ProjectNode node={document} />
   </div>
 )

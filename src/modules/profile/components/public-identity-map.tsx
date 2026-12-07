@@ -43,15 +43,19 @@ export const PublicIdentityMap = ({
     <figure
       className={
         compact
-          ? 'editorial-map m-0 w-20 max-w-full'
-          : 'editorial-map editorial-map-home m-0 w-full max-w-[35.5rem]'
+          ? 'editorial-map m-0 mx-auto w-20 max-w-full justify-self-center text-editorial-accent'
+          : 'editorial-map editorial-map-home m-0 mx-auto w-full max-w-[35.5rem] justify-self-center text-editorial-accent max-[760px]:w-[min(77vw,19.5rem)] max-[760px]:max-w-[19.5rem]'
       }
     >
       <img
         src="/indonesia-map.svg"
         alt=""
         aria-hidden="true"
-        className={compact ? 'h-6 w-full object-contain' : undefined}
+        className={
+          compact
+            ? 'block h-6 w-full object-contain dark:invert'
+            : 'block h-auto w-full dark:invert'
+        }
       />
     </figure>
   </div>

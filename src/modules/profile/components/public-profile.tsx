@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { skipLinkClass } from '../../../lib/editorial-classes'
 import { m } from '../../../paraglide/messages.js'
 import { buildHomeProjectCards } from '../../projects/home-projects'
 import type { HomeProject, HomeProjectCard } from '../../projects/home-projects'
@@ -29,17 +30,22 @@ const ProfileContact = ({
       id="contact"
       aria-labelledby="contact-title"
     >
-      <div className="editorial-section-label mb-0 flex items-start justify-between gap-4">
+      <div className="editorial-section-label mb-0 flex items-start justify-between gap-4 text-type-editorial-label tabular-nums text-editorial-accent">
         <span>04</span>
-        <p>{m.contact_heading({}, { locale })}</p>
+        <p className="m-0 font-editorial-serif text-type-editorial-program italic text-editorial-kicker">
+          {m.contact_heading({}, { locale })}
+        </p>
       </div>
-      <h2 id="contact-title" className="col-start-2 max-[760px]:col-start-1">
+      <h2
+        id="contact-title"
+        className="col-start-2 m-0 text-type-home-section font-editorial-display leading-editorial-display tracking-editorial-display wrap-anywhere uppercase max-[760px]:col-start-1 max-[760px]:text-type-home-section-mobile"
+      >
         {m.contact_heading({}, { locale })}
       </h2>
       <div className="editorial-contact-links col-start-2 mt-8 grid grid-cols-2 gap-x-8 gap-y-0 max-[760px]:col-start-1 max-[760px]:mt-0 max-[760px]:grid-cols-1">
         {profile.contact.email && (
           <a
-            className="flex min-h-16 items-center justify-between border-b border-editorial-rule font-semibold no-underline"
+            className="flex min-h-16 items-center justify-between border-b border-editorial-rule font-editorial-medium text-inherit no-underline hover:text-editorial-accent hover:underline"
             href={`mailto:${profile.contact.email}`}
           >
             {m.send_email({}, { locale })} <span aria-hidden="true">↗</span>
@@ -47,7 +53,7 @@ const ProfileContact = ({
         )}
         {profile.contact.linkedin && (
           <a
-            className="flex min-h-16 items-center justify-between border-b border-editorial-rule font-semibold no-underline"
+            className="flex min-h-16 items-center justify-between border-b border-editorial-rule font-editorial-medium text-inherit no-underline hover:text-editorial-accent hover:underline"
             href={profile.contact.linkedin}
             target="_blank"
             rel="noreferrer"
@@ -57,7 +63,7 @@ const ProfileContact = ({
         )}
         {profile.contact.github && (
           <a
-            className="flex min-h-16 items-center justify-between border-b border-editorial-rule font-semibold no-underline"
+            className="flex min-h-16 items-center justify-between border-b border-editorial-rule font-editorial-medium text-inherit no-underline hover:text-editorial-accent hover:underline"
             href={profile.contact.github}
             target="_blank"
             rel="noreferrer"
@@ -67,7 +73,7 @@ const ProfileContact = ({
         )}
         {cvMediaId && (
           <a
-            className="flex min-h-16 items-center justify-between border-b border-editorial-rule font-semibold no-underline"
+            className="flex min-h-16 items-center justify-between border-b border-editorial-rule font-editorial-medium text-inherit no-underline hover:text-editorial-accent hover:underline"
             href={isPreview ? `/api/admin/media/${cvMediaId}` : `/api/media/${cvMediaId}`}
           >
             {m.media_download_file()} <span aria-hidden="true">↓</span>
@@ -136,10 +142,14 @@ const HomeProjectCardView = ({
         data-testid="home-project-caption"
         className="grid min-w-0 gap-2 px-4 pt-3 max-[760px]:px-3"
       >
-        <h3 className="m-0 text-[clamp(1.25rem,1.7vw,1.6rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-editorial-ink max-[760px]:text-xl">
+        <h3 className="m-0 text-type-home-project-card font-semibold leading-editorial-role tracking-editorial-tight text-editorial-ink max-[760px]:text-xl">
           {title}
         </h3>
-        {summary && <p className="m-0 text-base leading-[1.4] text-editorial-muted">{summary}</p>}
+        {summary && (
+          <p className="m-0 text-base leading-editorial-body-compact text-editorial-muted">
+            {summary}
+          </p>
+        )}
       </div>
     </>
   )
@@ -196,24 +206,24 @@ const ProjectSection = ({
   <section className="py-[clamp(2rem,4vw,3.5rem)]" id="work" aria-labelledby="work-title">
     <div
       data-testid="home-project-section-number"
-      className="mb-[clamp(1rem,2vw,1.75rem)] flex items-center gap-4 text-[0.78rem] text-editorial-accent"
+      className="mb-[clamp(1rem,2vw,1.75rem)] flex items-center gap-4 text-type-editorial-label text-editorial-accent"
     >
       <span>02</span>
     </div>
     <div className="mb-4 flex justify-end max-[1100px]:justify-start">
       <div
         data-testid="home-project-heading"
-        className="ml-auto grid w-[min(100%,46ch)] gap-4 text-[clamp(1.25rem,1.8vw,1.6rem)] max-[1100px]:ml-0 max-[1100px]:w-full max-[1100px]:gap-3 max-[1100px]:text-[clamp(1.25rem,2.6vw,2rem)]"
+        className="ml-auto grid w-[min(100%,46ch)] gap-4 text-type-home-project-title max-[1100px]:ml-0 max-[1100px]:w-full max-[1100px]:gap-3 max-[1100px]:text-type-home-project-title-tablet"
       >
         <h2
           id="work-title"
-          className="m-0 w-fit max-w-full whitespace-nowrap font-display text-[clamp(3.25rem,13.5vw,12rem)] font-normal leading-[0.76] tracking-[0.01em] max-[1100px]:text-[clamp(3.25rem,15vw,8.5rem)]"
+          className="m-0 w-fit max-w-full whitespace-nowrap font-display text-type-home-project-display font-normal leading-editorial-home-title tracking-editorial-home-title max-[1100px]:text-type-home-project-display-tablet"
         >
           {m.home_projects_title({}, { locale })}
         </h2>
         <p
           data-testid="home-project-description"
-          className="m-0 w-full max-w-full font-bold leading-[0.98] tracking-[-0.045em] text-editorial-ink [text-wrap:pretty]"
+          className="m-0 w-full max-w-full font-bold leading-editorial-home-copy tracking-editorial-home-copy text-editorial-ink text-pretty"
         >
           {m.home_projects_description({}, { locale })}
         </p>
@@ -222,7 +232,7 @@ const ProjectSection = ({
     {cards === null ? (
       <p
         role="alert"
-        className="m-0 border-y border-editorial-rule py-5 text-[var(--editorial-error-strong)]"
+        className="m-0 border-y border-editorial-rule py-5 text-editorial-error-strong"
       >
         {m.projects_unavailable({}, { locale })}
       </p>
@@ -281,7 +291,7 @@ export const PublicHome = ({
       className={isPreview ? 'profile-preview-region' : undefined}
       lang={isPreview ? locale : undefined}
     >
-      <a className="skip-link" href="#main-content">
+      <a className={`skip-link ${skipLinkClass}`} href="#main-content">
         {m.skip_to_content({}, { locale })}
       </a>
       <div className="editorial-shell mx-auto w-full max-w-[1512px] px-[clamp(1.25rem,5.1vw,5rem)] max-[420px]:px-4">
@@ -304,27 +314,36 @@ export const PublicHome = ({
                 className="col-start-2 row-start-1 grid content-center justify-items-center gap-[clamp(1rem,3vw,2.5rem)] max-[900px]:col-start-1 max-[900px]:row-start-1"
               />
               <div className="col-start-1 row-start-1 max-[900px]:col-start-1 max-[900px]:row-start-2">
-                <h1 id="home-title">{homeTitle}</h1>
+                <h1
+                  id="home-title"
+                  className="mt-0 mb-editorial-home-heading-gap max-w-[15ch] text-type-home-hero font-editorial-heavy leading-editorial-hero tracking-editorial-hero break-words uppercase max-[760px]:mb-editorial-home-heading-gap-mobile max-[760px]:max-w-[8ch] max-[760px]:text-type-home-hero-tablet max-[760px]:leading-editorial-home-hero-mobile max-[420px]:text-type-home-hero-mobile"
+                >
+                  {homeTitle}
+                </h1>
                 <div className="editorial-hero-bottom flex items-end justify-between gap-8 max-[760px]:items-start max-[760px]:flex-col max-[760px]:gap-5">
                   <div>
                     {profile?.headline[locale] && (
-                      <p className="editorial-role">{profile.headline[locale]}</p>
+                      <p className="editorial-role m-0 mb-[0.7rem] text-type-home-role font-bold tracking-editorial-heading">
+                        {profile.headline[locale]}
+                      </p>
                     )}
                     {profile?.intro[locale] && (
-                      <p className="editorial-intro">{profile.intro[locale]}</p>
+                      <p className="editorial-intro mt-editorial-home-copy-gap mb-0 max-w-[34ch] text-type-home-intro font-editorial-medium leading-editorial-intro tracking-editorial-tight text-editorial-ink max-[420px]:text-type-home-intro-mobile">
+                        {profile.intro[locale]}
+                      </p>
                     )}
                     {!profile?.headline[locale] && !profile?.intro[locale] && (
-                      <p className="editorial-intro">
+                      <p className="editorial-intro mt-editorial-home-copy-gap mb-0 max-w-[34ch] text-type-home-intro font-editorial-medium leading-editorial-intro tracking-editorial-tight text-editorial-ink max-[420px]:text-type-home-intro-mobile">
                         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod
                         tempor incididunt ut labore et dolore magna aliqua.
                       </p>
                     )}
                     {profile && (
                       <>
-                        <p className="editorial-current-role">
+                        <p className="editorial-current-role mt-editorial-home-copy-gap mb-0 max-w-[57ch] text-type-editorial-current-role leading-editorial-body text-editorial-copy-soft">
                           {m.current_role_label({}, { locale })}: {profile.role[locale]}
                         </p>
-                        <p className="editorial-current-role">
+                        <p className="editorial-current-role mt-editorial-home-copy-gap mb-0 max-w-[57ch] text-type-editorial-current-role leading-editorial-body text-editorial-copy-soft">
                           {m.work_employment_period(
                             { employer: profile.employer, period: profile.companyPeriod[locale] },
                             { locale },
@@ -341,7 +360,7 @@ export const PublicHome = ({
                 <img
                   src={mediaUrl(mediaReferences.homeImageOneMediaId)}
                   alt={profile?.homeImageOneAlt[locale] ?? ''}
-                  className="col-span-4 h-[clamp(14rem,24vw,22rem)] w-full rounded-none object-cover object-center max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
+                  className="col-span-4 h-editorial-home-image max-h-[38rem] w-full rounded-none object-cover object-center max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
                   loading="lazy"
                   onError={() =>
                     setHomeImagesAvailable((current) => ({ ...current, first: false }))
@@ -352,7 +371,7 @@ export const PublicHome = ({
                   src="/dummy-image-grid-4.webp"
                   alt=""
                   aria-hidden="true"
-                  className="col-span-4 h-[clamp(14rem,24vw,22rem)] w-full rounded-none object-cover object-center max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
+                  className="col-span-4 h-editorial-home-image max-h-[38rem] w-full rounded-none object-cover object-center max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
                   loading="lazy"
                 />
               )}
@@ -360,7 +379,7 @@ export const PublicHome = ({
                 <img
                   src={mediaUrl(mediaReferences.homeImageTwoMediaId)}
                   alt={profile?.homeImageTwoAlt[locale] ?? ''}
-                  className="col-span-8 h-[clamp(14rem,24vw,22rem)] w-full rounded-none object-cover object-center max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
+                  className="col-span-8 h-editorial-home-image max-h-[38rem] w-full rounded-none object-cover object-center max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
                   loading="lazy"
                   onError={() =>
                     setHomeImagesAvailable((current) => ({ ...current, second: false }))
@@ -371,7 +390,7 @@ export const PublicHome = ({
                   src="/dummy-image-grid-8.webp"
                   alt=""
                   aria-hidden="true"
-                  className="col-span-8 h-[clamp(14rem,24vw,22rem)] w-full rounded-none object-cover object-center max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
+                  className="col-span-8 h-editorial-home-image max-h-[38rem] w-full rounded-none object-cover object-center max-[760px]:col-span-1 max-[760px]:h-auto max-[760px]:aspect-[4/3]"
                   loading="lazy"
                 />
               )}
@@ -383,37 +402,48 @@ export const PublicHome = ({
             aria-labelledby="about-title"
           >
             <div className="grid shrink-0 gap-2">
-              <span className="editorial-section-label">01</span>
-              <h2 id="about-title" className="m-0 text-left">
+              <span className="editorial-section-label text-type-editorial-label tabular-nums text-editorial-accent">
+                01
+              </span>
+              <h2
+                id="about-title"
+                className="m-0 max-w-[8ch] text-left text-type-about-heading font-editorial-heavy leading-editorial-display tracking-editorial-about uppercase"
+              >
                 {m.about_heading({}, { locale })}
               </h2>
             </div>
             <div className="editorial-about-copy ml-auto grid w-full max-w-[40rem] gap-4 text-left max-[760px]:ml-0 max-[760px]:max-w-none">
               {profile ? (
                 <>
-                  <p className="editorial-lead m-0">{profile.contribution[locale]}</p>
-                  <p className="m-0">
+                  <p className="editorial-lead m-0 mb-6 max-w-[38ch] text-type-about-lead font-editorial-medium leading-editorial-lead tracking-editorial-lead text-editorial-ink">
+                    {profile.contribution[locale]}
+                  </p>
+                  <p className="m-0 max-w-[60ch] text-type-editorial-body leading-editorial-body text-editorial-body">
                     {m.current_role_label({}, { locale })}: {profile.role[locale]}
                   </p>
-                  <p className="m-0">
+                  <p className="m-0 max-w-[60ch] text-type-editorial-body leading-editorial-body text-editorial-body">
                     {m.work_employment_period(
                       { employer: profile.employer, period: profile.companyPeriod[locale] },
                       { locale },
                     )}
                   </p>
-                  {profile.intro[locale] && <p className="m-0">{profile.intro[locale]}</p>}
+                  {profile.intro[locale] && (
+                    <p className="m-0 max-w-[60ch] text-type-editorial-body leading-editorial-body text-editorial-body">
+                      {profile.intro[locale]}
+                    </p>
+                  )}
                 </>
               ) : (
                 <>
-                  <p className="editorial-lead m-0">
+                  <p className="editorial-lead m-0 mb-6 max-w-[38ch] text-type-about-lead font-editorial-medium leading-editorial-lead tracking-editorial-lead text-editorial-ink">
                     Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
                     incididunt ut labore et dolore magna aliqua.
                   </p>
-                  <p className="m-0">
+                  <p className="m-0 max-w-[60ch] text-type-editorial-body leading-editorial-body text-editorial-body">
                     Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
                     aliquip ex ea commodo consequat.
                   </p>
-                  <p className="m-0">
+                  <p className="m-0 max-w-[60ch] text-type-editorial-body leading-editorial-body text-editorial-body">
                     Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
                     fugiat nulla pariatur.
                   </p>
@@ -431,24 +461,26 @@ export const PublicHome = ({
               className="editorial-facts grid grid-cols-[minmax(10rem,0.8fr)_minmax(0,1.2fr)] gap-12 py-[clamp(2rem,4vw,3.5rem)] max-[760px]:grid-cols-1 max-[760px]:gap-8"
               aria-label={m.education_heading({}, { locale })}
             >
-              <div className="editorial-section-label mb-0 flex items-start justify-between gap-4">
+              <div className="editorial-section-label mb-0 flex items-start justify-between gap-4 text-type-editorial-label tabular-nums text-editorial-accent">
                 <span>03</span>
-                <p>
+                <p className="m-0 font-editorial-serif text-type-editorial-program italic text-editorial-kicker">
                   {m.education_heading({}, { locale })} &amp;{' '}
                   {m.current_stack_heading({}, { locale })}
                 </p>
               </div>
               <div className="editorial-facts-content grid grid-cols-2 gap-12 max-[420px]:grid-cols-1">
                 <div>
-                  <h2>{m.education_heading({}, { locale })}</h2>
+                  <h2 className="m-0 mb-editorial-section-heading-gap text-type-section-heading font-editorial-display leading-editorial-display tracking-editorial-display wrap-anywhere uppercase">
+                    {m.education_heading({}, { locale })}
+                  </h2>
                   {profile.education
                     .filter(
                       (item) => item.institution || item.program[locale] || item.period[locale],
                     )
                     .map((item) => (
-                      <p key={item.institution}>
-                        <strong>{item.institution}</strong>
-                        <span>
+                      <p className="my-0 py-4" key={item.institution}>
+                        <strong className="block">{item.institution}</strong>
+                        <span className="mt-editorial-education-gap block text-type-editorial-program leading-editorial-metadata text-editorial-body">
                           {item.program[locale]}
                           {item.program[locale] && item.period[locale] ? ' · ' : ''}
                           {item.period[locale]}
@@ -457,8 +489,10 @@ export const PublicHome = ({
                     ))}
                 </div>
                 <div>
-                  <h2>{m.current_stack_heading({}, { locale })}</h2>
-                  <p className="editorial-stack-since">
+                  <h2 className="m-0 mb-editorial-section-heading-gap text-type-section-heading font-editorial-display leading-editorial-display tracking-editorial-display wrap-anywhere uppercase">
+                    {m.current_stack_heading({}, { locale })}
+                  </h2>
+                  <p className="editorial-stack-since -mt-4 mx-0 mb-5 py-4 text-type-editorial-small-note text-editorial-body">
                     {m.full_stack_work_since({ date: profile.fullStackSince }, { locale })}
                   </p>
                   <ul className="m-0 flex list-none flex-wrap gap-[0.55rem] p-0">
@@ -482,10 +516,10 @@ export const PublicHome = ({
             isPreview={isPreview}
           />
         </main>
-        <footer className="editorial-footer flex min-h-20 items-center justify-between">
+        <footer className="editorial-footer flex min-h-20 items-center justify-between text-type-editorial-label text-editorial-body">
           <span>{profile?.name}</span>
           <a
-            className="inline-flex min-h-11 min-w-11 items-center justify-center"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-[1.2rem] text-inherit no-underline"
             href="#main-content"
             aria-label={m.back_to_top({}, { locale })}
           >

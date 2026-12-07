@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import type { APIRequestContext } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { Pool } from 'pg'
 
@@ -28,6 +28,67 @@ const parseId = (value: unknown): string | null =>
   typeof value === 'object' && value !== null && 'id' in value && typeof value.id === 'string'
     ? value.id
     : null
+
+const readProjectPreviewGeometry = async (page: Page) =>
+  page.evaluate(() => {
+    const viewportWidth = document.documentElement.clientWidth
+    const elements = Array.from(document.querySelectorAll('body *'))
+    const overflowingElements = elements.flatMap((element) => {
+      const rect = element.getBoundingClientRect()
+      const style = getComputedStyle(element)
+      if (
+        rect.right <= viewportWidth + 0.5 &&
+        rect.left >= -0.5 &&
+        element.scrollWidth <= element.clientWidth + 0.5
+      )
+        return []
+      return [
+        {
+          tag: element.tagName.toLowerCase(),
+          id: element.id,
+          className: typeof element.className === 'string' ? element.className : '',
+          text: element.textContent.trim().slice(0, 80),
+          left: rect.left,
+          right: rect.right,
+          width: rect.width,
+          cssWidth: style.width,
+          minWidth: style.minWidth,
+          maxWidth: style.maxWidth,
+          marginInline: `${style.marginLeft} ${style.marginRight}`,
+          paddingInline: `${style.paddingLeft} ${style.paddingRight}`,
+          overflowX: style.overflowX,
+          overflowWrap: style.overflowWrap,
+          whiteSpace: style.whiteSpace,
+          fontSize: style.fontSize,
+          letterSpacing: style.letterSpacing,
+          scrollWidth: element.scrollWidth,
+          clientWidth: element.clientWidth,
+        },
+      ]
+    })
+    const rectFor = (selector: string) => {
+      const element = document.querySelector(selector)
+      if (!element) throw new Error(`Preview geometry target ${selector} is missing.`)
+      const { left, right, width } = element.getBoundingClientRect()
+      return {
+        left,
+        right,
+        width,
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+      }
+    }
+    return {
+      viewportWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      main: rectFor('main'),
+      article: rectFor('article'),
+      heading: rectFor('article h1'),
+      summary: rectFor('.project-summary'),
+      prose: rectFor('.project-prose'),
+      overflowingElements: overflowingElements.slice(0, 12),
+    }
+  })
 
 const translation = (
   locale: 'id' | 'en',
@@ -379,8 +440,8 @@ test('owner can create, save, preview, and publish a project in the admin editor
   request,
 }, testInfo) => {
   const marker = randomUUID()
-  const idTitle = `UI test ${marker}`
-  const enTitle = `UI test English ${marker}`
+  const idTitle = 'Judul awal uji Wave 15'
+  const enTitle = 'Initial Wave 15 test title'
   await page.goto(`${appUrl}/login`)
   await page.getByLabel(/Email/).fill(testOwner.email)
   await page.getByLabel(/Password|Kata sandi/).fill(testOwner.password)
@@ -504,7 +565,9 @@ test('owner can create, save, preview, and publish a project in the admin editor
   )
   await titles.nth(1).fill(enTitle)
   const summaries = page.getByLabel(/Summary|Ringkasan/)
-  await summaries.nth(0).fill('Ringkasan sintetis dari tes antarmuka.')
+  await summaries
+    .nth(0)
+    .fill('Ringkasan proyek sintetis yang sama untuk tangkapan sebelum dan sesudah.')
   const slugs = page.getByLabel('Slug')
   await slugs.nth(0).fill(`ui-id-${marker}`)
   await page.locator('[contenteditable="true"]').nth(0).fill('Isi sintetis untuk preview.')
@@ -521,7 +584,7 @@ test('owner can create, save, preview, and publish a project in the admin editor
   )
   await expect(page.locator('#en-body-error')).toBeVisible()
 
-  await summaries.nth(1).fill('Synthetic interface test summary.')
+  await summaries.nth(1).fill('The same synthetic project summary for before and after captures.')
   await slugs.nth(1).fill(`ui-en-${marker}`)
   await page.locator('[contenteditable="true"]').nth(1).fill('Synthetic content for preview.')
   const draftEndpoint = '**/api/admin/projects/' + createdProjectId
@@ -585,7 +648,7 @@ test('owner can create, save, preview, and publish a project in the admin editor
     body: { content: [{ content: [{ text: 'Isi sintetis untuk preview.' }] }] },
   })
 
-  const changedTitle = `UI test published after save ${marker}`
+  const changedTitle = 'Proyek perbandingan visual Wave 15'
   const changedBody = 'Konten baru setelah draft tersimpan.'
   await titles.nth(0).fill(changedTitle)
   await page.locator('[contenteditable="true"]').nth(0).fill(changedBody)
@@ -623,4 +686,58 @@ test('owner can create, save, preview, and publish a project in the admin editor
   await page.goto(`${appUrl}/id/projects/ui-id-${marker}`)
   await expect(page.getByRole('heading', { name: changedTitle })).toBeVisible()
   await expect(page.getByText(changedBody)).toBeVisible()
+
+  for (const locale of ['id', 'en'] as const) {
+    await page.goto(`${appUrl}/${locale}/projects`)
+    await expect(page.locator('.project-card h2').first()).toHaveText(
+      locale === 'id' ? changedTitle : enTitle,
+    )
+    await expect(page.locator('.project-card h2').first()).toHaveCSS('font-weight', '400')
+    const activeLanguageLinks = page.locator('.language-switch a[aria-current="page"]')
+    await expect(activeLanguageLinks).toHaveCount(2)
+    await expect(activeLanguageLinks.first()).toHaveCSS('font-weight', '750')
+    await page.goto(locale === 'id' ? `${appUrl}/id/jurnal` : `${appUrl}/en/journal`)
+    await expect(page.locator('main h1')).toHaveCSS('font-weight', '850')
+  }
+
+  for (const locale of ['id', 'en'] as const) {
+    for (const theme of ['light', 'dark'] as const) {
+      await page.evaluate((selectedTheme) => {
+        localStorage.setItem('andri-portfolio-theme', selectedTheme)
+        document.documentElement.classList.toggle('dark', selectedTheme === 'dark')
+      }, theme)
+      for (const width of [320, 390] as const) {
+        await page.setViewportSize({ width, height: 844 })
+        await page.goto(`${appUrl}/admin/projects/${createdProjectId}/preview/${locale}`)
+        await expect(page.locator('article h1')).toHaveText(
+          locale === 'id' ? changedTitle : enTitle,
+        )
+        await expect(page.locator('.project-summary')).toBeVisible()
+        await expect(page.locator('.project-prose')).toContainText(
+          locale === 'id' ? changedBody : 'Synthetic content for preview.',
+        )
+        await page.evaluate(() => window.scrollTo(0, 0))
+        const geometry = await readProjectPreviewGeometry(page)
+        expect(
+          geometry.documentWidth,
+          `${locale} ${theme} project preview at ${width}px overflows: ${JSON.stringify(geometry)}`,
+        ).toBeLessThanOrEqual(geometry.viewportWidth)
+        for (const [name, rect] of Object.entries({
+          main: geometry.main,
+          article: geometry.article,
+          heading: geometry.heading,
+          summary: geometry.summary,
+          prose: geometry.prose,
+        })) {
+          expect(
+            rect.left,
+            `${name} starts outside the ${width}px viewport`,
+          ).toBeGreaterThanOrEqual(-0.5)
+          expect(rect.right, `${name} extends beyond the ${width}px viewport`).toBeLessThanOrEqual(
+            width + 0.5,
+          )
+        }
+      }
+    }
+  }
 })

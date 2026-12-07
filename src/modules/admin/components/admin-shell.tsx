@@ -11,7 +11,7 @@ export const AdminShell = ({ name, email, children }: AdminShellProps) => (
       <div className="admin-shell-identity min-w-0">
         <p className="text-sm text-editorial-muted">{m.admin_area()}</p>
         <h1 className="mt-2 text-3xl font-semibold">{m.admin_heading()}</h1>
-        <p className="admin-shell-owner mt-2">
+        <p className="admin-shell-owner mt-2 wrap-anywhere">
           {m.admin_signed_in()} {name} ({email})
         </p>
       </div>

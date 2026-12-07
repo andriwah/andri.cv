@@ -1,4 +1,5 @@
 import { m } from '../../../paraglide/messages.js'
+import { sectionKickerClass } from '../../../lib/editorial-classes'
 import { PublicNavigation } from '../../profile/components/public-navigation'
 import type { ProfileContent, ProfileLocale, ProfileMediaReferences } from '../../profile/schemas'
 
@@ -33,11 +34,13 @@ export const ProjectList = ({
       mediaReferences={mediaReferences}
     />
     <main className="project-index px-0 pb-24 pt-[clamp(4rem,10vw,8rem)]">
-      <div className="section-kicker mb-4 mt-0 flex justify-between">
+      <div className={`section-kicker mb-4 mt-0 flex justify-between ${sectionKickerClass}`}>
         <span>{m.selected_work({}, { locale })}</span>
         <span>01 / {String(projects?.length ?? 0).padStart(2, '0')}</span>
       </div>
-      <h1>{m.projects_heading({}, { locale })}</h1>
+      <h1 className="mt-0 mb-12 max-w-[12ch] text-type-project-index font-editorial-heavy leading-editorial-section tracking-editorial-display uppercase max-[720px]:text-type-project-index-mobile">
+        {m.projects_heading({}, { locale })}
+      </h1>
       {projects === null ? (
         <p
           className="min-h-[28vh] border-t border-editorial-rule pt-12 text-editorial-muted"
@@ -71,8 +74,10 @@ export const ProjectList = ({
                     loading="lazy"
                   />
                 )}
-                <h2>{project.title}</h2>
-                <p className="my-0 max-w-[65ch] leading-[1.6] text-editorial-body">
+                <h2 className="m-0 mb-2 text-type-project-card font-normal leading-editorial-role tracking-editorial-heading">
+                  {project.title}
+                </h2>
+                <p className="my-0 max-w-[65ch] leading-editorial-project-summary text-editorial-body">
                   {project.summary}
                 </p>
               </div>

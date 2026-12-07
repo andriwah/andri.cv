@@ -9,6 +9,7 @@ import { createNoIndexHead } from '../modules/seo/seo'
 import { readSeoConfig } from '../modules/seo/seo-config.server'
 import { m } from '../paraglide/messages.js'
 import { getLocale } from '../paraglide/runtime'
+import { sectionKickerClass, skipLinkClass } from '../lib/editorial-classes'
 
 const loadJournalIndex = createServerFn({ method: 'GET' }).handler(async () => {
   const locale = getLocale()
@@ -38,7 +39,7 @@ const JournalIndexPage = () => {
   const data = Route.useLoaderData()
   return (
     <div className="editorial-shell mx-auto w-full max-w-[1512px] px-[clamp(1.25rem,5.1vw,5rem)] max-[420px]:px-4">
-      <a className="skip-link" href="#main-content">
+      <a className={`skip-link ${skipLinkClass}`} href="#main-content">
         {m.skip_to_content({}, { locale: data.locale })}
       </a>
       <PublicNavigation
@@ -48,14 +49,25 @@ const JournalIndexPage = () => {
         mediaReferences={data.mediaReferences}
       />
       <main id="main-content" className="journal-index min-h-[65vh] py-[clamp(4rem,10vw,8rem)]">
-        <p className="section-kicker mb-4 mt-0">{m.journal_nav({}, { locale: data.locale })}</p>
-        <h1>{m.journal_nav({}, { locale: data.locale })}</h1>
+        <p className={`section-kicker mb-4 mt-0 ${sectionKickerClass}`}>
+          {m.journal_nav({}, { locale: data.locale })}
+        </p>
+        <h1 className="mt-0 mb-12 text-type-project-index font-editorial-heavy leading-editorial-section tracking-editorial-display uppercase">
+          {m.journal_nav({}, { locale: data.locale })}
+        </h1>
         <section
           className="journal-empty border-t border-editorial-rule py-12"
           aria-labelledby="journal-empty-heading"
         >
-          <h2 id="journal-empty-heading">{m.journal_empty_heading({}, { locale: data.locale })}</h2>
-          <p>{m.journal_empty_description({}, { locale: data.locale })}</p>
+          <h2
+            id="journal-empty-heading"
+            className="text-type-preview-heading tracking-editorial-tight"
+          >
+            {m.journal_empty_heading({}, { locale: data.locale })}
+          </h2>
+          <p className="text-editorial-body leading-editorial-journal">
+            {m.journal_empty_description({}, { locale: data.locale })}
+          </p>
           <div className="mt-8 flex flex-wrap gap-6">
             <a href={`/${data.locale}`}>
               {m.journal_home_link({}, { locale: data.locale })} <span aria-hidden="true">↗</span>

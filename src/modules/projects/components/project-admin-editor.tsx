@@ -7,6 +7,13 @@ import { Label } from '../../../components/ui/label'
 import { MediaPicker } from '../../media/components/media-picker'
 import { m } from '../../../paraglide/messages.js'
 import { projectDraftFormSchema } from '../schemas'
+import {
+  editorHeadingClass,
+  formStatusClass,
+  sectionKickerClass,
+  translationGridClass,
+  translationPanelClass,
+} from '../../../lib/editorial-classes'
 import { ProjectDeleteAction } from './project-delete-action'
 import { RichEditor } from './rich-editor'
 import {
@@ -174,10 +181,10 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
   }
 
   return (
-    <section className="admin-project-editor">
-      <header className="editor-heading">
+    <section className="admin-project-editor pt-4 pb-12">
+      <header className={`editor-heading ${editorHeadingClass}`}>
         <div>
-          <p className="section-kicker mb-4 mt-0">{m.admin_workspace()}</p>
+          <p className={`section-kicker mb-4 mt-0 ${sectionKickerClass}`}>{m.admin_workspace()}</p>
           <h2>{projectId ? m.admin_edit_project() : m.admin_new_project()}</h2>
         </div>
         <Link className="inline-flex min-h-11 items-center" to="/admin/projects">
@@ -207,7 +214,10 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
         >
           <form.Field name="featured">
             {(field) => (
-              <Label className="check-field" htmlFor="project-featured">
+              <Label
+                className="check-field inline-flex items-center gap-2"
+                htmlFor="project-featured"
+              >
                 <input
                   id="project-featured"
                   type="checkbox"
@@ -236,9 +246,9 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
               />
             )}
           </form.Field>
-          <div className="translation-grid">
+          <div className={`translation-grid ${translationGridClass}`}>
             {(['id', 'en'] as const).map((locale) => (
-              <fieldset key={locale} className="translation-panel">
+              <fieldset key={locale} className={`translation-panel ${translationPanelClass}`}>
                 <legend>
                   {locale === 'id'
                     ? m.project_language_id({}, { locale })
@@ -382,7 +392,7 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
               </fieldset>
             ))}
           </div>
-          <div className="editor-actions">
+          <div className="editor-actions mt-6 flex flex-wrap items-center gap-3 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:px-editorial-action-x [&_a]:py-editorial-action-y [&_button]:min-h-11">
             <Button
               className="rounded bg-editorial-ink text-editorial-paper hover:bg-editorial-ink-soft"
               type="submit"
@@ -444,17 +454,17 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
             )}
           </div>
           {hasUnsavedChanges && !isSaving && (
-            <p className="form-status" role="status">
+            <p className={`form-status ${formStatusClass}`} role="status">
               {m.admin_unsaved_changes()}
             </p>
           )}
-          <p className="form-status" role="status" aria-live="polite">
+          <p className={`form-status ${formStatusClass}`} role="status" aria-live="polite">
             {message}
           </p>
         </form>
       )}
       {!projectId && (
-        <p className="form-status" role="status">
+        <p className={`form-status ${formStatusClass}`} role="status">
           {message}
         </p>
       )}

@@ -3,6 +3,12 @@ import { m } from '../../../paraglide/messages.js'
 import { countryFlagEmoji } from '../country-flag'
 import { countryFlagCodes } from '../schemas'
 import type { ProfileMediaReferences } from '../schemas'
+import {
+  profileFieldClass,
+  sectionKickerClass,
+  translationGridClass,
+  translationPanelClass,
+} from '../../../lib/editorial-classes'
 import { FieldErrors, ProfileTextInput } from './profile-fields'
 import type { ProfileEditorForm, ProfileServerFieldError } from './profile-form'
 import { getServerFieldErrors } from './profile-form'
@@ -29,12 +35,12 @@ export const ProfileHomeFields = ({
     aria-labelledby="profile-home-heading"
   >
     <div>
-      <p className="section-kicker mb-2 mt-0">{m.profile_home_section()}</p>
+      <p className={`section-kicker mb-2 mt-0 ${sectionKickerClass}`}>{m.profile_home_section()}</p>
       <h3 id="profile-home-heading" className="m-0 text-xl font-semibold">
         {m.profile_home_heading()}
       </h3>
     </div>
-    <div className="translation-grid">
+    <div className={`translation-grid ${translationGridClass}`}>
       {(['id', 'en'] as const).map((locale) => (
         <form.Field key={locale} name={`homeDisplayTitle.${locale}`}>
           {(field) => (
@@ -58,7 +64,7 @@ export const ProfileHomeFields = ({
     </div>
     <div>
       <h4 className="mb-2 text-base font-semibold">{m.profile_identity_badge_heading()}</h4>
-      <div className="translation-grid">
+      <div className={`translation-grid ${translationGridClass}`}>
         {(['id', 'en'] as const).map((locale) => (
           <form.Field key={locale} name={`publicIdentity.${locale}`}>
             {(field) => (
@@ -82,7 +88,7 @@ export const ProfileHomeFields = ({
           </form.Field>
         ))}
       </div>
-      <div className="translation-grid">
+      <div className={`translation-grid ${translationGridClass}`}>
         {(['id', 'en'] as const).map((locale) => (
           <form.Field key={locale} name={`publicCountry.${locale}`}>
             {(field) => (
@@ -108,14 +114,14 @@ export const ProfileHomeFields = ({
       </div>
       <form.Field name="countryFlagCode">
         {(field) => (
-          <div className="profile-field mt-4 max-w-sm">
+          <div className={`profile-field mt-4 w-full max-w-sm ${profileFieldClass}`}>
             <label htmlFor="profile-country-flag-code" className="grid gap-2 text-sm font-semibold">
               {m.profile_country_flag_code()}
               <select
                 id="profile-country-flag-code"
                 value={field.state.value}
                 disabled={disabled}
-                className="h-11 rounded-sm border border-editorial-rule bg-editorial-paper-raised px-3 text-editorial-ink"
+                className="h-11 w-full min-w-0 rounded-sm border border-editorial-rule bg-editorial-paper-raised px-3 text-editorial-ink"
                 aria-invalid={field.state.meta.errors.length > 0}
                 onChange={(event) => {
                   const selectedCode = countryFlagCodes.find((code) => code === event.target.value)
@@ -176,7 +182,7 @@ export const ProfileHomeFields = ({
         />
       )}
     </form.Field>
-    <div className="translation-grid">
+    <div className={`translation-grid ${translationGridClass}`}>
       <MediaPicker
         id="profile-logo-light-media"
         kind="logo_image"
@@ -198,7 +204,7 @@ export const ProfileHomeFields = ({
         onUploadStateChange={onMediaUploadStateChange}
       />
     </div>
-    <div className="translation-grid">
+    <div className={`translation-grid ${translationGridClass}`}>
       <MediaPicker
         id="profile-home-image-one-media"
         kind="home_image"
@@ -220,9 +226,9 @@ export const ProfileHomeFields = ({
         onUploadStateChange={onMediaUploadStateChange}
       />
     </div>
-    <div className="translation-grid">
+    <div className={`translation-grid ${translationGridClass}`}>
       {(['id', 'en'] as const).map((locale) => (
-        <fieldset key={locale} className="translation-panel">
+        <fieldset key={locale} className={`translation-panel ${translationPanelClass}`}>
           <legend>{locale === 'id' ? m.profile_language_id() : m.profile_language_en()}</legend>
           {(['homeImageOneAlt', 'homeImageTwoAlt'] as const).map((fieldName, index) => (
             <form.Field key={fieldName} name={`${fieldName}.${locale}`}>

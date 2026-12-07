@@ -15,6 +15,11 @@ import { readSeoConfig } from '../modules/seo/seo-config.server'
 import { m } from '../paraglide/messages.js'
 import { getLocale } from '../paraglide/runtime'
 import { parseEditorDocument } from '../modules/projects/schemas'
+import {
+  projectArticleHeadingClass,
+  sectionKickerClass,
+  skipLinkClass,
+} from '../lib/editorial-classes'
 
 const loadPublishedProject = createServerFn({ method: 'GET' })
   .validator((data: { slug: string }) => data)
@@ -83,7 +88,7 @@ const PublicProjectPage = () => {
   if (data.state !== 'ready')
     return (
       <div className="editorial-shell mx-auto w-full max-w-[1512px] px-[clamp(1.25rem,5.1vw,5rem)] max-[420px]:px-4">
-        <a className="skip-link" href="#main-content">
+        <a className={`skip-link ${skipLinkClass}`} href="#main-content">
           {m.skip_to_content({}, { locale: data.locale })}
         </a>
         <PublicNavigation locale={data.locale} activePage="project" profile={null} />
@@ -113,7 +118,7 @@ const PublicProjectPage = () => {
   }
   return (
     <div className="editorial-shell mx-auto w-full max-w-[1512px] px-[clamp(1.25rem,5.1vw,5rem)] max-[420px]:px-4">
-      <a className="skip-link" href="#main-content">
+      <a className={`skip-link ${skipLinkClass}`} href="#main-content">
         {m.skip_to_content({}, { locale })}
       </a>
       <PublicNavigation
@@ -128,7 +133,7 @@ const PublicProjectPage = () => {
           <a href={`/${locale}/projects`} className="back-link no-underline">
             ← {m.project_back({}, { locale })}
           </a>
-          <p className="section-kicker mb-4 mt-0 flex justify-between">
+          <p className={`section-kicker mb-4 mt-0 flex justify-between ${sectionKickerClass}`}>
             {m.project_label({}, { locale })} · {locale.toUpperCase()}
           </p>
           {project.coverMediaId && project.coverWidth && project.coverHeight && (
@@ -140,7 +145,7 @@ const PublicProjectPage = () => {
               alt={project.coverAlt}
             />
           )}
-          <h1>{project.title}</h1>
+          <h1 className={projectArticleHeadingClass}>{project.title}</h1>
           <p className="project-summary mb-16 mt-0 max-w-[65ch] text-xl leading-[1.6] text-editorial-body">
             {project.summary}
           </p>
