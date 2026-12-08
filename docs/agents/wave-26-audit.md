@@ -1,6 +1,6 @@
 # Audit Wave 26 — Projects, Jurnal, 404, copy audit, cleanup
 
-Tanggal: 8 Desember 2026. Baseline `7f5e316`, branch `codex/portfolio-rewrite`. **Status: LULUS.**
+Tanggal: 8 Desember 2026. Baseline `7f5e316`, branch `codex/portfolio-rewrite`. **Status awal: LULUS** — dikoreksi menjadi **BELUM LULUS** setelah re-audit menemukan halaman Jurnal belum konsisten dengan sistem desain Projects/Home. Lihat [wave-26-reaudit.md](./wave-26-reaudit.md).
 
 ## Spec dan bukti
 
