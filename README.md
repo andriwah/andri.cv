@@ -4,46 +4,51 @@
 
 ## Bahasa Indonesia
 
-`andri.cv` adalah web portofolio pribadi saya sebagai software engineer. Saya berbagi profil, pengalaman, dan proyek yang saya pilih untuk ditampilkan, sambil memberi konteks tentang apa yang saya bangun dan bagaimana saya mengerjakannya.
+`andri.cv` adalah web portofolio pribadi saya sebagai software engineer. Situs menampilkan profil, pengalaman, teknologi, dan proyek dalam Bahasa Indonesia dan Inggris, serta CMS privat untuk memperbarui konten tanpa mengubah source.
 
-> Situs ini saya bangun agar ceritanya bisa terus berkembang. Profil dan detail proyek dapat ditulis dalam Bahasa Indonesia dan Inggris. Draft saya kelola melalui CMS privat, ditinjau lewat preview privat, lalu diterbitkan saat siap. Saya dapat memperbarui situs tanpa mengubah source untuk setiap cerita baru.
+**Halaman publik**
 
-Yang didukung situs ini:
+- `/id`, `/en` — beranda editorial: Hero, `01` About, `02` Projects (maksimal 4 kartu), `03` Tech Stack, `04` Experience, `05` Contact, footer.
+- `/id/projects`, `/en/projects` — semua proyek terbit.
+- `/id/projects/:slug`, `/en/projects/:slug` — detail proyek dengan cover/NoImage, link Website/GitHub, dan body artikel.
+- `/id/jurnal`, `/en/journal` — halaman Jurnal; saat ini empty state karena model artikel belum dibuat.
+- 404 terpusat untuk path tidak dikenal/proyek tidak ditemukan.
 
-- Profil dan detail proyek berbahasa Indonesia dan Inggris.
-- CMS privat untuk menyimpan draft, meninjau preview, dan menerbitkan konten.
-- Pengelolaan media serta dasar SEO untuk halaman publik.
+**Fitur utama**
+
+- Dua bahasa (ID/EN), theme terang/gelap, SEO (metadata, hreflang, OG, sitemap, robots), serta noindex untuk admin/preview/Jurnal/404.
+- Profil CMS: hero, logo teks/gambar, peta Indonesia, dua gambar Home, About, deskripsi Projects, Tech Stack 4 kategori, Experience, Contact buttons (termasuk CV), dan footer signature.
+- Projek CMS: dua bahasa, draft/preview/publish, urutan Home, cover, link Website/GitHub dengan toggle, SEO, body Tiptap, dan halaman daftar semua proyek.
+- Media lokal: cover, CV, logo, gambar Home, peta; file privat hanya disajikan setelah direferensikan publikasi.
+- Fallback teknis: Lorem untuk teks kosong, wireframe `No image` untuk gambar kosong, dan `/indonesia-map.svg` untuk peta.
+
+**Stack:** TanStack Start, React, TypeScript, Bun, Tailwind CSS, shadcn/ui, Base UI, Tiptap, PostgreSQL, Drizzle, Better Auth, Paraglide JS, Playwright.
 
 ## English
 
-`andri.cv` is my personal portfolio website, where I share my work as a software engineer—my profile, experience, and the projects I choose to feature. I want to give context to what I build and how I approach my work.
+`andri.cv` is my personal portfolio as a software engineer. It presents my profile, experience, stack, and projects in Indonesian and English, with a private CMS for updating content without changing the source.
 
-> I built the site so its stories can grow with my work. My profile and project details can be written in Indonesian and English. I manage drafts in a private CMS, review each draft in a private preview, and publish them when they are ready. I can update the site without changing its source for each new story.
+**Public pages**
 
-What the site supports:
+- `/id`, `/en` — editorial home: Hero, `01` About, `02` Projects (at most 4 cards), `03` Tech Stack, `04` Experience, `05` Contact, footer.
+- `/id/projects`, `/en/projects` — every published project.
+- `/id/projects/:slug`, `/en/projects/:slug` — project detail with cover/NoImage, Website/GitHub links, and article body.
+- `/id/jurnal`, `/en/journal` — Journal page; currently an empty state because the article model is not built yet.
+- A centered 404 for unknown paths/missing projects.
 
-- Bilingual profile and project details.
-- A private CMS for saving drafts, reviewing previews, and publishing content.
-- Media management and foundational SEO for public pages.
+**Main features**
 
-## Teknologi · Stack
+- Bilingual ID/EN, light/dark theme, SEO (metadata, hreflang, OG, sitemap, robots), and noindex for admin/preview/Journal/404.
+- Profile CMS: hero, text/image logo, Indonesia map, two Home images, About, Projects description, four Tech Stack categories, Experience, Contact buttons (including CV), and footer signature.
+- Project CMS: bilingual content, draft/preview/publish, Home order, cover, Website/GitHub links with show toggles, SEO, Tiptap body, and an all-projects page.
+- Local media: covers, CV, logo, Home images, map; private files are served only after publication references them.
+- Technical fallbacks: Lorem for empty text, `No image` wireframe for empty images, and `/indonesia-map.svg` for the map.
 
-| Bagian · Area                                            | Teknologi · Technologies                           |
-| -------------------------------------------------------- | -------------------------------------------------- |
-| Aplikasi · App                                           | TanStack Start, React, TypeScript, Bun             |
-| Tampilan dan editor · UI and editor                      | Tailwind CSS, shadcn/ui, Base UI, Tiptap           |
-| Data, autentikasi, dan bahasa · Data, auth, and language | PostgreSQL, Drizzle ORM, Better Auth, Paraglide JS |
-| Pengujian · Testing                                      | Playwright                                         |
+**Stack:** TanStack Start, React, TypeScript, Bun, Tailwind CSS, shadcn/ui, Base UI, Tiptap, PostgreSQL, Drizzle, Better Auth, Paraglide JS, Playwright.
 
 ## Menjalankan lokal · Run locally
 
-Untuk menjalankan aplikasi, Anda memerlukan Bun 1.4.4, Node.js versi 22 atau lebih baru, dan Docker Compose.
-
-To run the app, you need Bun 1.4.4, Node.js 22 or later, and Docker Compose.
-
-Jalankan dari root repository. Langkah ini menyalin template hanya jika `.env.local` belum ada; setelah itu, isi placeholder secara lokal sebelum memulai layanan. Jangan menimpa atau membagikan file env tersebut.
-
-Run these commands from the repository root. The template is copied only when `.env.local` does not exist; fill in its placeholders locally before starting services. Do not overwrite or share the env file.
+Anda memerlukan Bun 1.4.4, Node.js 22+, dan Docker Compose. · You need Bun 1.4.4, Node.js 22+, and Docker Compose.
 
 ```bash
 if [ -e .env.local ]; then
@@ -52,27 +57,33 @@ else
   (umask 077; cp --no-clobber .env.example .env.local)
 fi
 chmod 600 .env.local
-```
 
-Isi placeholder `.env.local` secara lokal sebelum menjalankan app. · Fill in `.env.local` placeholders locally before starting the app.
-
-```bash
 bun install --frozen-lockfile
 bun run db:up
 bun run db:migrate
 bun run dev --host 127.0.0.1
 ```
 
-Buka `http://127.0.0.1:3000`. Untuk menggunakan CMS pada database lokal baru, provision akun owner dan isi `OWNER_USER_ID` di `.env.local` sesuai [panduan setup lengkap](docs/guides/local-a-to-z.md). Akun owner tidak diperlukan untuk melihat halaman publik.
+Buka `http://127.0.0.1:3000`. Untuk CMS pada database lokal baru, provision owner dan isi `OWNER_USER_ID` sesuai [setup lengkap](docs/guides/local-a-to-z.md). Pada database baru, halaman publik tampil dengan fallback sampai konten diterbitkan.
 
-Open `http://127.0.0.1:3000`. To use the CMS with a new local database, provision an owner account and set `OWNER_USER_ID` in `.env.local` as described in the [full setup guide](docs/guides/local-a-to-z.md). An owner account is not needed to view public pages.
+Open `http://127.0.0.1:3000`. For the CMS on a new local database, provision an owner and set `OWNER_USER_ID` per the [full setup guide](docs/guides/local-a-to-z.md). On a new database, public pages show fallbacks until content is published.
 
-Pada database baru, halaman publik belum menampilkan konten; konten akan muncul setelah diterbitkan melalui CMS.
+## Verifikasi · Verification
 
-On a new database, public pages have no content yet; content appears after it is published through the CMS.
+```bash
+bun run lint
+bun run typecheck
+bun run build
+bun run test:api
+bunx prettier --check .
+```
+
+Suite penuh memakai database/upload test `andri_test`, bukan data development. Final regresi di wave terakhir menjalankan suite penuh **3×** dan isolated Home **3×**. · The full suite uses the `andri_test` database/upload, not development data. The latest final regression ran the full suite 3× and isolated Home 3×.
 
 ## Dokumentasi · Documentation
 
+- [Inventaris project — halaman, fitur, CMS, data](docs/agents/project-inventory.md)
+- [Rencana induk · Master plan](docs/agents/portfolio-master-plan.md)
 - [Setup lokal lengkap · Full local setup](docs/guides/local-a-to-z.md)
 - [Peta kode · Code map](CONTEXT-MAP.md)
 - [Development](docs/guides/development.md)
@@ -80,3 +91,4 @@ On a new database, public pages have no content yet; content appears after it is
 - [Bruno API](docs/guides/bruno-local.md)
 - [Library dan tool · Libraries and tools](docs/guides/libraries.md)
 - [Folder dan konfigurasi · Folders and configuration](docs/guides/folders-and-config.md)
+- [Arsip wave/audit agen · Agent wave/audit archive](docs/agents/README.md)

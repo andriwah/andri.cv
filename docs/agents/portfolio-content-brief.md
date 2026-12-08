@@ -4,6 +4,8 @@ Status: keputusan dan copy draf; mulai dari [rencana induk](./portfolio-master-p
 Tanggal: 1 Desember 2026.
 Sumber fakta: CV dan pembaruan langsung dari Andri pada percakapan ini; tautan belum diuji.
 
+> **Status implementasi 8 Desember 2026:** keputusan konten di bawah tetap menjadi sumber fakta personal, tetapi beberapa keputusan produk lama sudah digantikan. Pendidikan sudah dihapus dari beranda/CMS; field `stack` dan `fullStackSince` diganti Tech Stack 4 kategori dan Experience CMS. Hero/logo/peta/dua gambar/About/Projects description/Contact buttons/Project links sudah diimplementasikan. Jurnal baru empty state; 404 dan copy audit selesai. Motion belum diimplementasikan. Status kode terbaru ada di [inventaris project](./project-inventory.md); jangan memakai bagian lama yang bertentangan tanpa cek inventaris.
+
 ## Tujuan dan arah
 
 Portfolio personal untuk memperkenalkan Andri sebagai Software Engineer, menunjukkan proyek, pekerjaan saat ini, profil, pendidikan, dan teknologi yang sedang digunakan. Situs memiliki portfolio, detail proyek, dua bahasa, dan admin custom khusus Andri. Framework TanStack Start, PostgreSQL, Drizzle ORM/Kit, Better Auth, Bun, dan storage filesystem telah disepakati. Fokus pengerjaan lokal dengan target VPS di kemudian hari. Bahasa utama, metode login, desain final, serta konten proyek masih perlu diputuskan.

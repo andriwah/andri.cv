@@ -4,15 +4,15 @@ Panduan ini menunjukkan urutan yang dipakai saat mengedit portfolio. Jika istila
 
 ## Pilih perubahan berdasarkan tujuan
 
-| Yang ingin dilakukan                    | Tempat utama                                                                       | Bagaimana memeriksa                                                            |
-| --------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Mengubah narasi profil/pendidikan/stack | CMS `/admin/profile`                                                               | Save → preview ID/EN → publish → baca halaman ID/EN.                           |
-| Mengubah artikel proyek                 | CMS `/admin/projects`                                                              | Save draft → preview ID/EN → publish → cek detail publik.                      |
-| Mengubah label tombol atau pesan error  | `messages/id.json` dan `messages/en.json`                                          | `bun run typecheck`, lalu periksa kedua bahasa.                                |
-| Mengubah layout atau interaksi          | `src/routes/`, `src/modules/*/components/`, `src/components/ui/`, `src/styles.css` | Periksa browser, keyboard, tes terkait, dan ukuran layar yang terdampak.       |
-| Mengubah endpoint atau validasi         | `src/routes/api/` dan modul `src/modules/<fitur>/`                                 | Tes API untuk sukses, input tidak valid, akses privat, dan error yang relevan. |
-| Mengubah tabel database                 | `src/database/schema.ts` dan `drizzle/`                                            | Generate/review migrasi; terapkan ke DB development dan test.                  |
-| Mengubah media upload                   | `src/modules/media/` dan `src/integrations/filesystem/`                            | Tes upload, baca, akses draft/publik, dan cleanup pada upload test.            |
+| Yang ingin dilakukan                          | Tempat utama                                                                       | Bagaimana memeriksa                                                            |
+| --------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Mengubah profil/tech stack/experience/contact | CMS `/admin/profile`                                                               | Save → preview ID/EN → publish → baca halaman ID/EN.                           |
+| Mengubah artikel proyek                       | CMS `/admin/projects`                                                              | Save draft → preview ID/EN → publish → cek detail publik.                      |
+| Mengubah label tombol atau pesan error        | `messages/id.json` dan `messages/en.json`                                          | `bun run typecheck`, lalu periksa kedua bahasa.                                |
+| Mengubah layout atau interaksi                | `src/routes/`, `src/modules/*/components/`, `src/components/ui/`, `src/styles.css` | Periksa browser, keyboard, tes terkait, dan ukuran layar yang terdampak.       |
+| Mengubah endpoint atau validasi               | `src/routes/api/` dan modul `src/modules/<fitur>/`                                 | Tes API untuk sukses, input tidak valid, akses privat, dan error yang relevan. |
+| Mengubah tabel database                       | `src/database/schema.ts` dan `drizzle/`                                            | Generate/review migrasi; terapkan ke DB development dan test.                  |
+| Mengubah media upload                         | `src/modules/media/` dan `src/integrations/filesystem/`                            | Tes upload, baca, akses draft/publik, dan cleanup pada upload test.            |
 
 **Konten berbeda dari UI copy.** Kata “Simpan” di tombol berasal dari Paraglide. Judul dan isi sebuah proyek berasal dari database. Mengubah pesan tombol tidak mengubah artikel; menyimpan artikel sebagai draft tidak mengubah snapshot publik.
 

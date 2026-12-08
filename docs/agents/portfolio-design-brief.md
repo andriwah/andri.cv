@@ -2,6 +2,8 @@
 
 Status: usulan arah visual untuk ditinjau Andri sebelum slicing. Dibuat 2 Desember 2026.
 
+> **Status implementasi 8 Desember 2026:** sistem visual editorial sudah diterapkan pada Home (Hero, About, Projects, Tech Stack, Experience, Contact, footer), Projects index/detail, Jurnal empty state, dan 404. Logo/peta/gambar/About/Tech Stack/Experience/Contact buttons sudah CMS. Skill GSAP resmi sudah dipasang untuk ide/eksekusi motion, tetapi motion belum diimplementasikan dan dependency GSAP belum ditambahkan. Catatan “belum diimplementasikan” di bawah adalah sejarah; status kode terbaru ada di [inventaris project](./project-inventory.md).
+
 ## Pembaruan brief 5 Desember 2026 — identitas template
 
 Koreksi visual terbaru Andri: peta Indonesia tetap SVG dekoratif. **Di atas peta ada badge UI terpisah** dengan bendera Indonesia dan teks `Software Engineer · Indonesia` (padanan bahasa Indonesia/Inggris tetap memakai identitas publik ini). Pada hero Home, hapus label `Pekanbaru, Indonesia`; lokasi rinci tidak dihapus dari profil/About. Badge ini mengikuti data CMS agar pemilik template dapat mengubah peran dan negara. Lihat kontrak [Wave 10](./wave-10-handoff.md).

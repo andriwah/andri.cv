@@ -1,6 +1,6 @@
 # Development FE–BE
 
-Panduan ini menerangkan bagaimana satu perubahan bergerak dari tampilan sampai data. FE (frontend) adalah bagian browser yang digunakan orang; BE (backend) adalah kode server yang memeriksa hak akses dan data. Lihat [glosarium](glossary.md) bila istilahnya masih baru.
+Panduan ini menerangkan bagaimana satu perubahan bergerak dari tampilan sampai data. FE (frontend) adalah bagian browser yang digunakan orang; BE (backend) adalah kode server yang memeriksa hak akses dan data. Lihat [glosarium](glossary.md) bila istilahnya masih baru. Daftar halaman, fitur, CMS, dan data terbaru ada di [inventaris project](../agents/project-inventory.md).
 
 ## Model singkat
 

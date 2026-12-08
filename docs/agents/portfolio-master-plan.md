@@ -1,102 +1,81 @@
-# Rencana induk rewrite portfolio Andri
+# Rencana induk portfolio Andri
 
-Status snapshot 5 Desember 2026: Wave 1–11 telah diimplementasikan dan lulus audit lokal ([audit Wave 9](./wave-9-audit.md); [audit Wave 10](./wave-10-audit.md); [audit Wave 11](./wave-11-audit.md)). Ini bukan persetujuan konten personal, motion, atau deployment. Keputusan aplikasi utama sudah berjalan di source; keputusan terbuka saat ini terutama persetujuan konten/aset dan rencana produksi. Dokumen ini mencatat keputusan dan sejarah implementasi, bukan izin untuk memperluas scope tanpa handoff.
+Status: 8 Desember 2026. Wave 1–26 sudah diimplementasikan dan lulus audit lokal; HEAD `2d67175`. Keadaan kode yang detail ada di [inventaris project](./project-inventory.md). Ini **bukan** persetujuan konten personal, motion, atau deployment. Motion adalah langkah berikutnya setelah Wave 27 pre-motion hygiene.
 
 ## Tujuan
 
-Bangun ulang portfolio Andri Wahyudi sebagai Software Engineer. Tampilkan profil, pekerjaan saat ini, pendidikan, current stack, proyek, dan artikel detail proyek. Situs publik memiliki dua bahasa. Admin custom hanya dapat diakses Andri untuk memperbarui isi. Gaya visual editorial/magazine dengan KAJO sebagai referensi yang sudah diperiksa; Rolling Stone dan Thrasher sebagai inspirasi verbal.
+Bangun ulang portfolio Andri Wahyudi sebagai Software Engineer: profil, pekerjaan saat ini, pendidikan yang relevan, current stack, daftar/detail proyek, pengalaman, kontak, dua bahasa, CMS privat satu owner, SEO, dan desain editorial dengan KAJO sebagai referensi komposisi. Rolling Stone/Thrasher tetap referensi verbal, bukan copy atau aset.
 
 ## Keputusan yang sudah disetujui
 
-| Area                             | Keputusan                                                                   |
-| -------------------------------- | --------------------------------------------------------------------------- |
-| Framework                        | TanStack Start + React                                                      |
-| Inisialisasi dan package manager | Bun, lockfile Bun di repo                                                   |
-| Tampilan publik                  | Tailwind CSS + CSS custom                                                   |
-| UI admin                         | shadcn/ui sesuai kebutuhan                                                  |
-| Form dan validasi                | TanStack Form + Zod; validasi tetap di server                               |
-| Editor proyek                    | Tiptap core + StarterKit                                                    |
-| Database                         | PostgreSQL + Drizzle ORM + Drizzle Kit                                      |
-| Autentikasi                      | Better Auth email/password; admin satu owner, signup publik ditutup         |
-| State                            | Mulai tanpa Redux/Zustand; state lokal, URL, dan server sesuai pemilik data |
-| Tes                              | Playwright untuk HTTP/browser; MCP untuk inspeksi interaktif bila tersedia  |
-| Pengerjaan                       | Fokus lokal; target hosting VPS di kemudian hari                            |
-| Media                            | Filesystem lokal, kemudian direktori persisten di VPS                       |
-| Motion                           | Wave tersendiri setelah brief lanjutan Andri; tidak termasuk Wave 9         |
+| Area            | Keputusan saat ini                                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Framework       | TanStack Start + React 19 + TypeScript                                                                              |
+| Package manager | Bun, lockfile `bun.lock`                                                                                            |
+| Tampilan publik | Tailwind CSS 4 + token `@theme` + CSS fondasi; sistem editorial Home                                                |
+| UI admin        | shadcn/ui + Base UI sesuai kebutuhan                                                                                |
+| Form/validasi   | TanStack Form + Zod; validasi server tetap wajib                                                                    |
+| Editor proyek   | Tiptap core + StarterKit                                                                                            |
+| Database        | PostgreSQL + Drizzle ORM + Drizzle Kit                                                                              |
+| Autentikasi     | Better Auth email/password; satu owner; signup publik ditutup                                                       |
+| Bahasa          | Paraglide ID/EN; konten CMS dan slug proyek dua bahasa                                                              |
+| Halaman publik  | Home, Projects index/detail, Jurnal empty, 404; About adalah section Home, bukan route                              |
+| Konten Home     | Hero, logo CMS, peta, dua gambar, About, Projects (maks 4), Tech Stack, Experience, Contact, footer                 |
+| CMS profil      | Hero/identity/flag/logo/peta/gambar/About/Projects description/Tech Stack/Experience/Contact buttons/CV             |
+| CMS proyek      | Draft/preview/publish, cover, dua bahasa, body, SEO, link Website/GitHub + toggle, urutan, hapus                    |
+| Media           | Filesystem lokal; metadata DB; privat sebelum publish; backup DB + upload berpasangan                               |
+| SEO             | Metadata/canonical/hreflang/OG/sitemap/robots; noindex admin/preview/Jurnal/404                                     |
+| Fallback        | Teks kosong → Lorem; gambar kosong → wireframe `No image`; peta → `/indonesia-map.svg`; Contact → 3 tombol disabled |
+| Testing         | Playwright untuk HTTP/browser; database/upload `andri_test`; gate final suite 3× + isolated Home 3×                 |
+| Motion          | **Belum diimplementasikan**. Skill GSAP resmi terpasang; dependency/wave motion menunggu keputusan Andri            |
+| Deployment      | VPS adalah arah, tetapi provisioning/domain/SSL/backup/monitoring belum dispesifikasikan atau dikerjakan            |
 
-Fakta yang diberikan/terverifikasi dipakai sebagai bahan perencanaan, tetapi belum otomatis menjadi copy publik yang disetujui. Ringkasan fakta dan gap publikasi ada di [kesiapan konten](./portfolio-content-readiness.md). Migrasi logika nomor antrean pasien ke backend untuk alur umum, BPJS, dan VClaim tetap kandidat studi kasus setelah detail kontribusi serta izin publikasi jelas.
+## Fitur versi saat ini
 
-## Fitur versi pertama
+- Publik: Home editorial dua bahasa, Projects (semua di index; maks 4 di Home), detail artikel, Jurnal empty state, 404 terpusat, tema terang/gelap, SEO, media, kontak.
+- Admin privat: satu owner, editor profil lengkap, editor proyek dua bahasa, draft, preview privat, publish/unpublish, urutan proyek, hapus dua langkah, upload media/CV.
+- Data: `profile_drafts`/`profile_publications`, `projects` + `project_drafts`/`project_publications`, `project_slug_history`, `media_assets`, auth, `site_settings`.
+- Fallback teknis membuat halaman publik tetap terbaca saat data CMS kosong; fallback bukan konten final.
+- Jurnal: hanya shell/empty state; belum ada model artikel/editor/publikasi.
+- Motion: belum ada; halaman memakai state dasar focus/hover/error.
 
-- Publik: beranda editorial, daftar proyek, detail proyek, profil/pengalaman/pendidikan/current stack, kontak, pergantian bahasa, dan fondasi SEO.
-- SEO: HTML publik yang terbaca crawler, metadata unik, canonical dan hreflang per bahasa, Open Graph, sitemap dan robots untuk konten terbit, serta noindex untuk admin/preview. Otorisasi server tetap melindungi data privat.
-- Admin: login/logout pemilik, editor konten terstruktur, CRUD proyek, media/CV, dua bahasa, draft, preview privat, publish/unpublish, urutan proyek, dan metadata SEO dasar.
-- Penyimpanan: PostgreSQL untuk konten dan metadata media; file upload di direktori runtime terpisah dari source/build. Draft dan media privat tidak disajikan sebagai static public.
+## Riwayat implementasi
 
-## Urutan rencana awal dan implementasi historis
+Detail per wave dan audit ada di [indeks agen](./README.md). Ringkas:
 
-Rangkaian berikut mempertahankan milestone plan awal; pelaksanaannya kemudian dipecah menjadi Wave 1–9. Ini sejarah scope, bukan daftar keputusan yang masih terbuka. Periksa audit masing-masing wave melalui [indeks dokumen agen](./README.md) sebelum memakai hasilnya sebagai bukti.
-
-1. Audit aplikasi lama dan tooling agent; catat apa yang dipertahankan sebelum rewrite. Simpan perubahan pengguna yang sudah ada.
-2. Finalkan keputusan terbuka di bawah. Buat spesifikasi konten, desain, auth, bahasa, dan model publikasi yang dapat diuji.
-3. Scaffold TanStack Start dengan Bun; siapkan struktur modul yang disetujui, PostgreSQL development/test, Drizzle, dan check build/typecheck/lint.
-4. Buktikan satu alur vertikal: pemilik login → buat proyek → simpan draft → preview → publish → lihat di situs publik. Simpan tes Playwright untuk perilaku penting.
-5. Bangun halaman publik dan admin dengan terjemahan, media, dan SEO. Konten personal yang tampil tetap memerlukan verifikasi dan persetujuan sesuai brief.
-6. Wave 9: regresi akhir aplikasi lokal untuk Playwright E2E/API, akses privat, responsif, aksesibilitas, SEO, build lokal, dan pemulihan data.
-7. Setelah brief lanjutan Andri, rencanakan motion sebagai wave tersendiri lalu uji ulang area yang terpengaruh.
-8. Rencana VPS, provisioning, dan deployment dilakukan setelah aplikasi lokal siap dan diminta Andri.
+- Wave 1–9: fondasi TanStack/Bun, database/Drizzle, auth owner, draft/publish proyek, profil bilingual, media/CV, SEO, urutan/hapus, regresi lokal.
+- Wave 10–11: identitas CMS, tema, Home editorial, hero/gallery/header.
+- Wave 12–14: About Home, hapus `/about`, peta, Projects Home.
+- Wave 15–18: Tailwind migration, Tech Stack Section 03, kicker/tipografi, split komponen.
+- Wave 19–21: Experience, Contact CTA, footer signature.
+- Wave 22–26: integrasi CMS hero/logo/peta/About, Projects links/order, Tech Stack/Experience CMS, Contact buttons CMS, Projects/Jurnal/404 + copy audit/cleanup.
+- Wave 27: pre-motion hygiene (lint/deprecation/komponen/`featured`/dependensi patch-minor).
 
 ## Keputusan dan bahan yang masih terbuka
 
-Keputusan implementasi tidak lagi dianggap terbuka hanya karena pernah berstatus usulan pada saat plan pertama ditulis.
+1. **Persetujuan konten:** copy final ID/EN, bahasa utama/fallback, proyek yang layak dipublikasikan, kontribusi pribadi, hasil/izin publikasi, dan tautan. Baca [kesiapan konten](./portfolio-content-readiness.md).
+2. **Aset dan kontak:** foto profil, screenshot proyek aman, CV PDF final, email/LinkedIn/GitHub aktif, nomor/WhatsApp, domain produksi.
+3. **Motion:** jenis gerak, halaman, intensitas, reduced-motion, performa, dan dependency (GSAP sudah tersedia sebagai skill, belum dependency).
+4. **Jurnal:** model konten, editor, draft/publish, detail route, dan media.
+5. **Operasional produksi:** ukuran VPS, domain/SSL, secret, storage persisten, backup terjadwal, monitoring, migrasi/cutover, deployment.
+6. **Cleanup lanjutan:** hapus `featured` (Wave 27), major dependency trial (ESLint 10/TypeScript 7/dll.), dan evaluasi `shadcn`/dependensi lain.
 
-1. **Persetujuan konten:** copy hero/profil ID/EN, bahasa utama/fallback, proyek yang layak dipublikasikan, kontribusi pribadi, stack, hasil/izin publikasi dan tautan. Baca [kesiapan konten](./portfolio-content-readiness.md); jangan menganggap isi database dev sudah final.
-2. **Aset dan kontak:** foto profil, screenshot proyek yang aman, CV PDF final, status kontak/tautan, pilihan nomor/WhatsApp, dan domain publik. Jangan menampilkan data yang belum diberi izin.
-3. **Visual/motion:** arah visual dasar dan fondasi editorial sudah diterapkan dari brief; keputusan motion masih menunggu brief Andri. Referensi bukan izin menambah animasi sebelum wave terpisah.
-4. **Operasional produksi:** target VPS pernah dipilih sebagai arah, tetapi ukuran server, domain/SSL, secret production, storage persisten, backup terjadwal, monitoring, migrasi/cutover, dan deployment belum dispesifikasikan. Wave 9 hanya mengesahkan regresi lokal.
+## Proses kerja dan commit
+
+- Mandor: analisis, grooming, keputusan teknis, wave/handoff, audit, dokumentasi Markdown, dan commit lokal setelah audit **LULUS**.
+- Tukang: perubahan source, migrasi, tes, UI; mengikuti [standar kode](./coding-standards.md), skill coder-tukang, dan handoff.
+- Satu wave harus bisa diaudit dan utuh sebagai hasil pengguna. Setiap plan berakhir dengan prompt siap kirim; setiap audit gagal berakhir dengan prompt revisi.
+- Push, PR, dan deployment hanya atas instruksi terpisah Andri. Izin commit tidak mencakup push/deploy.
 
 ## Dokumen pendukung
 
-- [Indeks dokumen agen](./README.md): acuan saat ini, keputusan terbuka, dan arsip audit/wave.
-
-- [Brief konten dan keputusan produk](./portfolio-content-brief.md): fakta Andri, copy draf, admin, library, testing, media, serta keputusan bertahap.
-- [Arsitektur folder](./portfolio-architecture.md): penempatan routes/modul, kode server, state, dan migrasi.
-- [Brief desain KAJO](./portfolio-design-brief.md): observasi Figma dan usulan adaptasi visual.
-- [Audit tooling](./tooling-activation-handoff.md): status skill, RTK, TokenEconomizer, dan hook yang perlu diverifikasi tukang.
-- [Standar penulisan kode](./coding-standards.md): functional programming, named arrow function, error handling, dan pemisahan kode.
-- [Audit Wave 1](./wave-1-audit.md): temuan fondasi yang perlu direvisi sebelum wave berikutnya.
-- [Audit Wave 2](./wave-2-audit.md): temuan isolasi database test dan arahan setup Playwright MCP.
-- [Handoff Wave 3](./wave-3-handoff.md): login admin privat berbasis Better Auth, otorisasi pemilik, dan tes akses.
-- [Audit Wave 3](./wave-3-audit.md): lulus setelah revisi; hasil pemeriksaan autentikasi admin.
-- [Handoff Wave 4](./wave-4-handoff.md): alur vertikal proyek dua bahasa, draft, preview privat, dan publikasi.
-- [Audit Wave 4](./wave-4-audit.md): lulus setelah revisi; hasil pemeriksaan alur publikasi proyek.
-- [Handoff Wave 5](./wave-5-handoff.md): profil terstruktur dua bahasa, admin privat, dan beranda editorial responsif.
-- [Audit Wave 5](./wave-5-audit.md): lulus setelah revisi konten, lokalisasi, isolasi tes, dan validasi admin.
-- [Audit kesesuaian brief](./brief-gap-recheck-audit.md): perapian navigasi, bahasa, Tailwind, shadcn/ui, dan aksesibilitas lulus pada commit `dd2aeff`.
-- [Handoff Wave 6](./wave-6-handoff.md): media lokal untuk sampul proyek dan CV PDF dengan akses draft/terbit yang terpisah.
-- [Audit Wave 6](./wave-6-audit.md): lulus setelah perbaikan cache media, race upload, dan batas request; commit `94049f5`.
-- [Handoff Wave 7](./wave-7-handoff.md): SEO publik dua bahasa, sitemap/robots, dan riwayat slug proyek dengan redirect aman.
-- [Audit Wave 7](./wave-7-audit.md): lulus setelah verifikasi sitemap, upgrade database berisi publikasi, HTML awal privat, kontrak URL, dan redirect satu origin.
-- [Handoff Wave 8](./wave-8-handoff.md): urutan dan hapus proyek, audit aksesibilitas/responsif/konten, serta verifikasi pemulihan data lokal sebelum motion.
-- [Audit Wave 8](./wave-8-audit.md): lulus setelah isolasi restore transaksi, tes error-save deterministik, audit browser/aksesibilitas, dan verifikasi restore lokal.
-- [Handoff Wave 9](./wave-9-handoff.md): regresi akhir aplikasi lokal; motion menunggu brief dan wave tersendiri.
-- [Audit Wave 9](./wave-9-audit.md): lulus setelah inspeksi build preview detail/editor dua bahasa, perbaikan skip link, gate, dan cleanup scratch.
-- [Handoff Wave 10](./wave-10-handoff.md): identitas CMS (logo teks/gambar, judul display, badge identitas di atas SVG peta, dua gambar Home), navigasi responsif, tema terang/gelap, dan indeks Jurnal kosong.
-- [Audit Wave 10](./wave-10-audit.md): lulus setelah perbaikan fallback logo tema gelap, duplikasi `id`/kontras `MediaPicker`, tampilan error gambar Home duplikat, tipografi judul hero desktop, dan format handoff.
-- [Handoff Wave 11](./wave-11-handoff.md): fallback visual editorial saat publikasi kosong, header tanpa divider dengan urutan CTA (`Mari Bicara` / `Let’s Talk`) → `ID/EN` → `ThemeToggle`, menu mengambang mobile, badge/peta rata tengah, dan grid gambar 4:8.
-- [Audit Wave 11](./wave-11-audit.md): lulus setelah revisi grid 4:8, tipografi subheadline hero, pemindahan peta/badge mobile ke atas `#home-title` rata tengah responsif, gaya tautan CTA hover `→`, dan penghapusan garis divider header.
-
-## Batas peran dan status
-
-Mandor membuat keputusan dan Markdown, lalu mengaudit setiap wave. Tukang mengeksekusi kode dan menguji hasil. Andri telah memberi izin tetap kepada mandor untuk membuat commit lokal yang rapi setelah audit wave lulus; lihat [pola kerja mandor](./mandor-workflow.md). Mandor tidak memperbaiki kode sendiri. Dokumen ini merangkum keputusan yang ada; bagian terbuka tidak boleh dianggap sudah disetujui.
-
-### Aturan commit per wave — disetujui 2 Desember 2026
-
-1. Tukang menyerahkan diff/status, daftar file, dan bukti pemeriksaan. Mandor mengaudit terhadap spec serta [standar kode](./coding-standards.md).
-2. Jika audit menemukan masalah, mandor menulis temuan untuk tukang. Belum ada commit. Tukang memperbaiki dan menyerahkan ulang untuk audit.
-   Setiap audit yang memerlukan revisi langsung menyertakan prompt siap kirim untuk tukang, tanpa menunggu Andri meminta prompt lagi.
-3. Setelah audit **lulus**, mandor memeriksa kembali diff dan status Git, memastikan tidak ada file rahasia, artefak runtime, atau perubahan di luar scope yang ikut. Mandor men-stage hanya file yang relevan dan membuat commit dengan pesan singkat yang mencerminkan hasil wave.
-4. Jika satu wave memuat perubahan independen yang layak dipisah, mandor dapat membuat lebih dari satu commit yang masing-masing utuh dan dapat dijelaskan. Hindari memecah commit hanya berdasarkan tipe file.
-5. Setelah commit, mandor memeriksa status Git dan melaporkan hash commit, ringkasan isi, serta pemeriksaan yang mendukung keputusan audit. Push dan PR bukan bagian otomatis dari aturan ini.
-
-Wave 1 **lulus** menurut [audit Wave 1](./wave-1-audit.md) dan di-commit sebagai `2ac36e5`. Wave 2 **lulus** menurut [audit Wave 2](./wave-2-audit.md); commit dilakukan setelah pemeriksaan staged diff.
+- [Inventaris project](./project-inventory.md)
+- [Indeks agen](./README.md)
+- [Arsitektur](./portfolio-architecture.md)
+- [Brief konten](./portfolio-content-brief.md) dan [kesiapan konten](./portfolio-content-readiness.md)
+- [Brief desain](./portfolio-design-brief.md)
+- [Standar kode](./coding-standards.md)
+- [Pola kerja mandor](./mandor-workflow.md)
+- [Rencana integrasi CMS](./portfolio-cms-integration-plan.md)
+- [Audit copy publik](./portfolio-copy-audit.md)
+- [Audit pre-motion](./pre-motion-audit-2026-12-08.md)

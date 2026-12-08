@@ -1,125 +1,81 @@
-# Arsitektur portfolio — arahan untuk tukang
+# Arsitektur portfolio — keadaan implementasi
 
-Status: struktur folder disetujui Andri pada 1 Desember 2026. Dokumen ini adalah rencana implementasi, bukan catatan kode yang sudah dibangun.
+Status: 8 Desember 2026, HEAD `2d67175`. Ini **keadaan kode** setelah Wave 1–26, bukan lagi struktur target. Daftar halaman/fitur lengkap ada di [inventaris project](./project-inventory.md); aturan perubahan ada di [standar kode](./coding-standards.md).
 
-## Keputusan dan scope
-
-Gunakan TanStack Start dengan React, admin custom, PostgreSQL, Drizzle ORM, dan Drizzle Kit. Struktur mengelompokkan kode berdasarkan fitur melalui `modules/`. Acuan konten, fitur, keputusan testing, dan urutan motion berada di [brief portfolio](./portfolio-content-brief.md).
-
-Mandor hanya menyusun Markdown. Tukang mengimplementasikan setelah spesifikasi yang diperlukan siap. Pertahankan tooling agent, dokumentasi, dan perubahan pengguna ketika mengganti aplikasi lama. Struktur ini tidak mengizinkan penghapusan massal repo.
-
-## Struktur target
+## Struktur
 
 ```text
-public/                         # Aset publik statis bawaan situs
+public/                     # favicon, fonts, indonesia-map.svg
 src/
-├── routes/                     # Halaman, route layout, endpoint HTTP
+├── routes/                 # halaman publik/admin + endpoint HTTP
 ├── modules/
-│   ├── auth/                   # Login, sesi, pemeriksaan akses
-│   ├── profile/                # Profil, pengalaman, pendidikan, current stack
-│   ├── projects/               # Proyek, terjemahan, draft/publish
-│   └── media/                  # Upload gambar dan CV
+│   ├── auth/               # Better Auth, sesi, owner access
+│   ├── profile/            # profil, hero, About, tech stack, experience, contact, footer
+│   ├── projects/           # daftar/detail, CMS proyek, urutan, link, body
+│   ├── media/              # upload, validasi, metadata, media picker
+│   ├── seo/                # metadata, sitemap/robots, konfigurasi origin
+│   └── theme/              # theme toggle dan persistensi
 ├── components/
-│   └── ui/                     # Komponen dasar lintas modul
-├── database/                   # Koneksi dan schema Drizzle; khusus server
-├── integrations/               # Integrasi storage atau layanan eksternal
-├── lib/                        # Utilitas bersama dengan tujuan spesifik
-├── config/                     # Konfigurasi aplikasi; pisahkan publik/server
-├── styles/                     # Theme, font, CSS global
-├── assets/                     # Aset yang diproses saat build
-├── router.tsx
-└── start.ts
-drizzle/                        # Migrasi SQL dan metadata Drizzle Kit
-tests/
-├── e2e/                        # Alur browser Playwright
-├── api/                        # Tes endpoint dengan runner Playwright
-└── fixtures/                   # Seed dan bantuan setup data uji
-scripts/                        # Pertahankan wrapper tooling yang sudah ada
-.github/
-└── workflows/                  # CI saat dikonfigurasi
-.env.example                    # Nama variabel dan contoh nonrahasia
-AGENTS.md
-README.md
+│   ├── ui/                 # komponen dasar shadcn/Base UI
+│   └── public-message-state.tsx, no-image-placeholder.tsx
+├── database/               # schema Drizzle, koneksi server
+├── integrations/filesystem # adapter storage lokal
+├── lib/                    # editorial classes, utilitas bersama
+├── paraglide/              # generated; jangan edit manual
+├── routeTree.gen.ts        # generated; jangan edit manual
+├── router.tsx, server.ts, styles.css
+drizzle/                    # migrasi SQL + metadata
+tests/api/                  # Playwright HTTP/browser
+tests/fixtures/             # akun/state test
+scripts/                    # auth, DB, media, RTK/TE
+docs/                       # brief, panduan, wave/audit, inventaris
 ```
 
-Ini peta penempatan, bukan kewajiban membuat semua folder kosong. File konfigurasi framework, package manager, Playwright, dan hasil generator ditambahkan sesuai versi yang dipilih. Ikuti konvensi resmi TanStack Start untuk nama route serta file hasil generator; jangan memaksa layout yang merusak routing.
+## Batas modul
 
-`docker-compose.yml` hanya ditambahkan jika PostgreSQL lokal melalui Docker dipilih. Dokumentasi arsitektur tetap di dokumen ini; jika nanti diperlukan `ARCHITECTURE.md` di root, cukup beri pengantar dan tautan ke sumber ini agar aturan tidak diduplikasi.
+- **Profile** memiliki content JSON profil, schema Zod, form admin, komponen Home publik, preview, dan server save/publish. Media references profil berada di kolom tabel, bukan content JSON.
+- **Projects** memiliki schema, editor admin, draft/publikasi, urutan, daftar/detail publik, link Website/GitHub + toggle. Home hanya membaca proyek terbit dan membatasi 4; halaman `/projects` memuat semua.
+- **Media** memiliki aturan upload/kind/ukuran, metadata DB, adapter filesystem, media picker, dan pengecekan referensi sebelum hapus. `home_image` juga dipakai untuk peta.
+- **Auth** hanya satu owner; signup publik ditutup. Setiap endpoint admin memeriksa sesi dan owner di server.
+- **SEO/theme** dipakai lintas route; konten teks UI tetap di `messages/`.
+- Kode bersama hanya di `components/ui`/`lib` jika benar-benar dipakai lintas modul; komponen editorial proyek tetap di modul proyek.
 
-## Aturan penempatan kode
+## Data
 
-### Routes dan modul
+- `profile_drafts`/`profile_publications`: `content` JSON + `cv_media_id`, `logo_light_media_id`, `logo_dark_media_id`, `home_image_one_media_id`, `home_image_two_media_id`, `home_map_media_id`.
+- Content JSON profil: identitas, hero, logo, dua gambar + alt, About (`contribution`, `role`, `companyPeriod`, `intro`), `projectsDescription`, `techStack` (4 kategori), `experience`, `contactButtons`, contact email/LinkedIn/GitHub. Field lama `education`, `stack`, `fullStackSince` sudah dihapus.
+- `projects`: published, sort/published sort, cover draft/published, website/github draft/published + show toggles. `featured` masih ada saat audit tetapi dijadwalkan dihapus Wave 27 karena tidak lagi memengaruhi Home.
+- `project_drafts`/`project_publications`: terjemahan ID/EN, slug, body Tiptap, cover alt, SEO. `project_slug_history` menyimpan redirect.
+- `media_assets`: kind `project_image`, `cv_pdf`, `logo_image`, `home_image`; byte di filesystem runtime.
+- `site_settings`, tabel Better Auth.
 
-Routes menyusun halaman, menghubungkan loader/action atau handler dengan modul, serta menangani kebutuhan routing. Logika bisnis seperti memilih versi publik proyek dan menerbitkan draft berada dalam modul pemiliknya.
+## Server dan browser
 
-Dashboard adalah halaman yang menyusun informasi dari modul, bukan modul penampung seluruh fitur admin. Editor proyek tetap berada di `modules/projects/`, walaupun ditampilkan pada route admin.
+- Koneksi DB, credential, query Drizzle, dan storage privat hanya server.
+- Loader/server function menjembatani halaman; endpoint admin eksplisit ada di `src/routes/api/admin/`.
+- Draft dan publikasi terpisah; preview admin membaca draft, publik hanya membaca snapshot terbit.
+- Jangan mengimpor `src/database/db.server.ts` ke komponen browser.
+- Otorisasi/validasi server wajib meski UI admin menyembunyikan tombol.
 
-Contoh modul, dibuat sesuai kebutuhan:
+## State dan UI
 
-```text
-modules/projects/
-├── components/                 # Daftar proyek dan editor
-├── server/                     # Server functions dan logika publikasi
-├── schemas.ts                  # Validasi input
-└── types.ts                    # Tipe domain jika tidak cukup diinferensikan
-```
+- Tanpa Zustand/Redux; state lokal React, URL (locale/slug), dan server.
+- Halaman publik memakai sistem editorial: token `@theme`, heading display, kicker, garis `editorial-rule`, `PublicFooter`, `NoImagePlaceholder`, `PublicMessageState`.
+- Admin memakai shadcn/Base UI dan form TanStack; editor proyek memakai Tiptap.
+- Motion belum ada; state dasar fokus/hover/error tetap. Skill GSAP ada di `.agents/skills/gsap-*`; dependency GSAP belum ditambahkan.
 
-Hooks, validasi, konstanta, tipe, dan error yang hanya digunakan satu modul tetap dekat modul tersebut. Schema validasi input berbeda dari schema tabel Drizzle; keduanya mempunyai tanggung jawab berbeda.
+## Akses dan SEO
 
-Modul lain menggunakan interface kecil yang jelas dari modul pemilik, bukan mengimpor detail internalnya. Hindari dependensi melingkar. Buat adapter saat ada kebutuhan integrasi nyata; jangan menambahkan lapisan repository/service generik hanya untuk meneruskan setiap pemanggilan Drizzle.
+- Admin hanya owner; login `/login`; noindex untuk admin/preview/Jurnal/404.
+- Publik: Home, Projects index/detail, Jurnal empty; metadata/canonical/hreflang/OG; sitemap/robots mengikuti konfigurasi origin.
+- Media privat tidak disajikan lewat `/api/media/:id` sampai direferensikan publikasi.
 
-### Server dan browser
+## Storage dan lingkungan
 
-- Koneksi database, credential, query Drizzle, serta operasi storage privat hanya berjalan di server.
-- Gunakan mekanisme pemisahan server/client yang didukung versi TanStack Start yang dipilih. Nama folder `server/` saja bukan jaminan kode tidak masuk bundle browser.
-- Server functions menjadi pintu akses aplikasi ke operasi server. Endpoint HTTP eksplisit diletakkan dalam routes jika memang diperlukan; jangan menduplikasi semua server functions menjadi REST endpoint.
-- Pemeriksaan otorisasi dan validasi dilakukan di server untuk setiap operasi privat. Proteksi route admin di browser hanya bagian pengalaman pengguna.
-- Loader yang dapat berjalan saat navigasi client tidak boleh langsung mengimpor koneksi database. Hubungkan melalui mekanisme server framework.
+- PostgreSQL lokal via Docker Compose; database dev `andri_dev`, test `andri_test`.
+- Upload dev/test di root terpisah dari checkout/build; backup database + upload berpasangan.
+- Target produksi VPS belum dispesifikasikan; provisioning/deployment bukan bagian wave saat ini.
 
-### Kode bersama dan integrasi
+## Verifikasi
 
-`components/ui/` memuat elemen dasar yang benar-benar dipakai lintas modul. Komponen editorial khusus proyek tetap berada dalam modul proyek. Komponen layout visual bersama dapat berada di `components/` bila sudah diperlukan, sementara komposisi route layout tetap di routes.
-
-`integrations/` memuat adapter layanan seperti storage. Modul media menangani aturan upload dan metadata, adapter menangani komunikasi dengan provider. Storage awal memakai filesystem lokal, kemudian disk persisten VPS; lihat keputusan lingkungan dan storage pada brief.
-
-`lib/` hanya untuk utilitas bersama yang punya nama dan tujuan jelas. Jangan membuat sekaligus `utils/` dan `lib/` dengan tanggung jawab sama. Folder global `api/`, `hooks/`, `types/`, `schemas/`, `constants/`, `providers/`, `middlewares/`, dan `errors/` tidak dibuat secara spekulatif. Letakkan implementasi dekat pemiliknya, lalu ekstrak jika penggunaan lintas modul membenarkannya.
-
-Upload admin tidak disimpan ke folder source atau `public/` aplikasi saat runtime. Gunakan adapter filesystem dengan root storage yang dikonfigurasi di server dan terpisah dari checkout/build. `public/` dan `src/assets/` untuk aset bawaan aplikasi.
-
-## State
-
-Mulai tanpa Zustand atau Redux dan tanpa folder `stores/`.
-
-- Data konten persisten dan draft berada di PostgreSQL.
-- Input form serta state dialog/tab yang bersifat lokal berada di state React dekat pemakai.
-- Bahasa, filter, dan pagination yang perlu bertahan saat reload atau dibagikan direpresentasikan melalui URL sesuai desain routing nanti.
-- Sesi dan hak akses diverifikasi di server.
-
-Tambahkan global state hanya jika kebutuhan konkret muncul pada beberapa bagian aplikasi. TanStack Query juga tidak wajib dipasang semata-mata karena memakai TanStack Start; evaluasi bila kebutuhan cache dan sinkronisasi data client sudah jelas.
-
-## Urutan kerja dan penerimaan
-
-1. Petakan aplikasi lama, konten yang dipertahankan, tooling, dan perubahan pengguna sebelum rewrite. Selesai ketika daftar pertahankan/ganti jelas dan tidak menganggap seluruh repo sebagai disposable.
-2. Finalkan keputusan yang masih terbuka: bahasa, autentikasi, storage, hosting, serta referensi visual. Rencana struktur ini tidak menetapkan pilihan tersebut secara tersirat.
-3. Bangun fondasi mengikuti struktur target dan konvensi framework. Selesai ketika build/typecheck/lint berjalan dan pemisahan kode server dapat diverifikasi.
-4. Implementasikan per fitur dengan mayoritas perubahan berada pada modul pemiliknya. Hubungkan route dan tambahkan tes Playwright yang relevan bersama fitur, bukan menunggu semua fitur selesai.
-5. Verifikasi E2E/API sesuai brief. Tes menggunakan server dan database uji nyata untuk alur utama; MCP membantu inspeksi interaktif, runner menyimpan regresi yang dapat diulang.
-6. Kerjakan motion hanya pada tahap terakhir setelah brief efek disepakati. State dasar focus, hover, loading, dan error tetap tersedia sejak awal.
-
-Handoff tukang menyebutkan file berubah, perilaku yang tersedia, hasil pemeriksaan, dan keputusan yang belum terselesaikan. Jangan menyatakan struktur atau fitur telah terimplementasi hanya karena dokumen ini tersedia.
-
-## Akses admin khusus pemilik
-
-Admin hanya untuk Andri, tanpa registrasi publik. Modul auth menyediakan pemeriksaan sesi dan identitas pemilik yang digunakan seluruh operasi server privat. Aturan dan kriteria pengujian terperinci berada pada bagian keputusan akses CMS/admin di [brief portfolio](./portfolio-content-brief.md). Proteksi route browser maupun noindex tidak menggantikan pemeriksaan server.
-
-## Tooling package manager
-
-Gunakan Bun untuk scaffold, dependency, dan script pengembangan sesuai keputusan Andri. Simpan lockfile Bun dan samakan versi di CI. Runtime produksi ditetapkan setelah kompatibilitas hosting diverifikasi. Rincian migrasi dari pnpm dan kriteria setup berada pada bagian keputusan tooling Bun di [brief portfolio](./portfolio-content-brief.md).
-
-## Library pendukung
-
-Daftar library yang disetujui berada pada bagian library di [brief portfolio](./portfolio-content-brief.md). Implementasi menggunakan TanStack Form + Zod untuk form/validasi, Better Auth untuk autentikasi, Tiptap untuk narasi proyek, dan Paraglide untuk teks UI. shadcn/ui mendukung admin; halaman publik memakai Tailwind dan CSS custom. Metode login serta bahasa tetap keputusan terpisah.
-
-## Lingkungan dan storage awal
-
-Fokus implementasi di lokal; target hosting kemudian VPS milik Andri. Gunakan adapter filesystem pada integrations, metadata di PostgreSQL, serta direktori upload runtime yang diabaikan Git dan terpisah dari build. Rincian akses file privat/publik, pemindahan ke VPS, dan penerimaan ada pada bagian keputusan lingkungan dan storage di [brief portfolio](./portfolio-content-brief.md). Belum ada tugas provisioning atau deployment.
+Perubahan mengikuti [standar kode](./coding-standards.md). Gate minimum: lint (`--max-warnings=0`), typecheck, build, Prettier, test Playwright relevan/full, `git diff --check`; perubahan migrasi juga `db:migrate:test`/dev dan `db:generate`. Final regresi memakai suite penuh 3× + isolated Home 3×.

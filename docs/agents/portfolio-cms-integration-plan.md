@@ -1,6 +1,6 @@
 # Rencana integrasi CMS portfolio
 
-Status: rencana induk integrasi, 7 Desember 2026. Baseline kode final desain: `aef53a5` (Wave 21). Konsep visual tidak berubah; pekerjaan ini menghubungkan seluruh tampilan Home, project, jurnal, dan 404 ke API/CMS dengan fallback yang disepakati.
+Status: **selesai Wave 22–26**, 8 Desember 2026. Baseline akhir `2d67175`; rincian keadaan kode ada di [inventaris project](./project-inventory.md). Rencana ini menghubungkan Home, project, jurnal, dan 404 ke API/CMS dengan fallback. Wave 27 menutup hygiene pre-motion; motion tetap wave terpisah.
 
 ## Keputusan produk
 

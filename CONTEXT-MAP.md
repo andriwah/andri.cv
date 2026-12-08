@@ -1,10 +1,8 @@
 # Peta kode portfolio Andri
 
-Peta ini menjelaskan kode yang ada pada 5 Desember 2026. Jika baru belajar istilahnya, buka [glosarium](docs/guides/glossary.md); jika belum pernah menjalankan repo, mulai di [setup lokal](docs/guides/local-a-to-z.md).
+Peta ini menjelaskan kode pada 8 Desember 2026 (HEAD `2d67175`). Untuk daftar halaman/fitur/CMS yang lengkap, baca [inventaris project](docs/agents/project-inventory.md); untuk istilah dasar, buka [glosarium](docs/guides/glossary.md). Jika baru menjalankan repo, mulai di [setup lokal](docs/guides/local-a-to-z.md).
 
 ## Model mental satu menit
-
-Bayangkan pengunjung memesan dari meja depan, lalu staf mengambil informasi dari ruang kerja:
 
 ```text
 Browser pengunjung / admin
@@ -13,82 +11,119 @@ Browser pengunjung / admin
 src/routes/       alamat halaman dan endpoint API
         │
         ▼
-src/modules/      aturan fitur, validasi, dan operasi server
-       ├────────── PostgreSQL melalui Drizzle: data dan snapshot terbit
-       └────────── filesystem lokal: byte gambar/PDF yang diunggah
+src/modules/      aturan fitur, validasi, server, komponen
+       ├────────── PostgreSQL via Drizzle: profil, proyek, media metadata, snapshot publikasi
+       └────────── filesystem runtime: byte gambar/PDF yang diunggah
 ```
 
-Route adalah **alamat tujuan**—seperti nomor ruang. Modul server adalah **petugas yang menjalankan aturan**. Database adalah **buku catatan permanen**. File upload berada di folder tersendiri. Kode browser tidak boleh membawa koneksi database.
+Route adalah alamat tujuan; modul server menjalankan aturan; database menyimpan data dan snapshot; file upload berada di folder terpisah. Kode browser tidak membawa koneksi database.
 
-`messages/id.json` dan `messages/en.json` memuat kata-kata UI, misalnya label tombol. Narasi profil dan artikel proyek berasal dari PostgreSQL. Folder `src/paraglide/` adalah hasil compiler pesan; jangan mengeditnya manual.
+- `messages/id.json` dan `messages/en.json` memuat teks UI (label, heading, error).
+- Konten profil/proyek berasal dari PostgreSQL; draft dan publikasi adalah jalur terpisah.
+- `src/paraglide/` dan `src/routeTree.gen.ts` dihasilkan generator; jangan edit manual.
+- Tailwind + token `@theme` di `src/styles.css`; halaman publik memakai sistem editorial, admin memakai komponen shadcn/Base UI.
 
-## Cerita 1: pengunjung meminta daftar proyek
+## Halaman publik
 
-Contoh GET yang bisa dibaca tanpa login: `GET /api/projects/id`.
+| URL                                        | Source route                    | Ringkas                                                                                                    |
+| ------------------------------------------ | ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `/id`, `/en`                               | `src/routes/index.tsx`          | Beranda: Hero, `01` About, `02` Projects (maks 4), `03` Tech Stack, `04` Experience, `05` Contact, footer. |
+| `/id/projects`, `/en/projects`             | `src/routes/projects.index.tsx` | Semua proyek terbit dalam grid kartu Home; empty state dan footer.                                         |
+| `/id/projects/:slug`, `/en/projects/:slug` | `src/routes/projects.$slug.tsx` | Detail artikel; cover/NoImage, link Website/GitHub, body, footer; not-found/unavailable.                   |
+| `/id/jurnal`, `/en/journal`                | `src/routes/journal.index.tsx`  | Jurnal empty state; belum ada model konten; noindex.                                                       |
+| Path tidak dikenal                         | `src/routes/__root.tsx`         | 404 full-screen terpusat, links Home/Projects, noindex.                                                    |
 
-1. Request menuju `src/routes/api/projects/$locale.ts`. Bagian `$locale` pada nama file berarti bagian URL yang nilainya berubah, di sini `id` atau `en`.
-2. Route memeriksa bahasa lewat `localeParamSchema` di `src/modules/projects/schemas.ts`.
-3. Handler memanggil `listPublishedProjects(locale)` di `src/modules/projects/server/projects.server.ts`.
-4. Fungsi itu membaca `project_publications` dan hanya mengikutkan proyek yang berstatus terbit di tabel `projects`.
-5. Jika belum ada proyek terbit, hasil yang benar adalah HTTP `200` dengan array kosong `[]`. Jika database tidak tersedia, route membalas `503` dengan error aman—bukan array kosong palsu.
+## Halaman admin (owner-only)
 
-Halaman HTML daftar proyek menggunakan route `src/routes/projects.index.tsx`. Detail halaman berada di `src/routes/projects.$slug.tsx`; padanan JSON detail ditangani `src/routes/api/projects/$locale/$slug.ts`. Kedua jalur publik membaca snapshot terbit, bukan draft.
+| URL                                          | Source route                                                | Fungsi                                                       |
+| -------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------ |
+| `/login`                                     | `src/routes/login.tsx`                                      | Login owner.                                                 |
+| `/admin`                                     | `src/routes/admin.tsx`                                      | Dashboard.                                                   |
+| `/admin/profile`                             | `src/routes/admin.profile.tsx`                              | Edit profil, media, Tech Stack, Experience, Contact buttons. |
+| `/admin/profile/preview`                     | `src/routes/admin.profile_.preview.tsx`                     | Preview privat ID/EN.                                        |
+| `/admin/projects`                            | `src/routes/admin.projects.index.tsx`                       | Daftar, buat, urutkan, hapus proyek.                         |
+| `/admin/projects/new`                        | `src/routes/admin.projects.new.tsx`                         | Buat proyek.                                                 |
+| `/admin/projects/:projectId`                 | `src/routes/admin.projects.$projectId.tsx`                  | Edit draft dua bahasa, cover, link/toggle, SEO, body.        |
+| `/admin/projects/:projectId/preview/:locale` | `src/routes/admin.projects.$projectId_.preview.$locale.tsx` | Preview proyek per locale.                                   |
 
-## Cerita 2: pemilik menyimpan draft dua bahasa
+Setiap endpoint admin memeriksa sesi Better Auth dan `OWNER_USER_ID` di server.
 
-Contoh ini mengikuti alur tes sintetis `tests/api/projects.spec.ts`; slug dibuat unik oleh tes dan tidak mengasumsikan ada data pribadi di database.
+## Alur data
 
-1. Pemilik membuka `/admin/projects/new`. Halaman dibentuk oleh `src/routes/admin.projects.new.tsx` dan komponen proyek di `src/modules/projects/components/`.
-2. Form menyiapkan satu judul/ringkasan untuk `id` dan satu untuk `en`. Saat membuat proyek, `project-admin-requests.ts` mengirim `POST /api/admin/projects`; server mengembalikan ID proyek.
-3. Setelah kedua terjemahan diisi, form mengirim `PUT /api/admin/projects/:projectId`. Route `src/routes/api/admin/projects/$projectId.ts` memeriksa sesi owner, memvalidasi input lewat skema proyek, lalu memanggil `saveProjectDraft`.
-4. `saveProjectDraft` berada di `src/modules/projects/server/projects.server.ts`. Ia menyimpan nilai privat ke `project_drafts`; definisi tabel ada di `src/database/schema.ts`. Respons sukses adalah `{"saved":true}`.
-5. Preview admin membaca draft. Daftar/halaman publik tetap membaca `project_publications`, sehingga save saja belum mengubah yang dilihat pengunjung.
-6. Tombol Publish memanggil `POST /api/admin/projects/:projectId/publish`. `publishProject` memvalidasi dua bahasa dan menyalin nilai draft ke `project_publications` dalam transaksi database. Baru setelah itu halaman publik dapat membacanya.
+### Profil
 
-**Analogi:** draft seperti naskah editor, snapshot seperti edisi yang sudah dibagikan. Menyunting naskah tidak mengubah edisi lama. Di proyek ini, itu diwujudkan oleh tabel `project_drafts` dan `project_publications` yang berbeda. Tes memeriksa daftar publik tetap tidak memuat proyek sebelum publish dan memuat kedua locale sesudah publish.
+1. Admin membuka `/admin/profile`; komponen di `src/modules/profile/components/` memuat draft dari API admin.
+2. Save mengirim `PUT /api/admin/profile`; route memeriksa owner, validasi Zod, lalu `saveProfileDraft` di `src/modules/profile/server/profile.server.ts` menulis `profile_drafts`.
+3. Publish memanggil `POST /api/admin/profile/publish`; server memvalidasi dan menyalin content JSON + media references ke `profile_publications` dalam transaksi.
+4. Halaman publik membaca `profile_publications` (atau fallback) lewat loader/server function; preview membaca draft dengan URL media admin.
 
-Untuk percobaan otomatis, `bun run test:api` memakai `andri_test` dan upload test, bukan `andri_dev`. Jangan menjalankan body mutasi contoh Bruno di database development sebagai smoke.
+Content JSON menyimpan hero, About, Tech Stack, Experience, Projects description, dan Contact buttons. Media references (CV, logo terang/gelap, dua gambar Home, peta) berada di kolom tabel profil.
 
-## Peta halaman dan endpoint
+### Proyek
 
-| Alamat yang dilihat pengguna                      | File route/source                                | Artinya                                                    |
-| ------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
-| `/id`, `/en`                                      | `src/routes/index.tsx`                           | Beranda dalam bahasa pilihan.                              |
-| `/id/about`, `/en/about`                          | `src/routes/about.tsx`                           | Halaman profil/tentang.                                    |
-| `/id/projects`, `/en/projects`                    | `src/routes/projects.index.tsx`                  | Daftar proyek terbit.                                      |
-| `/id/projects/:slug`, `/en/projects/:slug`        | `src/routes/projects.$slug.tsx`                  | Detail proyek terbit.                                      |
-| `/login`, `/admin/profile`, `/admin/projects`     | `src/routes/login.tsx`, `src/routes/admin.*.tsx` | Login dan CMS privat.                                      |
-| `/api/health`                                     | `src/routes/api/health.ts`                       | Pemeriksaan koneksi database tanpa detail rahasia.         |
-| `/api/projects/:locale[/:slug]`                   | `src/routes/api/projects/`                       | Data proyek terbit berbentuk JSON.                         |
-| `/api/media/:mediaId`                             | `src/routes/api/media/$mediaId.ts`               | Berkas media yang direferensikan publikasi.                |
-| `/api/admin/projects...`, `/api/admin/profile...` | `src/routes/api/admin/`                          | Draft, preview, publikasi; setiap request memeriksa owner. |
-| `/api/admin/media...`                             | `src/routes/api/admin/media.ts`, `$mediaId.ts`   | Upload dan kelola media privat.                            |
-| `/api/auth/*`                                     | `src/routes/api/auth/$.ts`                       | Endpoint Better Auth yang dipakai login/sesi.              |
-| `/robots.txt`, `/sitemap.xml`                     | `src/routes/robots[.]txt.ts`, `sitemap[.]xml.ts` | Kebijakan perayapan dan daftar halaman terbit.             |
+1. `POST /api/admin/projects` membuat baris proyek draft.
+2. `PUT /api/admin/projects/:id` menyimpan terjemahan ID/EN, cover, link/toggle, dan SEO ke `project_drafts`.
+3. Publish menyalin draft ke `project_publications` dan kolom published pada `projects`; draft dan publikasi terpisah.
+4. Halaman publik membaca `project_publications` + kolom published; Home memakai urutan `publishedSortOrder` dan maksimal 4 kartu.
+5. Hapus adalah alur dua langkah; slug lama disimpan di `project_slug_history` untuk redirect.
 
-`vite.config.ts` memetakan route halaman ke prefiks `/id` dan `/en`. File `src/routeTree.gen.ts` dibuat generator TanStack Router; jangan mengeditnya manual.
+### Media
+
+- Upload admin → validasi tipe/ukuran → `src/integrations/filesystem/local-media.server.ts` menulis byte ke `UPLOAD_DIR_*` → metadata ke `media_assets`.
+- Kind: `project_image`, `cv_pdf`, `logo_image`, `home_image` (termasuk peta).
+- File privat hanya disajikan melalui `/api/admin/media/:id`; media publik hanya jika direferensikan publikasi lewat `/api/media/:id`.
+- Backup database dan root upload harus berpasangan.
+
+## Peta endpoint utama
+
+| Endpoint                            | Akses  | Fungsi                                  |
+| ----------------------------------- | ------ | --------------------------------------- |
+| `GET /api/health`                   | publik | Cek DB `SELECT 1`; 503 aman bila gagal. |
+| `ALL /api/auth/*`                   | publik | Better Auth.                            |
+| `GET /api/projects/:locale[/:slug]` | publik | Proyek terbit JSON.                     |
+| `GET /api/media/:id`                | publik | Media dari publikasi.                   |
+| `/api/admin/profile...`             | owner  | Draft, preview, publish/unpublish.      |
+| `/api/admin/projects...`            | owner  | CRUD, preview, publish, order.          |
+| `/api/admin/media...`               | owner  | Upload/baca/hapus media privat.         |
+| `/robots.txt`, `/sitemap.xml`       | publik | Crawl policy dan URL terbit.            |
+
+`vite.config.ts` memetakan halaman ke prefiks `/id` dan `/en`; `src/routeTree.gen.ts` dibuat generator.
 
 ## Saat mengubah bagian tertentu
 
-| Perubahan                 | Mulai dari                                                                                                                              |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Label/tombol bahasa ID/EN | `messages/id.json`, `messages/en.json`; kompilasi melalui `bun run typecheck`.                                                          |
-| Layout atau interaksi     | Route halaman → komponen di `src/modules/<fitur>/components/` → `src/styles.css` atau utility Tailwind.                                 |
-| Input proyek              | `project-admin-editor.tsx` → `project-admin-requests.ts` → route API → `schemas.ts` → `projects.server.ts`.                             |
-| Validasi/response API     | `src/routes/api/<fitur>/` → `src/modules/<fitur>/schemas.ts` → `server/` → tes yang relevan di `tests/api/`.                            |
-| Kolom database            | `src/database/schema.ts` → `bun run db:generate` → review file SQL di `drizzle/` → migrasi dev dan test.                                |
-| Cover/CV                  | `src/modules/media/` → `src/integrations/filesystem/local-media.server.ts` → database `media_assets`; backup database dan file bersama. |
-| Login/otorisasi           | `src/modules/auth/server/owner-access.server.ts`, `auth.server.ts`, route admin, dan `tests/api/auth.spec.ts`.                          |
-| Backup/restore            | [Runbook backup/restore](docs/runbooks/local-portfolio-backup-restore.md); verifikasi contoh di scratch/test.                           |
+| Perubahan                | Mulai dari                                                                                                              |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Label/teks UI ID/EN      | `messages/id.json`, `messages/en.json`; kompilasi via `bun run typecheck`.                                              |
+| Layout/interaksi publik  | `src/routes/` → `src/modules/<fitur>/components/` → token Tailwind di `src/styles.css`.                                 |
+| Konten profil/CMS        | `profile/schemas.ts` → `profile/components/` → `profile/server/profile.server.ts` → API admin → tests.                  |
+| Proyek/CMS/urutan        | `projects/schemas.ts` → `project-admin-*` → `projects/server/projects.server.ts` → API admin → tests.                   |
+| Media/cover/CV/logo/peta | `modules/media/` → `integrations/filesystem/local-media.server.ts` → `media_assets`; backup DB + upload.                |
+| Login/otorisasi          | `modules/auth/server/owner-access.server.ts`, `auth.server.ts`, route admin, `tests/api/auth.spec.ts`.                  |
+| SEO/sitemap              | `modules/seo/`, `routes/sitemap[.]xml.ts`, `routes/robots[.]txt.ts`, metadata route.                                    |
+| Tema                     | `modules/theme/`, token `:root`/`.dark` di `src/styles.css`, script awal di `__root.tsx`.                               |
+| Motion                   | Belum diimplementasikan; skill GSAP di `.agents/skills/gsap-*`; jangan tambah dependency sebelum wave motion disetujui. |
+
+## Verifikasi
+
+```bash
+bun run lint
+bun run typecheck
+bun run build
+bun run test:api
+```
+
+`bun run test:api` memakai `andri_test` + upload test dan meneruskan argumen Playwright (subset bisa dengan file/`-g`). Suite penuh saat ini 42 tes; final regresi memakai 3× suite penuh + 3× isolated Home. Jangan menjalankan full suite langsung dengan `bunx playwright test` karena melewati seed/isolasi.
 
 ## Indeks panduan
 
-- [Baca istilah dasar](docs/guides/glossary.md)
-- [Jalankan proyek dari nol](docs/guides/local-a-to-z.md)
-- [Ikuti workflow harian](docs/guides/workflow.md)
-- [Pahami alur FE–BE](docs/guides/development.md)
-- [Buat tes](docs/guides/testing.md)
-- [Gunakan Bruno](docs/guides/bruno-local.md)
-- [Pilih library](docs/guides/libraries.md)
-- [Temukan folder dan config](docs/guides/folders-and-config.md)
-- [Pelajari keputusan/arsip agent](docs/agents/README.md)
+- [Inventaris project lengkap](docs/agents/project-inventory.md)
+- [Rencana induk](docs/agents/portfolio-master-plan.md)
+- [Glosarium](docs/guides/glossary.md)
+- [Setup dari nol](docs/guides/local-a-to-z.md)
+- [Workflow harian](docs/guides/workflow.md)
+- [Alur FE–BE](docs/guides/development.md)
+- [Testing](docs/guides/testing.md)
+- [Bruno](docs/guides/bruno-local.md)
+- [Library](docs/guides/libraries.md)
+- [Folder/config](docs/guides/folders-and-config.md)
+- [Arsip wave/audit agen](docs/agents/README.md)

@@ -1,6 +1,6 @@
 # Kesiapan konten portfolio
 
-Pembaruan: 3 Desember 2026. Sumber utama adalah fakta yang diberikan Andri dalam brief dan pembaruan langsung. Tautan di bawah berasal dari brief, tetapi belum diverifikasi sebagai tujuan aktif.
+Pembaruan: 3 Desember 2026. Sumber utama adalah fakta yang diberikan Andri dalam brief dan pembaruan langsung. Tautan di bawah berasal dari brief, tetapi belum diverifikasi sebagai tujuan aktif. Status implementasi terbaru (termasuk pendidikan yang sudah dihapus dari publik/CMS) ada di [inventaris project](./project-inventory.md).
 
 ## Fakta dan kontak yang sudah diberikan
 
