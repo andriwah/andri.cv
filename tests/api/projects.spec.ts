@@ -275,12 +275,10 @@ test('project lifecycle isolates private drafts from bilingual published snapsho
     '/id/projects',
   )
   await expect(page.getByRole('link', { name: 'Proyek', exact: true })).toHaveAttribute('href')
-  await expect(page.getByRole('link', { name: '← Kembali ke proyek' })).toBeVisible()
-  await expect(page.locator('.public-article footer a')).toHaveText('Semua proyek')
+  await expect(page.locator('.public-article footer a')).toContainText('Semua proyek')
   await page.getByRole('link', { name: 'EN', exact: true }).click()
   await expect(page).toHaveURL(`${appUrl}/en/projects/${enSlug}`)
-  await expect(page.locator('.public-article footer a')).toHaveText('All projects')
-  await expect(page.getByRole('link', { name: '← Back to projects' })).toBeVisible()
+  await expect(page.locator('.public-article footer a')).toContainText('All projects')
   await page.goto(`${appUrl}/en/projects/${enSlug}`)
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByText('Synthetic English project body.')).toBeVisible()
@@ -417,11 +415,11 @@ test('localized public routes render explicit language URLs and do not expose dr
 }) => {
   await page.goto(`${appUrl}/id/projects`)
   await expect(page.locator('html')).toHaveAttribute('lang', 'id')
-  await expect(page.getByRole('heading', { name: 'Proyek' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Proyek', exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'EN', exact: true }).click()
   await expect(page).toHaveURL(`${appUrl}/en/projects`)
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  await expect(page.getByRole('heading', { name: /Projects|Proyek/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^(Projects|Proyek)$/ })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/en')
   await expect(page.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('href')
   await page.getByRole('link', { name: 'Projects', exact: true }).click()
@@ -432,7 +430,7 @@ test('localized public routes render explicit language URLs and do not expose dr
   const missingProjectResponse = await request.get(missingProjectUrl)
   expect(missingProjectResponse.status()).toBe(404)
   await page.goto(missingProjectUrl)
-  await expect(page.getByText('Proyek tidak ditemukan.')).toBeVisible()
+  await expect(page.getByText('Halaman ini tidak ada.')).toBeVisible()
 })
 
 test('owner can create, save, preview, and publish a project in the admin editor', async ({
@@ -450,7 +448,7 @@ test('owner can create, save, preview, and publish a project in the admin editor
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
   await page.getByRole('link', { name: /^(Projects|Proyek)$/ }).click()
   await expect(page).toHaveURL(`${appUrl}/admin/projects`)
-  await expect(page.getByRole('heading', { name: /Projects|Proyek/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^(Projects|Proyek)$/ })).toBeVisible()
   await page.getByRole('link', { name: /Create project|Buat proyek/ }).click()
   const projectCreated = page.waitForResponse(
     (response) =>
@@ -689,10 +687,12 @@ test('owner can create, save, preview, and publish a project in the admin editor
 
   for (const locale of ['id', 'en'] as const) {
     await page.goto(`${appUrl}/${locale}/projects`)
-    await expect(page.locator('.project-card h2').first()).toHaveText(
-      locale === 'id' ? changedTitle : enTitle,
-    )
-    await expect(page.locator('.project-card h2').first()).toHaveCSS('font-weight', '400')
+    const projectCard = page
+      .locator('[data-testid="projects-grid"] [data-testid="home-project-card"]')
+      .filter({ hasText: locale === 'id' ? changedTitle : enTitle })
+      .first()
+    await expect(projectCard.locator('h3')).toHaveText(locale === 'id' ? changedTitle : enTitle)
+    await expect(projectCard.locator('h3')).toHaveCSS('font-weight', '600')
     const activeLanguageLinks = page.locator('.language-switch a[aria-current="page"]')
     await expect(activeLanguageLinks).toHaveCount(2)
     await expect(activeLanguageLinks.first()).toHaveCSS('font-weight', '750')

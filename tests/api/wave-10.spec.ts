@@ -395,7 +395,7 @@ test('Wave 10 responsive navigation, Journal, theme persistence, and public medi
       const journalId = await page.goto(`${appUrl}/id/jurnal`)
       expect(journalId?.status()).toBe(200)
       await expect(page.getByRole('heading', { name: 'Jurnal', level: 1 })).toBeVisible()
-      await expect(page.getByRole('heading', { name: 'Catatan akan hadir di sini.' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Jurnal ini masih kosong.' })).toBeVisible()
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
         'content',
         'noindex, nofollow',
@@ -424,7 +424,7 @@ test('Wave 10 responsive navigation, Journal, theme persistence, and public medi
       await page.evaluate(() => window.localStorage.setItem('andri-portfolio-theme', 'dark'))
       await page.goto(`${appUrl}/en/journal`)
       await expect(page.getByRole('heading', { name: 'Journal', level: 1 })).toBeVisible()
-      await expect(page.getByRole('heading', { name: 'Notes will appear here.' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'The journal is still empty.' })).toBeVisible()
       await expect(page.locator('html')).toHaveClass(/dark/)
       await expect(page.locator('.public-navigation-menu > a[href="/en/journal"]')).toHaveAttribute(
         'aria-current',

@@ -30,10 +30,10 @@ test('public pages return a safe HTTP 503 when their database is unavailable', a
   request,
 }) => {
   for (const [path, unavailableCopy] of [
-    ['/id', 'sementara tidak dapat dimuat'],
-    ['/en', 'temporarily unavailable'],
-    ['/id/projects', 'sementara tidak dapat dimuat'],
-    ['/id/projects/unavailable-project', 'sementara tidak dapat dimuat'],
+    ['/id', 'Coba lagi.'],
+    ['/en', 'load. Try again.'],
+    ['/id/projects', 'Coba lagi.'],
+    ['/id/projects/unavailable-project', 'Coba lagi.'],
   ]) {
     const response = await request.get(`${unavailableServerUrl}${path}`)
     expect(response.status()).toBe(503)

@@ -448,7 +448,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     await page.goto(`${appUrl}/id/projects`)
     await page.getByRole('link', { name: 'EN', exact: true }).click()
     await expect(page).toHaveURL(`${appUrl}/en/projects`)
-    await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible()
     await page.goto(`${appUrl}/admin/profile`)
     const changedIntro = 'draft-private-marker: this revision is not published yet.'
     await page.getByLabel(/Intro · ID/).fill(changedIntro)

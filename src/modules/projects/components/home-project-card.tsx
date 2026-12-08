@@ -11,9 +11,11 @@ const actionLinkClass =
 export const HomeProjectCardView = ({
   card,
   locale,
+  showPosition = false,
 }: {
   card: HomeProjectCard
   locale: ProfileLocale
+  showPosition?: boolean
 }) => {
   const coverMediaId = card.kind === 'published' ? card.project.coverMediaId : null
   const coverWidth = card.kind === 'published' ? card.project.coverWidth : null
@@ -66,6 +68,11 @@ export const HomeProjectCardView = ({
         data-testid="home-project-caption"
         className="grid min-w-0 gap-2 px-4 pt-3 max-[760px]:px-3"
       >
+        {showPosition && (
+          <span className="text-type-editorial-label tabular-nums text-editorial-accent">
+            {String(card.position).padStart(2, '0')}
+          </span>
+        )}
         <h3 className="m-0 text-type-home-project-card font-semibold leading-editorial-role tracking-editorial-tight text-editorial-ink max-[760px]:text-xl">
           {title}
         </h3>

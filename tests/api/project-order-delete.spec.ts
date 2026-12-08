@@ -45,6 +45,7 @@ const mediaIds = new Set<string>()
 const screenshotRoot = resolve(process.cwd(), '.tools/state/wave-8/screenshots')
 const homeScreenshotRoot = resolve(process.cwd(), '.tools/state/wave-14/after-controls-right')
 const wave23ScreenshotRoot = resolve(process.cwd(), '.tools/state/wave-23')
+const wave26ScreenshotRoot = resolve(process.cwd(), '.tools/state/wave-26')
 let initialProjectOrder: ProjectOrderSnapshot[] = []
 const syntheticCover = await sharp({
   create: { width: 96, height: 54, channels: 3, background: { r: 39, g: 59, b: 72 } },
@@ -823,12 +824,13 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
   const isolatedServer = await startIsolatedHomeServer()
   try {
     await mkdir(homeScreenshotRoot, { recursive: true })
+    await mkdir(wave26ScreenshotRoot, { recursive: true })
     for (const locale of ['id', 'en'] as const) {
       await page.setViewportSize({ width: 1440, height: 900 })
       const emptyCopy =
         locale === 'id'
-          ? 'Belum ada proyek yang dipublikasikan.'
-          : 'No projects have been published yet.'
+          ? 'Proyek yang sudah terbit akan muncul di sini.'
+          : 'Published projects will show up here.'
       const projectsCopy = locale === 'id' ? 'Proyek' : 'Projects'
       const homePath = `/${locale}`
       const projectsPath = `/${locale}/projects`
@@ -888,7 +890,7 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
         projectsPath,
       )
       await expect(homeSection.locator('[data-testid="home-projects-cta"]')).toContainText(
-        locale === 'id' ? 'Semua Proyek' : 'View All Project',
+        locale === 'id' ? 'Lihat semua proyek' : 'View all projects',
       )
       await expect(homeSection.locator('a[href*="/projects/"]')).toHaveCount(0)
       await assertHeadingHierarchy(page)
@@ -970,6 +972,28 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
           if (width === 390 || width === 320) await assertPublicNavigationTargets(page)
         }
       }
+
+      for (const theme of ['light', 'dark'] as const) {
+        await page.goto(`${isolatedServer.origin}${projectsPath}`)
+        await page.evaluate((selectedTheme) => {
+          localStorage.setItem('andri-portfolio-theme', selectedTheme)
+          document.documentElement.classList.toggle('dark', selectedTheme === 'dark')
+        }, theme)
+        await page.reload()
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(projectsCopy)
+        await expect(page.getByText(emptyCopy)).toBeVisible()
+        for (const width of [1440, 390, 320]) {
+          await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 })
+          await assertNoHorizontalOverflow(page, `projects empty ${locale} ${theme} ${width}`)
+          if (width === 1440 || width === 390)
+            await page.screenshot({
+              path: resolve(
+                wave26ScreenshotRoot,
+                `projects-index-empty-${locale}-${theme}-${width}.png`,
+              ),
+            })
+        }
+      }
     }
   } finally {
     await isolatedServer.cleanup()
@@ -1001,6 +1025,7 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
   try {
     await mkdir(homeScreenshotRoot, { recursive: true })
     await mkdir(wave23ScreenshotRoot, { recursive: true })
+    await mkdir(wave26ScreenshotRoot, { recursive: true })
     const emptyFixture = await isolatedServer.seedPublishedProjects(0)
     expect(
       (
@@ -1175,7 +1200,7 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
             expect(Math.round(descriptionToGridGap)).toBe(16)
           }
           expect(layout.cta.height).toBeGreaterThanOrEqual(44)
-          expect(layout.cta.width).toBeLessThan(layout.section.width / 2)
+          expect(layout.cta.width).toBeLessThan(layout.section.width * 0.75)
           expect(layout.cta.right).toBeCloseTo(layout.section.right, 0)
           if (width > 760) {
             expect(layout.firstVisual).not.toBeNull()
@@ -1381,7 +1406,9 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
         page.keyboard.press('Enter'),
       ])
       await expect(page).toHaveURL(`${isolatedServer.origin}/${locale}/projects`)
-      await expect(page.locator('.project-index .project-card')).toHaveCount(5)
+      await expect(
+        page.locator('[data-testid="projects-grid"] [data-testid="home-project-card"]'),
+      ).toHaveCount(5)
       for (const project of seededProjects)
         await expect(page.locator('.project-index')).toContainText(project.titles[locale])
 
@@ -1406,6 +1433,41 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
               `projects-published-${locale}-${theme}-${width}.png`,
             ),
           })
+        }
+      }
+
+      for (const theme of ['light', 'dark'] as const) {
+        await setTheme(theme)
+        for (const width of [1440, 390, 320]) {
+          await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 })
+          await page.goto(`${isolatedServer.origin}/${locale}/projects`)
+          await expect(
+            page.locator('[data-testid="projects-grid"] [data-testid="home-project-card"]'),
+          ).toHaveCount(5)
+          await assertNoHorizontalOverflow(page, `projects index ${locale} ${theme} ${width}`)
+          if (width === 1440 || width === 390)
+            await page.screenshot({
+              path: resolve(
+                wave26ScreenshotRoot,
+                `projects-index-published-${locale}-${theme}-${width}.png`,
+              ),
+            })
+        }
+        for (const width of [1440, 390, 320]) {
+          await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 })
+          await page.goto(
+            `${isolatedServer.origin}/${locale}/projects/${seededProjects[0]?.slugs[locale]}`,
+          )
+          await expect(
+            page.getByRole('heading', { name: seededProjects[0]?.titles[locale] }),
+          ).toBeVisible()
+          await expect(page.getByTestId('project-links')).toBeVisible()
+          await expect(page.getByTestId('public-footer')).toBeVisible()
+          await assertNoHorizontalOverflow(page, `project detail ${locale} ${theme} ${width}`)
+          if (width === 1440 || width === 390)
+            await page.screenshot({
+              path: resolve(wave26ScreenshotRoot, `project-detail-${locale}-${theme}-${width}.png`),
+            })
         }
       }
     }

@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { setResponseStatus } from '@tanstack/react-start/server'
 
+import { PublicFooter } from '../modules/profile/components/public-footer'
 import { PublicNavigation } from '../modules/profile/components/public-navigation'
 import { readPublishedProfileState } from '../modules/profile/server/profile.server'
 import { readPublicDataSafely } from '../modules/projects/server/projects.server'
@@ -51,7 +52,7 @@ const JournalIndexPage = () => {
       />
       <main id="main-content" className="journal-index min-h-[65vh] py-[clamp(4rem,10vw,8rem)]">
         <p className={`section-kicker mb-4 mt-0 ${sectionKickerClass}`}>
-          {m.journal_nav({}, { locale: data.locale })}
+          {m.journal_kicker({}, { locale: data.locale })}
         </p>
         <h1 className="mt-0 mb-12 text-type-project-index font-editorial-heavy leading-editorial-section tracking-editorial-display uppercase">
           {m.journal_nav({}, { locale: data.locale })}
@@ -80,6 +81,11 @@ const JournalIndexPage = () => {
           </div>
         </section>
       </main>
+      <PublicFooter
+        profile={data.profile}
+        locale={data.locale}
+        mediaReferences={data.mediaReferences}
+      />
     </div>
   )
 }

@@ -1,7 +1,10 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { setResponseStatus } from '@tanstack/react-start/server'
+import { NoImagePlaceholder } from '../components/no-image-placeholder'
+import { PublicMessageState } from '../components/public-message-state'
 import { ProjectContent } from '../modules/projects/components/project-content'
+import { PublicFooter } from '../modules/profile/components/public-footer'
 import { PublicNavigation } from '../modules/profile/components/public-navigation'
 import { readPublishedProfileState } from '../modules/profile/server/profile.server'
 import {
@@ -93,13 +96,32 @@ const PublicProjectPage = () => {
           {m.skip_to_content({}, { locale: data.locale })}
         </a>
         <PublicNavigation locale={data.locale} activePage="project" profile={null} />
-        <main id="main-content" className="py-16">
-          <p role={data.state === 'unavailable' ? 'alert' : undefined}>
-            {data.state === 'unavailable'
-              ? m.project_server_error({}, { locale: data.locale })
-              : m.project_not_found({}, { locale: data.locale })}
-          </p>
+        <main id="main-content">
+          <PublicMessageState
+            number={data.state === 'not_found' ? '404' : undefined}
+            title={
+              data.state === 'unavailable'
+                ? m.project_server_error({}, { locale: data.locale })
+                : m.not_found_heading({}, { locale: data.locale })
+            }
+            description={
+              data.state === 'unavailable'
+                ? m.projects_unavailable({}, { locale: data.locale })
+                : m.not_found_description({}, { locale: data.locale })
+            }
+            links={[
+              {
+                href: `/${data.locale}`,
+                label: m.not_found_home_link({}, { locale: data.locale }),
+              },
+              {
+                href: `/${data.locale}/projects`,
+                label: m.not_found_projects_link({}, { locale: data.locale }),
+              },
+            ]}
+          />
         </main>
+        <PublicFooter profile={null} locale={data.locale} />
       </div>
     )
   const { project, locale, alternateSlug, profile, mediaReferences } = data
@@ -117,6 +139,10 @@ const PublicProjectPage = () => {
           ? `/en/projects/${alternateSlug}`
           : '/en/projects',
   }
+  const websiteUrl = project.websiteUrl?.trim() ?? ''
+  const githubUrl = project.githubUrl?.trim() ?? ''
+  const showWebsite = project.showWebsite && websiteUrl.length > 0
+  const showGithub = project.showGithub && githubUrl.length > 0
   return (
     <div className="editorial-shell mx-auto w-full max-w-[1512px] px-[clamp(1.25rem,5.1vw,5rem)] max-[420px]:px-4">
       <a className={`skip-link ${skipLinkClass}`} href="#main-content">
@@ -131,31 +157,66 @@ const PublicProjectPage = () => {
       />
       <main id="main-content" className="mx-auto max-w-4xl pb-24 pt-20">
         <article className="public-article mx-auto max-w-[800px]">
-          <a href={`/${locale}/projects`} className="back-link no-underline">
-            ← {m.project_back({}, { locale })}
-          </a>
           <p className={`section-kicker mb-4 mt-0 flex justify-between ${sectionKickerClass}`}>
             {m.project_label({}, { locale })} · {locale.toUpperCase()}
           </p>
-          {project.coverMediaId && project.coverWidth && project.coverHeight && (
+          <h1 className={projectArticleHeadingClass}>{project.title}</h1>
+          <p className="project-summary mb-10 mt-0 max-w-[65ch] text-xl leading-[1.6] text-editorial-body">
+            {project.summary}
+          </p>
+          {(showWebsite || showGithub) && (
+            <div className="mb-10 flex flex-wrap gap-3" data-testid="project-links">
+              {showWebsite && (
+                <a
+                  className="inline-flex min-h-11 items-center gap-1.5 border border-editorial-rule px-3 py-2 text-sm font-semibold text-editorial-ink no-underline hover:border-editorial-accent hover:text-editorial-accent"
+                  href={websiteUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {m.home_project_action_website({}, { locale })}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )}
+              {showGithub && (
+                <a
+                  className="inline-flex min-h-11 items-center gap-1.5 border border-editorial-rule px-3 py-2 text-sm font-semibold text-editorial-ink no-underline hover:border-editorial-accent hover:text-editorial-accent"
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {m.home_project_action_github({}, { locale })}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )}
+            </div>
+          )}
+          {project.coverMediaId && project.coverWidth && project.coverHeight ? (
             <img
-              className="mb-10 h-auto w-full rounded-sm object-cover"
+              className="mb-12 h-auto w-full rounded-sm object-cover"
               src={`/api/media/${project.coverMediaId}`}
               width={project.coverWidth}
               height={project.coverHeight}
               alt={project.coverAlt}
             />
+          ) : (
+            <NoImagePlaceholder
+              locale={locale}
+              className="mb-12 aspect-[16/10] w-full max-h-[32rem]"
+            />
           )}
-          <h1 className={projectArticleHeadingClass}>{project.title}</h1>
-          <p className="project-summary mb-16 mt-0 max-w-[65ch] text-xl leading-[1.6] text-editorial-body">
-            {project.summary}
-          </p>
           <ProjectContent document={project.body} />
-          <footer>
-            <a href={`/${locale}/projects`}>{m.all_projects({}, { locale })}</a>
+          <footer className="mt-16 border-t border-editorial-rule pt-6">
+            <a
+              className="inline-flex min-h-11 items-center gap-1.5 border-y border-editorial-rule px-1 py-2 text-sm font-bold text-editorial-ink no-underline hover:text-editorial-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-editorial-accent"
+              href={`/${locale}/projects`}
+            >
+              {m.project_back({}, { locale })}
+              <span aria-hidden="true">↗</span>
+            </a>
           </footer>
         </article>
       </main>
+      <PublicFooter profile={profile} locale={locale} mediaReferences={mediaReferences} />
     </div>
   )
 }
@@ -194,7 +255,7 @@ export const Route = createFileRoute('/projects/$slug')({
         })
       : createNoIndexHead(
           loaderData?.state === 'not_found'
-            ? m.project_not_found({}, { locale: loaderData.locale })
+            ? m.not_found_heading({}, { locale: loaderData.locale })
             : m.project_server_error(),
         ),
 })
