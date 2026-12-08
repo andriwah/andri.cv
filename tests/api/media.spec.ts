@@ -571,6 +571,15 @@ test('CV draft stays private and becomes downloadable only through its published
     companyPeriod: { id: '2024–sekarang', en: '2024–present' },
     contribution: { id: 'Kontribusi contoh.', en: 'Sample contribution.' },
     contact: { email: '', linkedin: '', github: '' },
+    contactButtons: [
+      {
+        id: 'cv-button',
+        label: { id: 'Unduh CV', en: 'Download CV' },
+        kind: 'cv',
+        href: '',
+        enabled: true,
+      },
+    ],
   }
 
   await withPreservedProfileState(async ({ clearPublication }) => {
@@ -750,7 +759,7 @@ test('CV draft stays private and becomes downloadable only through its published
     })
 
     const releaseDraft = await owner.put('/api/admin/profile', {
-      data: { ...profile, cvMediaId: null },
+      data: { ...profile, cvMediaId: null, contactButtons: [] },
     })
     expect(releaseDraft.status()).toBe(200)
     expect((await owner.post('/api/admin/profile/publish')).status()).toBe(200)

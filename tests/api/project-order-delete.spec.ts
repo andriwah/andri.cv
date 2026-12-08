@@ -988,6 +988,7 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
     expect(await page.evaluate(() => window.location.origin)).toBe(isolatedServer.origin)
     expect(await page.evaluate(() => window.location.pathname)).not.toContain('/admin')
     expect(await page.evaluate(() => document.querySelector('.profile-preview-region'))).toBeNull()
+    await waitForStartHydration(page)
   }
   const setTheme = async (theme: 'light' | 'dark') => {
     await page.evaluate((value) => localStorage.setItem('andri-portfolio-theme', value), theme)
@@ -1359,7 +1360,10 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
       expect(
         await firstPublishedCard.evaluate((element) => getComputedStyle(element).outlineStyle),
       ).toBe('solid')
-      await firstPublishedCard.click()
+      await Promise.all([
+        page.waitForURL(`${isolatedServer.origin}${hrefs[0]}`),
+        page.keyboard.press('Enter'),
+      ])
       await expect(page).toHaveURL(`${isolatedServer.origin}${hrefs[0]}`)
 
       await page.goto(`${isolatedServer.origin}/${locale}`)
@@ -1372,7 +1376,10 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
       expect(
         await projectIndexCta.evaluate((element) => getComputedStyle(element).outlineStyle),
       ).toBe('solid')
-      await projectIndexCta.click()
+      await Promise.all([
+        page.waitForURL(`${isolatedServer.origin}/${locale}/projects`),
+        page.keyboard.press('Enter'),
+      ])
       await expect(page).toHaveURL(`${isolatedServer.origin}/${locale}/projects`)
       await expect(page.locator('.project-index .project-card')).toHaveCount(5)
       for (const project of seededProjects)

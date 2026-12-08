@@ -91,6 +91,84 @@ const experienceEntrySchema = z.object({
 export const experienceSchema = z.array(experienceEntrySchema).max(12)
 export type ExperienceEntry = z.infer<typeof experienceEntrySchema>
 
+const contactButtonKinds = ['email', 'github', 'linkedin', 'cv', 'custom'] as const
+export type ContactButtonKind = (typeof contactButtonKinds)[number]
+const contactButtonSchema = z.object({
+  id: z.string().min(1).max(100),
+  label: shortLocaleTextSchema,
+  kind: z.enum(contactButtonKinds),
+  href: z.string().max(300),
+  enabled: z.boolean(),
+})
+const isEmailValue = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+const isHttpsUrlValue = (value: string) => {
+  try {
+    return new URL(value).protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+const matchesHostValue = (value: string, host: string) => {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && (url.hostname === host || url.hostname.endsWith(`.${host}`))
+  } catch {
+    return false
+  }
+}
+export const contactButtonsSchema = z
+  .array(contactButtonSchema)
+  .max(6)
+  .superRefine((buttons, context) => {
+    buttons.forEach((button, index) => {
+      if (!button.enabled || button.kind === 'cv') return
+      const valid =
+        button.kind === 'email'
+          ? isEmailValue(button.href)
+          : button.kind === 'github'
+            ? matchesHostValue(button.href, 'github.com')
+            : button.kind === 'linkedin'
+              ? matchesHostValue(button.href, 'linkedin.com')
+              : isHttpsUrlValue(button.href)
+      if (!valid)
+        context.addIssue({
+          code: 'custom',
+          path: [index, 'href'],
+          message:
+            button.kind === 'email'
+              ? 'Isi alamat email yang valid untuk tombol Email.'
+              : button.kind === 'custom'
+                ? 'Isi URL https yang valid untuk tombol kustom.'
+                : `Isi URL https://${button.kind}.com yang valid.`,
+        })
+    })
+  })
+export type ContactButton = z.infer<typeof contactButtonSchema>
+
+export const defaultContactButtons = (): ContactButton[] => [
+  {
+    id: 'default-email',
+    label: { id: 'Email saya', en: 'Email me' },
+    kind: 'email',
+    href: '',
+    enabled: false,
+  },
+  {
+    id: 'default-github',
+    label: { id: 'GitHub', en: 'GitHub' },
+    kind: 'github',
+    href: '',
+    enabled: false,
+  },
+  {
+    id: 'default-linkedin',
+    label: { id: 'LinkedIn', en: 'LinkedIn' },
+    kind: 'linkedin',
+    href: '',
+    enabled: false,
+  },
+]
+
 const contactUrlSchema = (host: string) =>
   z
     .string()
@@ -120,6 +198,7 @@ export const profileDraftSchema = z.object({
   homeImageTwoAlt: homeImageAltSchema,
   techStack: techStackSchema.default(emptyTechStack()),
   experience: experienceSchema.default([]),
+  contactButtons: contactButtonsSchema.default(defaultContactButtons()),
   location: z.string().max(120),
   headline: localeTextSchema,
   intro: localeTextSchema,
@@ -155,6 +234,7 @@ export const profileFormSchema = profileDraftSchema.extend({
   homeImageTwoAlt: z.object({ id: z.string().max(180), en: z.string().max(180) }),
   techStack: techStackSchema,
   experience: experienceSchema,
+  contactButtons: contactButtonsSchema,
 })
 
 export const profileDraftInputSchema = profileDraftSchema.extend({
@@ -200,6 +280,7 @@ export const emptyProfileDraft = (): ProfileContent => ({
   homeImageTwoAlt: { id: '', en: '' },
   techStack: emptyTechStack(),
   experience: [],
+  contactButtons: defaultContactButtons(),
   location: '',
   headline: { id: '', en: '' },
   intro: { id: '', en: '' },
@@ -285,6 +366,37 @@ export const getProfilePublishErrors = (content: ProfileContent, media: ProfileM
             ? 'Pilih gambar kedua yang berbeda.'
             : 'Choose a different image for the second slot.',
       })
+  for (const [index, button] of content.contactButtons.entries()) {
+    if (!button.enabled) continue
+    if (button.kind === 'cv') {
+      if (!media.cvMediaId)
+        errors.push({
+          locale: 'id',
+          field: 'cvMediaId',
+          message: 'Unggah CV sebelum mengaktifkan tombol CV.',
+        })
+      continue
+    }
+    const valid =
+      button.kind === 'email'
+        ? isEmailValue(button.href)
+        : button.kind === 'github'
+          ? matchesHostValue(button.href, 'github.com')
+          : button.kind === 'linkedin'
+            ? matchesHostValue(button.href, 'linkedin.com')
+            : isHttpsUrlValue(button.href)
+    if (!valid)
+      errors.push({
+        locale: 'id',
+        field: `contactButtons.${index}.href`,
+        message:
+          button.kind === 'email'
+            ? 'Isi alamat email yang valid untuk tombol Email.'
+            : button.kind === 'custom'
+              ? 'Isi URL https yang valid untuk tombol kustom.'
+              : `Isi URL https://${button.kind}.com yang valid.`,
+      })
+  }
   return errors
 }
 

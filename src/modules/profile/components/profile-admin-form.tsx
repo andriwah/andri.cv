@@ -12,6 +12,7 @@ import { ProfileTranslationFields } from './profile-translation-fields'
 import { ProfileHomeFields } from './profile-home-fields'
 import { ProfileTechStackFields } from './profile-tech-stack-fields'
 import { ProfileExperienceFields } from './profile-experience-fields'
+import { ProfileContactButtonsFields } from './profile-contact-buttons-fields'
 import type { ProfileMediaReferences } from '../schemas'
 import {
   editorHeadingClass,
@@ -126,6 +127,7 @@ export const ProfileAdminForm = ({
         <ProfileExperienceFields {...controlProps} />
         <ProfileEmploymentFields {...controlProps} />
         <ProfileContactFields {...controlProps} />
+        <ProfileContactButtonsFields {...controlProps} />
         <MediaPicker
           kind="cv_pdf"
           value={mediaReferences.cvMediaId}

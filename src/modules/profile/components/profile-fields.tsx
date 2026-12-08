@@ -35,6 +35,7 @@ export const ProfileTextInput = ({
   onChange,
   multiline = false,
   placeholder,
+  help,
 }: {
   id: string
   label: string
@@ -44,6 +45,7 @@ export const ProfileTextInput = ({
   onChange: (value: string) => void
   multiline?: boolean
   placeholder?: string
+  help?: string
 }) => {
   const errorsId = `${id}-errors`
   const invalid = errors.some((error) => getErrorMessage(error) !== null)
@@ -76,6 +78,7 @@ export const ProfileTextInput = ({
           onChange={(event) => onChange(event.target.value)}
         />
       )}
+      {help && <p className="m-0 text-xs font-normal text-editorial-body">{help}</p>}
       <FieldErrors errors={errors} id={errorsId} />
     </div>
   )

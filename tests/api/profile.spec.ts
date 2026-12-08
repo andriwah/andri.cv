@@ -91,7 +91,55 @@ const syntheticProfile = {
     linkedin: 'https://linkedin.com/in/sample-profile-test',
     github: 'https://github.com/sample-profile-test',
   },
+  contactButtons: [
+    {
+      id: 'cta-email',
+      label: { id: 'Email saya', en: 'Email me' },
+      kind: 'email',
+      href: 'sample-profile@example.com',
+      enabled: true,
+    },
+    {
+      id: 'cta-github',
+      label: { id: 'GitHub', en: 'GitHub' },
+      kind: 'github',
+      href: 'https://github.com/sample-profile-test',
+      enabled: true,
+    },
+    {
+      id: 'cta-linkedin',
+      label: { id: 'LinkedIn', en: 'LinkedIn' },
+      kind: 'linkedin',
+      href: 'https://linkedin.com/in/sample-profile-test',
+      enabled: true,
+    },
+    {
+      id: 'cta-custom',
+      label: { id: 'Portofolio', en: 'Portfolio' },
+      kind: 'custom',
+      href: 'https://example.com/portfolio',
+      enabled: true,
+    },
+  ],
 }
+
+const matrixContactButtons = [
+  ...syntheticProfile.contactButtons,
+  {
+    id: 'cta-cv',
+    label: { id: 'Unduh CV', en: 'Download CV' },
+    kind: 'cv',
+    href: '',
+    enabled: true,
+  },
+  {
+    id: 'cta-disabled',
+    label: { id: 'Tidak Aktif', en: 'Disabled' },
+    kind: 'custom',
+    href: 'https://example.com/disabled',
+    enabled: false,
+  },
+]
 
 const syntheticCvPdf = Buffer.from(
   '%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n',
@@ -136,7 +184,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
         expect(unpublished.status()).toBe(200)
         const unpublishedHtml = await unpublished.text()
         expect(unpublishedHtml).not.toContain('href="#contact"')
-        expect(unpublishedHtml).not.toContain('id="contact"')
+        expect(unpublishedHtml).toContain('id="contact"')
         expect(unpublishedHtml).not.toContain(syntheticProfile.intro[locale])
       }
     }
@@ -226,7 +274,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     await page.getByLabel(/Company period · EN/).fill(syntheticProfile.companyPeriod.en)
     await page.getByLabel(/Contribution · ID/).fill(syntheticProfile.contribution.id)
     await page.getByLabel(/Contribution · EN/).fill(syntheticProfile.contribution.en)
-    await page.getByLabel(/Email/).fill(syntheticProfile.contact.email)
+    await page.getByLabel(/^Email$/).fill(syntheticProfile.contact.email)
     await page.getByLabel(/LinkedIn/).fill(syntheticProfile.contact.linkedin)
     await page.getByLabel(/GitHub/).fill(syntheticProfile.contact.github)
 
@@ -500,6 +548,7 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     const sparseProfile = {
       ...syntheticProfile,
       contact: { email: '', linkedin: '', github: '' },
+      contactButtons: [],
     }
     expect((await page.request.put(profileUrl, { data: sparseProfile })).status()).toBe(200)
     expect((await page.request.post(`${profileUrl}/publish`)).status()).toBe(200)
@@ -507,9 +556,21 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
       const sparsePublicPage = await request.get(`${appUrl}/${locale}`)
       const sparseHtml = await sparsePublicPage.text()
       expect(sparseHtml).not.toContain('href="#contact"')
-      expect(sparseHtml).not.toContain('id="contact"')
+      expect(sparseHtml).toContain('id="contact"')
       expect(sparseHtml).toContain('id="stack"')
+      expect(sparseHtml).not.toContain('mailto:')
       await page.goto(`${appUrl}/${locale}`)
+      const sparseContact = page.locator('#contact')
+      await expect(sparseContact.getByTestId('contact-button')).toHaveCount(3)
+      for (const button of await sparseContact.getByTestId('contact-button').all()) {
+        await expect(button).toBeDisabled()
+        expect(await button.evaluate((element) => element.getAttribute('href'))).toBeNull()
+      }
+      await expect(sparseContact).toContainText(
+        locale === 'id'
+          ? 'Hubungi saya lewat tautan di bawah.'
+          : 'Reach me through the links below.',
+      )
       await expect(page.locator('main')).not.toContainText('Example University')
       await expect(page.locator('main')).not.toContainText('Sample Academy')
     }
@@ -702,46 +763,73 @@ const assertHomeSections = async ({
   await expect(footer.getByRole('link')).toHaveCount(1)
   await expect(footer.locator('a[href="#main-content"]')).toHaveCount(0)
 
+  const contact = page.locator('#contact')
+  await expect(contact).toHaveCount(1)
+  const contactKicker = contact.getByTestId('contact-kicker')
+  await expect(contactKicker).toHaveText('05')
+  await expect(contactKicker).not.toContainText(/CONTACT|KONTAK/)
+  const contactTitle = contact.locator('#contact-title')
+  const titleLines = contactTitle.locator('span')
+  await expect(titleLines).toHaveCount(2)
+  await expect(titleLines).toHaveText([
+    locale === 'id' ? 'Punya ide yang ingin dibangun?' : 'Have an idea worth building?',
+    locale === 'id' ? 'Mari kita mulai.' : "Let's start.",
+  ])
+  for (const index of [0, 1]) await expect(titleLines.nth(index)).toHaveClass(/block/)
+  await expect(contactTitle).toHaveCSS('font-style', 'normal')
+  await expect(contactTitle).toHaveCSS('font-weight', '850')
+
+  const expectedButtons =
+    state === 'empty'
+      ? [
+          { label: { id: 'Email saya', en: 'Email me' }, kind: 'email', href: '', enabled: false },
+          { label: { id: 'GitHub', en: 'GitHub' }, kind: 'github', href: '', enabled: false },
+          { label: { id: 'LinkedIn', en: 'LinkedIn' }, kind: 'linkedin', href: '', enabled: false },
+        ]
+      : matrixContactButtons
+  const contactButtons = contact.getByTestId('contact-button')
+  await expect(contactButtons).toHaveCount(expectedButtons.length)
+  await expect(contactButtons.nth(0)).toHaveClass(/bg-editorial-ink/)
+  for (const [index, button] of expectedButtons.entries()) {
+    const candidate = contactButtons.nth(index)
+    await expect(candidate).toContainText(button.label[locale])
+    if (index > 0) await expect(candidate).toHaveClass(/border-editorial-rule/)
+    const expectedHref = !button.enabled
+      ? null
+      : button.kind === 'email'
+        ? `mailto:${button.href}`
+        : button.kind === 'cv'
+          ? cvId
+            ? `/api/media/${cvId}`
+            : null
+          : button.href
+    const tagName = await candidate.evaluate((element) => element.tagName.toLowerCase())
+    if (expectedHref) {
+      expect(tagName).toBe('a')
+      await expect(candidate).toHaveAttribute('href', expectedHref)
+      if (button.kind === 'github' || button.kind === 'linkedin' || button.kind === 'custom') {
+        await expect(candidate).toHaveAttribute('target', '_blank')
+        await expect(candidate).toHaveAttribute('rel', 'noreferrer')
+      } else {
+        await expect(candidate).not.toHaveAttribute('target')
+      }
+    } else {
+      expect(tagName).toBe('button')
+      await expect(candidate).toBeDisabled()
+      expect(await candidate.evaluate((element) => element.getAttribute('href'))).toBeNull()
+    }
+  }
   if (state === 'empty') {
-    await expect(page.locator('#contact')).toHaveCount(0)
+    await expect(contact).toContainText(
+      locale === 'id' ? 'Hubungi saya lewat tautan di bawah.' : 'Reach me through the links below.',
+    )
     await expect(page.locator('main')).not.toContainText(syntheticProfile.intro[locale])
   } else {
-    const contact = page.locator('#contact')
-    await expect(contact).toHaveCount(1)
-    const contactKicker = contact.getByTestId('contact-kicker')
-    await expect(contactKicker).toHaveText('05')
-    await expect(contactKicker).not.toContainText(/CONTACT|KONTAK/)
-    const contactTitle = contact.locator('#contact-title')
-    const titleLines = contactTitle.locator('span')
-    await expect(titleLines).toHaveCount(2)
-    await expect(titleLines).toHaveText([
-      locale === 'id' ? 'Punya ide yang ingin dibangun?' : 'Have an idea worth building?',
-      locale === 'id' ? 'Mari kita mulai.' : "Let's start.",
-    ])
-    for (const index of [0, 1]) await expect(titleLines.nth(index)).toHaveClass(/block/)
-    await expect(contactTitle).toHaveCSS('font-style', 'normal')
-    await expect(contactTitle).toHaveCSS('font-weight', '850')
     await expect(contact).toContainText(
       locale === 'id'
         ? 'Email adalah cara tercepat untuk menghubungi saya.'
         : 'Email is the quickest way to reach me.',
     )
-    await expect(
-      contact.getByRole('link', { name: locale === 'id' ? 'Email saya' : 'Email me' }),
-    ).toHaveAttribute('href', `mailto:${syntheticProfile.contact.email}`)
-    const githubLink = contact.getByRole('link', { name: 'GitHub', exact: true })
-    await expect(githubLink).toHaveAttribute('href', syntheticProfile.contact.github)
-    await expect(githubLink).toHaveAttribute('target', '_blank')
-    await expect(githubLink).toHaveAttribute('rel', 'noreferrer')
-    const linkedinLink = contact.getByRole('link', { name: 'LinkedIn', exact: true })
-    await expect(linkedinLink).toHaveAttribute('href', syntheticProfile.contact.linkedin)
-    await expect(linkedinLink).toHaveAttribute('target', '_blank')
-    await expect(linkedinLink).toHaveAttribute('rel', 'noreferrer')
-    const cvLink = contact.getByRole('link', {
-      name: locale === 'id' ? 'Unduh CV' : 'Download CV',
-    })
-    if (cvId) await expect(cvLink).toHaveAttribute('href', `/api/media/${cvId}`)
-    else await expect(cvLink).toHaveCount(0)
     await expect(page.locator('main')).toContainText(syntheticProfile.intro[locale])
   }
 }
@@ -804,6 +892,10 @@ test('home stack, experience, contact, and footer render in empty and published 
                 path: `.tools/state/wave-20/contact-published-${locale}-${theme}-${viewport.width}.png`,
               })
             }
+            await page.locator('#contact').scrollIntoViewIfNeeded()
+            await page.screenshot({
+              path: `.tools/state/wave-25/contact-${state}-${locale}-${theme}-${viewport.width}.png`,
+            })
             await page.getByTestId('public-footer').scrollIntoViewIfNeeded()
             await page.screenshot({
               path: `.tools/state/wave-21/footer-${state}-${locale}-${theme}-${viewport.width}.png`,
@@ -880,6 +972,7 @@ test('home stack, experience, contact, and footer render in empty and published 
             await authPage.request.put(profileUrl, {
               data: {
                 ...syntheticProfile,
+                contactButtons: matrixContactButtons,
                 cvMediaId: uploadedMedia.cvId,
                 homeMapMediaId: uploadedMedia.mapId,
               },
@@ -1062,11 +1155,16 @@ test('profile tech stack and experience save, publish, validate, and keep drafts
       await expect(ownerPage.locator('#profile-experience-0-period-id')).toHaveValue(
         '2025 — Sekarang',
       )
+      const experienceSection = ownerPage.locator(
+        'section[aria-labelledby="profile-experience-heading"]',
+      )
       await ownerPage.getByRole('button', { name: /Tambah pengalaman|Add experience/ }).click()
       await expect(ownerPage.locator('#profile-experience-1-period-id')).toBeVisible()
-      await ownerPage.getByRole('button', { name: /^(Naik|Move up) 2$/ }).click()
-      await ownerPage.getByRole('button', { name: /^(Hapus|Remove) 1$/ }).click()
-      await expect(ownerPage.getByRole('button', { name: /^(Naik|Move up) 2$/ })).toHaveCount(0)
+      await experienceSection.getByRole('button', { name: /^(Naik|Move up) 2$/ }).click()
+      await experienceSection.getByRole('button', { name: /^(Hapus|Remove) 1$/ }).click()
+      await expect(
+        experienceSection.getByRole('button', { name: /^(Naik|Move up) 2$/ }),
+      ).toHaveCount(0)
       await expect(ownerPage.locator('#profile-experience-0-period-id')).toHaveValue(
         '2025 — Sekarang',
       )
@@ -1153,10 +1251,175 @@ test('profile tech stack and experience save, publish, validate, and keep drafts
   }
 })
 
+test('profile contact buttons validate, publish, reorder, and keep drafts private', async ({
+  browser,
+}) => {
+  const configuredButtons = [
+    {
+      id: 'cta-email',
+      label: { id: 'Email saya', en: 'Email me' },
+      kind: 'email',
+      href: 'sample-profile@example.com',
+      enabled: true,
+    },
+    {
+      id: 'cta-github',
+      label: { id: 'GitHub', en: 'GitHub' },
+      kind: 'github',
+      href: 'https://github.com/sample-profile-test',
+      enabled: true,
+    },
+    {
+      id: 'cta-custom',
+      label: { id: 'Portofolio', en: 'Portfolio' },
+      kind: 'custom',
+      href: 'https://example.com/portfolio',
+      enabled: true,
+    },
+    {
+      id: 'cta-disabled',
+      label: { id: 'Tidak Aktif', en: 'Disabled' },
+      kind: 'custom',
+      href: 'https://example.com/disabled',
+      enabled: false,
+    },
+  ]
+  const configuredProfile = { ...syntheticProfile, contactButtons: configuredButtons }
+  const ownerContext = await browser.newContext()
+  try {
+    const ownerPage = await ownerContext.newPage()
+    const signIn = await ownerPage.request.post(`${appUrl}/api/auth/sign-in/email`, {
+      data: { email: testOwner.email, password: testOwner.password },
+    })
+    expect(signIn.status()).toBe(200)
+    await withPreservedProfileState(async ({ clearPublication }) => {
+      await clearPublication()
+      expect((await ownerPage.request.put(profileUrl, { data: configuredProfile })).status()).toBe(
+        200,
+      )
+
+      await ownerPage.goto(`${appUrl}/admin/profile`)
+      await expect(
+        ownerPage.getByRole('heading', { name: /Tombol Contact|Contact buttons/ }),
+      ).toBeVisible()
+      await expect(
+        ownerPage.getByRole('button', { name: /Tambah tombol|Add button/ }),
+      ).toBeVisible()
+      await ownerPage.getByRole('button', { name: /Tambah tombol|Add button/ }).click()
+      await expect(ownerPage.locator('#profile-contact-button-4-label-id')).toBeVisible()
+      await ownerPage.getByRole('button', { name: /^(Hapus|Remove) 5$/ }).click()
+      await expect(ownerPage.locator('#profile-contact-button-4-label-id')).toHaveCount(0)
+      await expect(ownerPage.locator('#profile-contact-button-0-label-id')).toHaveValue(
+        'Email saya',
+      )
+      const contactButtonsSection = ownerPage.locator(
+        'section[aria-labelledby="profile-contact-buttons-heading"]',
+      )
+      await contactButtonsSection.getByRole('button', { name: /^(Naik|Move up) 2$/ }).click()
+      await contactButtonsSection.getByRole('button', { name: /^(Turun|Move down) 1$/ }).click()
+      await expect(ownerPage.locator('#profile-contact-button-0-label-id')).toHaveValue(
+        'Email saya',
+      )
+
+      expect((await ownerPage.request.post(`${profileUrl}/publish`)).status()).toBe(200)
+      const publicPage = await ownerContext.newPage()
+      await publicPage.goto(`${appUrl}/id`, { waitUntil: 'networkidle' })
+      const contact = publicPage.locator('#contact')
+      const buttons = contact.getByTestId('contact-button')
+      await expect(buttons).toHaveCount(4)
+      await expect(buttons.nth(0)).toHaveAttribute('href', `mailto:${configuredButtons[0].href}`)
+      await expect(buttons.nth(0)).toHaveClass(/bg-editorial-ink/)
+      await expect(buttons.nth(1)).toHaveAttribute('href', configuredButtons[1].href)
+      await expect(buttons.nth(1)).toHaveAttribute('target', '_blank')
+      await expect(buttons.nth(2)).toHaveAttribute('href', configuredButtons[2].href)
+      await expect(buttons.nth(3)).toBeDisabled()
+      expect(await buttons.nth(3).evaluate((element) => element.getAttribute('href'))).toBeNull()
+
+      const changedButtons = configuredButtons.map((button, index) =>
+        index === 0 ? { ...button, label: { id: 'Email Draft', en: 'Draft Email' } } : button,
+      )
+      expect(
+        (
+          await ownerPage.request.put(profileUrl, {
+            data: { ...configuredProfile, contactButtons: changedButtons },
+          })
+        ).status(),
+      ).toBe(200)
+      await publicPage.goto(`${appUrl}/id`, { waitUntil: 'networkidle' })
+      await expect(publicPage.locator('#contact')).toContainText('Email saya')
+      await expect(publicPage.locator('#contact')).not.toContainText('Email Draft')
+      await ownerPage.goto(`${appUrl}/admin/profile/preview`)
+      await expect(ownerPage.locator('#contact')).toContainText('Email Draft')
+
+      const invalidEmail = await ownerPage.request.put(profileUrl, {
+        data: {
+          ...configuredProfile,
+          contactButtons: [
+            { ...configuredButtons[0], href: 'not-an-email' },
+            ...configuredButtons.slice(1),
+          ],
+        },
+      })
+      expect(invalidEmail.status()).toBe(400)
+      expect(await invalidEmail.json()).toMatchObject({
+        errors: expect.arrayContaining([
+          expect.objectContaining({ field: 'contactButtons.0.href' }),
+        ]),
+      })
+      const invalidGithub = await ownerPage.request.put(profileUrl, {
+        data: {
+          ...configuredProfile,
+          contactButtons: [
+            configuredButtons[0],
+            { ...configuredButtons[1], href: 'https://gitlab.com/example' },
+            ...configuredButtons.slice(2),
+          ],
+        },
+      })
+      expect(invalidGithub.status()).toBe(400)
+      expect(await invalidGithub.json()).toMatchObject({
+        errors: expect.arrayContaining([
+          expect.objectContaining({ field: 'contactButtons.1.href' }),
+        ]),
+      })
+      const tooManyButtons = await ownerPage.request.put(profileUrl, {
+        data: {
+          ...configuredProfile,
+          contactButtons: Array.from({ length: 7 }, (_, index) => ({
+            ...configuredButtons[3],
+            id: `cta-${index}`,
+          })),
+        },
+      })
+      expect(tooManyButtons.status()).toBe(400)
+      expect(await tooManyButtons.json()).toMatchObject({
+        errors: expect.arrayContaining([expect.objectContaining({ field: 'contactButtons' })]),
+      })
+
+      const cvProfile = {
+        ...configuredProfile,
+        contactButtons: [
+          ...configuredButtons.slice(0, 3),
+          { ...configuredButtons[3], kind: 'cv', href: '', enabled: true },
+        ],
+      }
+      expect((await ownerPage.request.put(profileUrl, { data: cvProfile })).status()).toBe(200)
+      const cvPublish = await ownerPage.request.post(`${profileUrl}/publish`)
+      expect(cvPublish.status()).toBe(400)
+      expect(await cvPublish.json()).toMatchObject({
+        errors: expect.arrayContaining([expect.objectContaining({ field: 'cvMediaId' })]),
+      })
+    })
+  } finally {
+    await ownerContext.close()
+  }
+})
+
 test('contact shows link-only copy without an email address', async ({ browser }) => {
   const linksOnlyProfile = {
     ...syntheticProfile,
     contact: { ...syntheticProfile.contact, email: '' },
+    contactButtons: syntheticProfile.contactButtons.filter((button) => button.kind !== 'email'),
   }
   const ownerContext = await browser.newContext()
   try {
