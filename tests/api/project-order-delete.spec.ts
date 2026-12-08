@@ -1659,6 +1659,7 @@ test('owner stages and applies a stable bilingual CMS order without exposing dra
     ).toBe(200)
     expect((await signIn(page.request, testOwner)).status()).toBe(200)
     await page.goto(`${appUrl}/admin/projects`)
+    await waitForStartHydration(page)
     const adminLocale = await page.locator('html').getAttribute('lang')
     await expect(
       page.getByText(

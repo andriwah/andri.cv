@@ -1,4 +1,5 @@
 import { m } from '../../../paraglide/messages.js'
+import { publicCtaLinkClass } from '../../../lib/editorial-classes'
 import type { ProfileLocale } from '../../profile/schemas'
 import type { HomeProjectCard } from '../home-projects'
 import { HomeProjectCardView } from './home-project-card'
@@ -62,7 +63,7 @@ export const ProjectSection = ({
     <div className="mt-[clamp(1.5rem,3vw,2.5rem)] flex justify-end">
       <a
         data-testid="home-projects-cta"
-        className="inline-flex min-h-11 w-max max-w-full items-center gap-1.5 border-y border-editorial-rule px-1 py-2 text-sm font-bold no-underline hover:text-editorial-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-editorial-accent"
+        className={`${publicCtaLinkClass} w-max max-w-full`}
         href={`/${locale}/projects`}
       >
         <span>{m.home_projects_view_all({}, { locale })}</span>

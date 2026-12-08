@@ -10,7 +10,7 @@ import { createNoIndexHead } from '../modules/seo/seo'
 import { readSeoConfig } from '../modules/seo/seo-config.server'
 import { m } from '../paraglide/messages.js'
 import { getLocale } from '../paraglide/runtime'
-import { sectionKickerClass, skipLinkClass } from '../lib/editorial-classes'
+import { publicCtaLinkClass, sectionKickerClass, skipLinkClass } from '../lib/editorial-classes'
 
 const loadJournalIndex = createServerFn({ method: 'GET' }).handler(async () => {
   const locale = getLocale()
@@ -50,32 +50,36 @@ const JournalIndexPage = () => {
         profile={data.profile}
         mediaReferences={data.mediaReferences}
       />
-      <main id="main-content" className="journal-index min-h-[65vh] py-[clamp(4rem,10vw,8rem)]">
-        <p className={`section-kicker mb-4 mt-0 ${sectionKickerClass}`}>
-          {m.journal_kicker({}, { locale: data.locale })}
-        </p>
-        <h1 className="mt-0 mb-12 text-type-project-index font-editorial-heavy leading-editorial-section tracking-editorial-display uppercase">
+      <main id="main-content" className="journal-index pb-24 pt-[clamp(4rem,10vw,8rem)]">
+        <div className={`section-kicker mb-4 mt-0 flex justify-between ${sectionKickerClass}`}>
+          <span data-testid="journal-kicker">{m.journal_kicker({}, { locale: data.locale })}</span>
+          <span data-testid="journal-count" className="tabular-nums">
+            00
+          </span>
+        </div>
+        <h1 className="mt-0 mb-8 max-w-[12ch] text-type-project-index font-editorial-heavy leading-editorial-section tracking-editorial-display uppercase max-[720px]:text-type-project-index-mobile">
           {m.journal_nav({}, { locale: data.locale })}
         </h1>
         <section
-          className="journal-empty border-t border-editorial-rule py-12"
+          className="journal-empty border-y border-editorial-rule py-[clamp(3rem,6vw,5rem)]"
           aria-labelledby="journal-empty-heading"
         >
           <h2
             id="journal-empty-heading"
-            className="text-type-preview-heading tracking-editorial-tight"
+            className="m-0 text-type-section-heading font-editorial-heavy leading-editorial-section tracking-editorial-about uppercase"
           >
             {m.journal_empty_heading({}, { locale: data.locale })}
           </h2>
-          <p className="text-editorial-body leading-editorial-journal">
+          <p className="mt-4 mb-0 max-w-[52ch] text-type-editorial-body leading-editorial-body text-editorial-body">
             {m.journal_empty_description({}, { locale: data.locale })}
           </p>
-          <div className="mt-8 flex flex-wrap gap-6">
-            <a href={`/${data.locale}`}>
-              {m.journal_home_link({}, { locale: data.locale })} <span aria-hidden="true">↗</span>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <a className={publicCtaLinkClass} href={`/${data.locale}`}>
+              {m.journal_home_link({}, { locale: data.locale })}
+              <span aria-hidden="true">↗</span>
             </a>
-            <a href={`/${data.locale}/projects`}>
-              {m.journal_projects_link({}, { locale: data.locale })}{' '}
+            <a className={publicCtaLinkClass} href={`/${data.locale}/projects`}>
+              {m.journal_projects_link({}, { locale: data.locale })}
               <span aria-hidden="true">↗</span>
             </a>
           </div>

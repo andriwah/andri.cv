@@ -4,6 +4,9 @@ export const sectionKickerClass =
 export const skipLinkClass =
   'absolute left-2 top-2 z-10 -translate-y-[150%] bg-editorial-ink px-4 py-3 text-editorial-paper-raised focus:translate-y-0'
 
+export const publicCtaLinkClass =
+  'inline-flex min-h-11 items-center gap-1.5 border-y border-editorial-rule px-1 py-2 text-sm font-bold text-editorial-ink no-underline hover:text-editorial-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-editorial-accent'
+
 export const editorHeadingClass =
   'mt-4 mb-8 flex items-center justify-between gap-6 max-[720px]:items-start max-[720px]:flex-col [&_h2]:m-0 [&_h2]:text-[2rem]'
 

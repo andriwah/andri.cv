@@ -1,5 +1,9 @@
 import { m } from '../../../paraglide/messages.js'
-import { sectionKickerClass, skipLinkClass } from '../../../lib/editorial-classes'
+import {
+  publicCtaLinkClass,
+  sectionKickerClass,
+  skipLinkClass,
+} from '../../../lib/editorial-classes'
 import { PublicFooter } from '../../profile/components/public-footer'
 import { PublicNavigation } from '../../profile/components/public-navigation'
 import type { ProfileContent, ProfileLocale, ProfileMediaReferences } from '../../profile/schemas'
@@ -65,15 +69,12 @@ export const ProjectList = ({
               {m.projects_empty_description({}, { locale })}
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
-              <a
-                className="inline-flex min-h-11 items-center gap-1.5 border-y border-editorial-rule px-1 py-2 text-sm font-bold text-editorial-ink no-underline hover:text-editorial-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-editorial-accent"
-                href={`/${locale}`}
-              >
+              <a className={publicCtaLinkClass} href={`/${locale}`}>
                 {m.projects_empty_home_link({}, { locale })}
                 <span aria-hidden="true">↗</span>
               </a>
               <a
-                className="inline-flex min-h-11 items-center gap-1.5 border-y border-editorial-rule px-1 py-2 text-sm font-bold text-editorial-ink no-underline hover:text-editorial-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-editorial-accent"
+                className={publicCtaLinkClass}
                 href={locale === 'id' ? '/id/jurnal' : '/en/journal'}
               >
                 {m.projects_empty_journal_link({}, { locale })}

@@ -20,6 +20,7 @@ import { getLocale } from '../paraglide/runtime'
 import { parseEditorDocument } from '../modules/projects/schemas'
 import {
   projectArticleHeadingClass,
+  publicCtaLinkClass,
   sectionKickerClass,
   skipLinkClass,
 } from '../lib/editorial-classes'
@@ -106,7 +107,7 @@ const PublicProjectPage = () => {
             }
             description={
               data.state === 'unavailable'
-                ? m.projects_unavailable({}, { locale: data.locale })
+                ? undefined
                 : m.not_found_description({}, { locale: data.locale })
             }
             links={[
@@ -206,10 +207,7 @@ const PublicProjectPage = () => {
           )}
           <ProjectContent document={project.body} />
           <footer className="mt-16 border-t border-editorial-rule pt-6">
-            <a
-              className="inline-flex min-h-11 items-center gap-1.5 border-y border-editorial-rule px-1 py-2 text-sm font-bold text-editorial-ink no-underline hover:text-editorial-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-editorial-accent"
-              href={`/${locale}/projects`}
-            >
+            <a className={publicCtaLinkClass} href={`/${locale}/projects`}>
               {m.project_back({}, { locale })}
               <span aria-hidden="true">↗</span>
             </a>

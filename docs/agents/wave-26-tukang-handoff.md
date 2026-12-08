@@ -58,15 +58,44 @@ Baseline: `7f5e316` · HEAD saat pengerjaan: `8390363` (commit handoff Wave 26; 
 
 Catatan tes: copy `home_projects_view_all` yang lebih panjang membuat assertion lama batas lebar CTA Home (`< 50%` section) tidak lagi sesuai; diubah ke `< 75%` section tanpa mengubah perilaku. Projects index menambah h2 sr-only “Daftar proyek” agar hierarki heading tidak melompat ke h3 kartu. Tes 404/`RootDocument` memakai locale dari path, bukan default Paraglide.
 
+## Revisi audit ulang — konsistensi Jurnal, CTA, dan 404
+
+Menanggapi [wave-26-reaudit.md](./wave-26-reaudit.md). CMS/konten personal tidak diubah.
+
+- **H1 Jurnal** kini memakai resep Projects: `max-w-[12ch]`, `text-type-project-index`, `font-editorial-heavy`, `leading-editorial-section`, `tracking-editorial-display`, `uppercase`, dan `max-[720px]:text-type-project-index-mobile`.
+- **Kicker Jurnal** menjadi row `flex justify-between`: “Catatan”/“Notes” di kiri dan count `00` di kanan (`tabular-nums`, `data-testid`).
+- **Panel empty Jurnal** menjadi `border-y border-editorial-rule py-[clamp(3rem,6vw,5rem)]`; heading memakai `text-type-section-heading font-editorial-heavy leading-editorial-section tracking-editorial-about uppercase`; deskripsi `text-type-editorial-body leading-editorial-body max-w-[52ch]`; CTA memakai class sistem.
+- **Spacing main Jurnal** menjadi `pb-24 pt-[clamp(4rem,10vw,8rem)]`, sama dengan Projects.
+- **CTA publik** diekstrak ke `publicCtaLinkClass` di `src/lib/editorial-classes.ts` dan dipakai di Home projects CTA, empty Projects, `PublicMessageState`, footer artikel, serta Jurnal. Tidak ada perubahan visual pada Home/Projects.
+- **404 generik**: `PublicMessageState` full-screen sekarang merender `<main>`; project not-found tetap di dalam `<main>` route. Tes meng-assert tepat satu landmark `main`.
+- **Copy unavailable project** dipadatkan: hanya judul `project_server_error` yang tampil; deskripsi error berulang dihapus.
+- **Tes**: `wave-26.spec.ts` meng-assert kelas H1 mobile, count 00, token heading/deskripsi, class/min-height/focus CTA, landmark main, dan overflow 320/390. Screenshot revisi disimpan di `.tools/state/wave-26-revisi/`.
+- **Stabilitas suite**: satu run penuh sempat timeout di tes order karena interaksi admin sebelum hidrasi selesai; ditambahkan `waitForStartHydration` sebelum interaksi urutan. Tidak ada retry/pelemahan assertion.
+
+### Hasil revisi
+
+| Run                            | Hasil                   |
+| ------------------------------ | ----------------------- |
+| Suite penuh 1                  | LULUS 42/42 · 3,1 menit |
+| Suite penuh 2                  | LULUS 42/42 · 3,0 menit |
+| Suite penuh 3                  | LULUS 42/42 · 3,1 menit |
+| Suite penuh setelah formatting | LULUS 42/42 · 3,1 menit |
+| Isolated Home 1                | LULUS 1/1 · 21,4 detik  |
+| Isolated Home 2                | LULUS 1/1 · 22,1 detik  |
+| Isolated Home 3                | LULUS 1/1 · 21,6 detik  |
+
+`bun run lint`, `typecheck`, `build`, `db:generate` (no changes), prettier, dan `git diff --check` lulus. `bun run check` gagal hanya karena `.claude/settings.local.json`.
+
 ## Screenshot
 
 - `.tools/state/wave-26/projects-index-empty-*` (8), `projects-index-published-*` (8), `project-detail-*` (8), `journal-empty-*` (8), `not-found-*` (8) — 1440/390 × ID/EN × light/dark; 320 px diperiksa tanpa overflow.
-- Diperiksa langsung: index empty 1440 ID light, index published 1440 EN light, project detail 1440 ID light, journal empty 1440 ID light, 404 1440 ID light.
+- `.tools/state/wave-26-revisi/journal-empty-*` (8) dan `not-found-*` (8) — screenshot revisi Jurnal/404 dengan tipografi, panel, CTA, count, dan landmark baru.
+- Diperiksa langsung: journal revisi 1440/390 ID light (heading heavy uppercase, panel border-y, CTA bergaris, count 00), 404 revisi 1440 ID light, serta index/detail dari matriks sebelumnya.
 
 ## Status akhir
 
 - Hal yang masih terbuka: tidak ada dalam scope Wave 26.
 - Branch: `codex/portfolio-rewrite`
-- `git status --short --branch`: `## codex/portfolio-rewrite...origin/codex/portfolio-rewrite [ahead 1]`; 13 file `M` (messages, projects/journal/root routes, styles, card/list, enam file tes), `?? src/components/public-message-state.tsx`, `?? tests/api/wave-26.spec.ts`, `?? docs/agents/wave-26-tukang-handoff.md`.
+- `git status --short --branch`: `## codex/portfolio-rewrite...origin/codex/portfolio-rewrite [ahead 1]`; 9 file `M` untuk revisi: `docs/agents/wave-26-tukang-handoff.md`, `src/components/public-message-state.tsx`, `src/lib/editorial-classes.ts`, `src/modules/projects/components/home-projects-section.tsx`, `src/modules/projects/components/project-list.tsx`, `src/routes/journal.index.tsx`, `src/routes/projects.$slug.tsx`, `tests/api/project-order-delete.spec.ts`, dan `tests/api/wave-26.spec.ts`. Tidak ada file untracked baru pada revisi.
 - `git diff --check`: LULUS · exit 0
 - Siap untuk audit mandor. Tidak ada commit, push, atau deployment; pekerjaan berhenti di Wave 26.

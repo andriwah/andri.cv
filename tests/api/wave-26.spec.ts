@@ -5,7 +5,7 @@ import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 const appUrl = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3000'
-const screenshotRoot = resolve(process.cwd(), '.tools/state/wave-26')
+const screenshotRoot = resolve(process.cwd(), '.tools/state/wave-26-revisi')
 
 const expectNoOverflow = async (page: Page, label: string) => {
   const overflow = await page.evaluate(
@@ -29,26 +29,43 @@ test('journal empty state uses the editorial shell, copy, and footer', async ({ 
           waitUntil: 'networkidle',
         })
         await expect(page.locator('html')).toHaveAttribute('lang', locale)
-        await expect(page.locator('main')).toContainText(locale === 'id' ? 'Catatan' : 'Notes')
-        await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-          locale === 'id' ? 'Jurnal' : 'Journal',
+        const journalMain = page.locator('main#main-content')
+        await expect(journalMain).toHaveClass(/pb-24/)
+        await expect(journalMain).toHaveClass(/pt-\[clamp\(4rem,10vw,8rem\)\]/)
+        await expect(page.getByTestId('journal-kicker')).toHaveText(
+          locale === 'id' ? 'Catatan' : 'Notes',
         )
-        await expect(
-          page.getByRole('heading', {
-            name: locale === 'id' ? 'Jurnal ini masih kosong.' : 'The journal is still empty.',
-          }),
-        ).toBeVisible()
-        await expect(page.locator('main')).toContainText(
+        await expect(page.getByTestId('journal-count')).toHaveText('00')
+        const journalHeading = page.getByRole('heading', { level: 1 })
+        await expect(journalHeading).toHaveText(locale === 'id' ? 'Jurnal' : 'Journal')
+        await expect(journalHeading).toHaveClass(/max-w-\[12ch\]/)
+        await expect(journalHeading).toHaveClass(/text-type-project-index/)
+        await expect(journalHeading).toHaveClass(/max-\[720px\]:text-type-project-index-mobile/)
+        const journalEmptyHeading = page.getByRole('heading', {
+          name: locale === 'id' ? 'Jurnal ini masih kosong.' : 'The journal is still empty.',
+        })
+        await expect(journalEmptyHeading).toBeVisible()
+        await expect(journalEmptyHeading).toHaveClass(/text-type-section-heading/)
+        await expect(journalEmptyHeading).toHaveClass(/font-editorial-heavy/)
+        await expect(journalEmptyHeading).toHaveClass(/uppercase/)
+        const journalEmptyCopy = page.locator('.journal-empty > p')
+        await expect(journalEmptyCopy).toHaveClass(/text-type-editorial-body/)
+        await expect(journalEmptyCopy).toHaveClass(/leading-editorial-body/)
+        await expect(journalEmptyCopy).toHaveClass(/max-w-\[52ch\]/)
+        await expect(journalMain).toContainText(
           locale === 'id'
             ? 'Belum ada catatan yang diterbitkan.'
             : 'No notes have been published yet.',
         )
-        await expect(
-          page.getByRole('link', { name: /Kembali ke beranda|Back home/ }),
-        ).toHaveAttribute('href', `/${locale}`)
-        await expect(
-          page.getByRole('link', { name: /Lihat proyek|Browse projects/ }),
-        ).toHaveAttribute('href', `/${locale}/projects`)
+        const homeCta = page.getByRole('link', { name: /Kembali ke beranda|Back home/ })
+        await expect(homeCta).toHaveAttribute('href', `/${locale}`)
+        await expect(homeCta).toHaveClass(/min-h-11/)
+        await expect(homeCta).toHaveClass(/border-y/)
+        await expect(homeCta).toHaveClass(/focus-visible:outline-2/)
+        await expect(homeCta).toContainText('↗')
+        const projectsCta = page.getByRole('link', { name: /Lihat proyek|Browse projects/ })
+        await expect(projectsCta).toHaveAttribute('href', `/${locale}/projects`)
+        await expect(projectsCta).toHaveClass(/min-h-11/)
         await expect(page.getByTestId('public-footer')).toBeVisible()
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
           'content',
@@ -84,6 +101,8 @@ test('generic 404 and project not-found use centered editorial states', async ({
         const response = await page.goto(missingPath, { waitUntil: 'networkidle' })
         expect(response?.status()).toBe(404)
         await expect(page.locator('html')).toHaveAttribute('lang', locale)
+        await expect(page.locator('div > main, body > main')).toHaveCount(1)
+        await expect(page.locator('main')).toHaveCount(1)
         await expect(page.locator('body')).toContainText('404')
         await expect(
           page.getByRole('heading', {
@@ -122,6 +141,7 @@ test('generic 404 and project not-found use centered editorial states', async ({
             name: locale === 'id' ? 'Halaman ini tidak ada.' : "This page doesn't exist.",
           }),
         ).toBeVisible()
+        await expect(page.locator('main')).toHaveCount(1)
         await expect(page.getByTestId('public-footer')).toBeVisible()
       } finally {
         await context.close()
