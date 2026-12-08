@@ -42,6 +42,10 @@ Penyebab yang harus diselidiki: page/context atau navigasi admin yang tertinggal
 
 **BELUM LULUS.** Fitur Tech Stack/Experience dapat diaudit ulang setelah tes Home distabilkan. Mandor belum meng-commit source Wave 24. Tidak ada push/deployment.
 
+## Re-audit 8 Desember 2026
+
+Belum ada revisi yang dapat diaudit: `tests/api/project-order-delete.spec.ts` tidak berubah dari HEAD, dan handoff Wave 24 tidak memuat catatan perbaikan/root cause. Suite penuh pada run re-audit ini lulus **39/39**, tetapi kegagalan 38/39 pada run sebelumnya belum dijelaskan atau diperbaiki. Satu run hijau tidak menghapus nondeterminisme; gate tetap belum dapat dipercaya sampai tes Home distabilkan dan bukti tiga run diserahkan. Status tetap **BELUM LULUS**.
+
 ## Prompt revisi siap kirim kepada coder/tukang
 
 ```text
