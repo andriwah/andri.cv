@@ -31,11 +31,8 @@ import type {
   ProjectServerFieldError,
   TranslationField,
 } from './project-admin-types'
-import {
-  hasProjectFieldError,
-  ProjectFieldErrors,
-  ProjectTranslationField,
-} from './project-translation-field'
+import { hasProjectFieldError, ProjectFieldErrors } from './project-field-errors'
+import { ProjectTranslationField } from './project-translation-field'
 
 const localeFieldNames = {
   id: {
@@ -215,26 +212,6 @@ export const ProjectAdminEditor = ({ projectId }: { projectId: string | null }) 
             void form.handleSubmit().catch(() => setMessage(m.project_check_fields()))
           }}
         >
-          <form.Field name="featured">
-            {(field) => (
-              <Label
-                className="check-field inline-flex items-center gap-2"
-                htmlFor="project-featured"
-              >
-                <input
-                  id="project-featured"
-                  type="checkbox"
-                  checked={field.state.value}
-                  disabled={isSaving}
-                  onChange={(event) => {
-                    field.handleChange(event.target.checked)
-                    markChanged()
-                  }}
-                />
-                {m.admin_featured()}
-              </Label>
-            )}
-          </form.Field>
           <form.Field name="coverMediaId">
             {(field) => (
               <MediaPicker

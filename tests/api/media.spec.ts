@@ -289,7 +289,7 @@ test('published cover snapshots stay stable until republish and render without o
 }, testInfo) => {
   const owner = await playwright.request.newContext({ baseURL: appUrl })
   expect((await login(owner, testOwner)).status()).toBe(200)
-  const projectResponse = await owner.post('/api/admin/projects', { data: { featured: false } })
+  const projectResponse = await owner.post('/api/admin/projects', { data: {} })
   expect(projectResponse.status()).toBe(201)
   const projectId = readId(await projectResponse.json())
   projectIds.push(projectId)
@@ -311,7 +311,6 @@ test('published cover snapshots stay stable until republish and render without o
   )
   const saveFirst = await owner.put(`/api/admin/projects/${projectId}`, {
     data: {
-      featured: false,
       coverMediaId: firstId,
       translations: [
         syntheticTranslation('id', idSlug, 'Sampul sintetis ID', `Proyek sintetis ${marker}`),
@@ -329,7 +328,6 @@ test('published cover snapshots stay stable until republish and render without o
   })
   const missingEnglishAlt = await owner.put(`/api/admin/projects/${projectId}`, {
     data: {
-      featured: false,
       coverMediaId: firstId,
       translations: [
         syntheticTranslation('id', idSlug, 'Sampul sintetis ID', `Proyek sintetis ${marker}`),
@@ -346,7 +344,6 @@ test('published cover snapshots stay stable until republish and render without o
   })
   const restoreEnglishAlt = await owner.put(`/api/admin/projects/${projectId}`, {
     data: {
-      featured: false,
       coverMediaId: firstId,
       translations: [
         syntheticTranslation('id', idSlug, 'Sampul sintetis ID', `Proyek sintetis ${marker}`),
@@ -598,13 +595,12 @@ test('CV draft stays private and becomes downloadable only through its published
       data: { ...profile, cvMediaId: imageId },
     })
     expect(wrongProfileMedia.status()).toBe(400)
-    const projectResponse = await owner.post('/api/admin/projects', { data: { featured: false } })
+    const projectResponse = await owner.post('/api/admin/projects', { data: {} })
     expect(projectResponse.status()).toBe(201)
     const projectId = readId(await projectResponse.json())
     projectIds.push(projectId)
     const wrongProjectMedia = await owner.put(`/api/admin/projects/${projectId}`, {
       data: {
-        featured: false,
         coverMediaId: cvId,
         translations: [
           syntheticTranslation('id', `kind-id-${randomUUID()}`, 'Sampul', 'Proyek uji'),

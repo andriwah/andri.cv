@@ -20,7 +20,6 @@ const emptyTranslation = (): TranslationDraft => ({
 })
 
 export const emptyProjectFormValues = (): ProjectFormValues => ({
-  featured: false,
   coverMediaId: null,
   websiteUrl: '',
   githubUrl: '',
@@ -64,8 +63,6 @@ const parseProjectDraft = (value: unknown, expectedId: string) => {
   if (
     !('id' in value) ||
     value.id !== expectedId ||
-    !('featured' in value) ||
-    typeof value.featured !== 'boolean' ||
     !('published' in value) ||
     typeof value.published !== 'boolean' ||
     !('draftCoverMediaId' in value) ||
@@ -116,7 +113,6 @@ const parseProjectDraft = (value: unknown, expectedId: string) => {
     })
   }
   return {
-    featured: value.featured,
     published: value.published,
     draftCoverMediaId: value.draftCoverMediaId,
     draftWebsiteUrl: value.draftWebsiteUrl,
@@ -134,7 +130,6 @@ export const loadProjectDraft = async (projectId: string) => {
     if (!response.ok || !draft) throw new Error(m.project_load_error())
     return {
       values: {
-        featured: draft.featured,
         coverMediaId: draft.draftCoverMediaId,
         websiteUrl: draft.draftWebsiteUrl ?? '',
         githubUrl: draft.draftGithubUrl ?? '',
@@ -158,7 +153,6 @@ export const saveProjectDraft = async (projectId: string, values: ProjectFormVal
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        featured: values.featured,
         coverMediaId: values.coverMediaId,
         websiteUrl: values.websiteUrl,
         githubUrl: values.githubUrl,
@@ -204,7 +198,7 @@ export const createAdminProject = async () => {
     const response = await fetch('/api/admin/projects', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ featured: false }),
+      body: JSON.stringify({}),
     })
     result = await response.json()
     if (

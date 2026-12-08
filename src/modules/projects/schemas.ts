@@ -129,7 +129,6 @@ const formTranslationSchema = (locale: 'id' | 'en') => {
 }
 
 export const projectDraftFormSchema = z.object({
-  featured: z.boolean(),
   coverMediaId: z.string().uuid().nullable(),
   websiteUrl: websiteUrlSchema,
   githubUrl: githubUrlSchema,
@@ -139,14 +138,13 @@ export const projectDraftFormSchema = z.object({
   en: formTranslationSchema('en'),
 })
 
-export const createProjectSchema = z.object({ featured: z.boolean().default(false) })
+export const createProjectSchema = z.object({})
 
 export const projectOrderSchema = z
   .object({ projectIds: z.array(z.string().uuid()).max(500) })
   .refine(({ projectIds }) => new Set(projectIds).size === projectIds.length)
 
 export const updateProjectSchema = z.object({
-  featured: z.boolean(),
   coverMediaId: z.string().uuid().nullable().optional(),
   websiteUrl: websiteUrlSchema.optional(),
   githubUrl: githubUrlSchema.optional(),

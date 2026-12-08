@@ -25,7 +25,7 @@ const createProjectHandler = async ({ request }: { request: Request }) => {
   const parsed = createProjectSchema.safeParse(await readJson(request))
   if (!parsed.success) return safeOperationError('Data proyek tidak valid.', 400)
   try {
-    return Response.json(await createProject(parsed.data.featured), {
+    return Response.json(await createProject(), {
       status: 201,
       headers: { 'cache-control': 'private, no-store' },
     })

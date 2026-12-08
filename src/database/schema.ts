@@ -99,8 +99,6 @@ export const profilePublications = pgTable('profile_publications', {
 
 export const projects = pgTable('projects', {
   id: uuid('id').primaryKey().defaultRandom(),
-  featured: boolean('featured').notNull().default(false),
-  publishedFeatured: boolean('published_featured').notNull().default(false),
   draftCoverMediaId: uuid('draft_cover_media_id').references(() => mediaAssets.id, {
     onDelete: 'restrict',
   }),

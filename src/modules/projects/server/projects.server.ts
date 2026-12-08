@@ -23,7 +23,7 @@ export const readPublicDataSafely = async <T>(read: () => Promise<T>) => {
   }
 }
 
-export const createProject = async (featured: boolean) =>
+export const createProject = async () =>
   db.transaction(async (transaction) => {
     await transaction.execute(sql`select pg_advisory_xact_lock(${projectOrderLockId})`)
     const lastProjectRows = await transaction
@@ -35,7 +35,7 @@ export const createProject = async (featured: boolean) =>
     const sortOrder = (lastProjectRows.at(0)?.sortOrder ?? -1) + 1
     const projectRows = await transaction
       .insert(projects)
-      .values({ featured, sortOrder, publishedSortOrder: sortOrder })
+      .values({ sortOrder, publishedSortOrder: sortOrder })
       .returning({ id: projects.id })
     const project = projectRows.at(0)
     if (!project) throw new Error('Could not create project')
@@ -251,7 +251,6 @@ export const saveProjectDraft = async (projectId: string, input: unknown) => {
     await transaction
       .update(projects)
       .set({
-        featured: validated.data.featured,
         draftCoverMediaId,
         draftWebsiteUrl:
           validated.data.websiteUrl === undefined
@@ -457,7 +456,6 @@ export const publishProject = async (projectId: string) =>
       .set({
         published: true,
         publishedCoverMediaId: project.draftCoverMediaId,
-        publishedFeatured: project.featured,
         publishedWebsiteUrl: project.draftWebsiteUrl,
         publishedGithubUrl: project.draftGithubUrl,
         publishedShowWebsite: project.draftShowWebsite,
@@ -581,8 +579,6 @@ export const deleteProject = async (projectId: string) =>
     await transaction
       .update(projects)
       .set({
-        featured: false,
-        publishedFeatured: false,
         draftCoverMediaId: null,
         publishedCoverMediaId: null,
         published: false,
@@ -597,7 +593,6 @@ export const listPublishedProjects = async (locale: 'id' | 'en') =>
   db
     .select({
       id: projects.id,
-      featured: projects.publishedFeatured,
       coverMediaId: projects.publishedCoverMediaId,
       coverWidth: mediaAssets.width,
       coverHeight: mediaAssets.height,
@@ -629,7 +624,6 @@ export const getPublishedProject = async (locale: 'id' | 'en', slug: string) => 
   const rows = await db
     .select({
       id: projects.id,
-      featured: projects.publishedFeatured,
       coverMediaId: projects.publishedCoverMediaId,
       coverWidth: mediaAssets.width,
       coverHeight: mediaAssets.height,

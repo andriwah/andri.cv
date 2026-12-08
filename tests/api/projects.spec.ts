@@ -137,7 +137,7 @@ test('project lifecycle isolates private drafts from bilingual published snapsho
   const initial = `Synthetic case ${marker}`
   const idSlug = `sintetis-${marker}`
   const enSlug = `synthetic-${marker}`
-  const createResponse = await owner.post('/api/admin/projects', { data: { featured: true } })
+  const createResponse = await owner.post('/api/admin/projects', { data: {} })
   expect(createResponse.status()).toBe(201)
   const projectId = parseId(await createResponse.json())
   expect(projectId).not.toBeNull()
@@ -164,7 +164,6 @@ test('project lifecycle isolates private drafts from bilingual published snapsho
   expect(previewBeforePublish.status()).toBe(200)
   const incompleteDraft = await owner.put(`/api/admin/projects/${projectId}`, {
     data: {
-      featured: false,
       translations: [
         {
           ...translation('id', '', '', '', ''),
@@ -181,7 +180,6 @@ test('project lifecycle isolates private drafts from bilingual published snapsho
   expect((await owner.post(`/api/admin/projects/${projectId}/publish`)).status()).toBe(400)
   const invalidBodyResponse = await owner.put(`/api/admin/projects/${projectId}`, {
     data: {
-      featured: false,
       translations: [
         {
           ...translation('id', idSlug, initial, 'Ringkasan sintetis', 'Synthetic'),
@@ -205,7 +203,6 @@ test('project lifecycle isolates private drafts from bilingual published snapsho
 
   const saveResponse = await owner.put(`/api/admin/projects/${projectId}`, {
     data: {
-      featured: true,
       translations: [
         translation(
           'id',
@@ -246,14 +243,12 @@ test('project lifecycle isolates private drafts from bilingual published snapsho
     expect(detailResponse.status()).toBe(200)
     const detail = (await detailResponse.json()) as {
       title: string
-      featured: boolean
       body: { content: Array<{ content?: Array<{ text?: string }> }> }
     }
     expect(detail.title).toBe(initial)
-    expect(detail.featured).toBe(true)
     expect(detail.body.content[0]?.content?.[0]?.text).toBe(bodyText)
     const publicList = await (await owner.get(`/api/projects/${locale}`)).json()
-    expect(publicList).toContainEqual(expect.objectContaining({ slug, featured: true }))
+    expect(publicList).toContainEqual(expect.objectContaining({ slug }))
   }
   await page.goto(`${appUrl}/id/projects/${idSlug}`)
   await expect(page.locator('html')).toHaveAttribute('lang', 'id')
@@ -294,7 +289,6 @@ test('project lifecycle isolates private drafts from bilingual published snapsho
   const changedTitle = `Unpublished edit ${marker}`
   const changedDraft = await owner.put(`/api/admin/projects/${projectId}`, {
     data: {
-      featured: false,
       translations: [
         translation(
           'id',
@@ -310,7 +304,6 @@ test('project lifecycle isolates private drafts from bilingual published snapsho
   expect(changedDraft.status()).toBe(200)
   const unchangedPublic = await owner.get(`/api/projects/id/${idSlug}`)
   expect((await unchangedPublic.json()).title).toBe(initial)
-  expect((await unchangedPublic.json()).featured).toBe(true)
   for (const locale of ['id', 'en'] as const) {
     const publicList = await (await owner.get(`/api/projects/${locale}`)).json()
     const slug = locale === 'id' ? idSlug : enSlug
@@ -320,13 +313,12 @@ test('project lifecycle isolates private drafts from bilingual published snapsho
             typeof entry === 'object' && entry !== null && 'slug' in entry && entry.slug === slug,
         )
       : undefined
-    expect(item?.featured).toBe(true)
+    expect(item).toBeDefined()
   }
   await page.reload()
   await expect(page.getByRole('heading', { name: initial })).toBeVisible()
   const changedSlugResponse = await owner.put(`/api/admin/projects/${projectId}`, {
     data: {
-      featured: false,
       translations: [
         translation('id', `${idSlug}-changed`, changedTitle, 'Ringkasan', 'Isi'),
         translation('en', enSlug, changedTitle, 'Summary', 'Body'),
@@ -348,19 +340,17 @@ test('project lifecycle isolates private drafts from bilingual published snapsho
     const slug = locale === 'id' ? changedIdSlug : enSlug
     const detail = await (await owner.get(`/api/projects/${locale}/${slug}`)).json()
     expect(detail.title).toBe(changedTitle)
-    expect(detail.featured).toBe(false)
     const publicList = await (await owner.get(`/api/projects/${locale}`)).json()
-    expect(publicList).toContainEqual(expect.objectContaining({ slug, featured: false }))
+    expect(publicList).toContainEqual(expect.objectContaining({ slug }))
   }
 
-  const duplicate = await owner.post('/api/admin/projects', { data: { featured: false } })
+  const duplicate = await owner.post('/api/admin/projects', { data: {} })
   const duplicateId = parseId(await duplicate.json())
   expect(duplicateId).not.toBeNull()
   if (!duplicateId) throw new Error('Duplicate-project setup did not return an identifier.')
   cleanupIds.push(duplicateId)
   const duplicateSlug = await owner.put(`/api/admin/projects/${duplicateId}`, {
     data: {
-      featured: false,
       translations: [
         translation('id', idSlug, `Duplicate ${marker}`, 'Ringkasan', 'Isi'),
         translation('en', `other-${marker}`, `Duplicate ${marker}`, 'Summary', 'Body'),
@@ -387,9 +377,7 @@ test('anonymous and non-owner callers cannot read draft or private preview endpo
 }) => {
   const anonymous = await playwright.request.newContext({ baseURL: appUrl })
   expect((await anonymous.get('/api/admin/projects')).status()).toBe(401)
-  expect(
-    (await anonymous.post('/api/admin/projects', { data: { featured: false } })).status(),
-  ).toBe(401)
+  expect((await anonymous.post('/api/admin/projects', { data: {} })).status()).toBe(401)
   expect(
     (
       await anonymous.get('/api/admin/projects/00000000-0000-4000-8000-000000000000/preview/id')
@@ -747,7 +735,7 @@ test('project links validate, publish, and keep draft changes private', async ({
   try {
     expect((await signIn(owner, testOwner)).status()).toBe(200)
     const marker = randomUUID().replaceAll('-', '').slice(0, 8)
-    const createResponse = await owner.post('/api/admin/projects', { data: { featured: false } })
+    const createResponse = await owner.post('/api/admin/projects', { data: {} })
     expect(createResponse.status()).toBe(201)
     const projectId = parseId(await createResponse.json())
     if (!projectId) throw new Error('Project API did not return an identifier.')
@@ -759,7 +747,6 @@ test('project links validate, publish, and keep draft changes private', async ({
       translation('en', enSlug, `Links ${marker}`, 'Link summary.', 'Link body in English.'),
     ]
     const publishedLinks = {
-      featured: false,
       websiteUrl: 'https://example.com/work',
       githubUrl: 'https://github.com/example/work',
       showWebsite: true,

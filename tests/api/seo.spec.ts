@@ -258,7 +258,7 @@ test('published SEO, sitemap, noindex, and historical slug redirects follow snap
       const coverTwoId = readId(await coverTwoResponse.json())
       mediaIds.add(coverTwoId)
 
-      const projectResponse = await owner.post('/api/admin/projects', { data: { featured: false } })
+      const projectResponse = await owner.post('/api/admin/projects', { data: {} })
       expect(projectResponse.status()).toBe(201)
       const projectId = readId(await projectResponse.json())
       projectIds.add(projectId)
@@ -270,7 +270,6 @@ test('published SEO, sitemap, noindex, and historical slug redirects follow snap
       const idSeoOne = `Published ID SEO ${marker}`
       const enSeoOne = `Published EN SEO ${marker}`
       const privateChanges = {
-        featured: false,
         translations: [
           makeTranslation('id', idSlugOne, marker, 'Unauthorized SEO ID', 'Unauthorized ID'),
           makeTranslation('en', enSlugOne, marker, 'Unauthorized SEO EN', 'Unauthorized EN'),
@@ -279,7 +278,6 @@ test('published SEO, sitemap, noindex, and historical slug redirects follow snap
       const saveProject = ({ idSlug, enSlug, coverMediaId, seo }: SaveProjectInput) =>
         owner.put(`/api/admin/projects/${projectId}`, {
           data: {
-            featured: false,
             coverMediaId,
             translations: [
               makeTranslation('id', idSlug, marker, seo.id.title, seo.id.description),
@@ -645,7 +643,7 @@ test('published SEO, sitemap, noindex, and historical slug redirects follow snap
       expect(revertedCurrent.headers().location).toBe(`/id/projects/${idSlugOne}`)
 
       const secondProjectResponse = await owner.post('/api/admin/projects', {
-        data: { featured: false },
+        data: {},
       })
       const secondProjectId = readId(await secondProjectResponse.json())
       projectIds.add(secondProjectId)
@@ -653,7 +651,6 @@ test('published SEO, sitemap, noindex, and historical slug redirects follow snap
       const secondEnSlug = `seo-second-en-${marker}`
       const secondDraft = await owner.put(`/api/admin/projects/${secondProjectId}`, {
         data: {
-          featured: false,
           translations: [
             makeTranslation('id', secondIdSlug, marker, '', ''),
             makeTranslation('en', secondEnSlug, marker, '', ''),
@@ -664,7 +661,7 @@ test('published SEO, sitemap, noindex, and historical slug redirects follow snap
       const parallelProjectIds = await Promise.all(
         ['first', 'second'].map(async () => {
           const response = await owner.post('/api/admin/projects', {
-            data: { featured: false },
+            data: {},
           })
           expect(response.status()).toBe(201)
           const id = readId(await response.json())
@@ -677,7 +674,6 @@ test('published SEO, sitemap, noindex, and historical slug redirects follow snap
         parallelProjectIds.map((parallelProjectId, index) =>
           owner.put(`/api/admin/projects/${parallelProjectId}`, {
             data: {
-              featured: false,
               translations: [
                 makeTranslation('id', competingSlug, marker, '', ''),
                 makeTranslation('en', `seo-parallel-en-${index}-${marker}`, marker, '', ''),
@@ -695,7 +691,6 @@ test('published SEO, sitemap, noindex, and historical slug redirects follow snap
 
       const currentCollision = await owner.put(`/api/admin/projects/${secondProjectId}`, {
         data: {
-          featured: false,
           translations: [
             makeTranslation('id', idSlugOne, marker, '', ''),
             makeTranslation('en', secondEnSlug, marker, '', ''),
@@ -705,7 +700,6 @@ test('published SEO, sitemap, noindex, and historical slug redirects follow snap
       expect(currentCollision.status()).toBe(409)
       const historyCollision = await owner.put(`/api/admin/projects/${secondProjectId}`, {
         data: {
-          featured: false,
           translations: [
             makeTranslation('id', idSlugTwo, marker, '', ''),
             makeTranslation('en', secondEnSlug, marker, '', ''),
@@ -729,7 +723,6 @@ test('published SEO, sitemap, noindex, and historical slug redirects follow snap
 
       const invalidSeoDraft = await owner.put(`/api/admin/projects/${secondProjectId}`, {
         data: {
-          featured: false,
           translations: [
             { ...makeTranslation('id', secondIdSlug, marker, '', ''), seoTitle: 'x'.repeat(71) },
             makeTranslation('en', secondEnSlug, marker, '', ''),
@@ -747,7 +740,6 @@ test('published SEO, sitemap, noindex, and historical slug redirects follow snap
         (
           await owner.put(`/api/admin/projects/${secondProjectId}`, {
             data: {
-              featured: false,
               translations: [
                 makeTranslation('id', secondIdSlug, marker, '', ''),
                 makeTranslation('en', secondEnSlug, marker, '', ''),
@@ -794,7 +786,7 @@ test('published SEO, sitemap, noindex, and historical slug redirects follow snap
       expect(
         (
           await owner.put(`/api/admin/projects/${projectId}`, {
-            data: { featured: false, coverMediaId: coverOneId, translations: previewTranslations },
+            data: { coverMediaId: coverOneId, translations: previewTranslations },
           })
         ).status(),
       ).toBe(200)

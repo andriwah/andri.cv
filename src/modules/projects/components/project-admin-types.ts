@@ -12,7 +12,6 @@ export type TranslationDraft = {
   body: unknown
 }
 export type ProjectFormValues = {
-  featured: boolean
   coverMediaId: string | null
   websiteUrl: string
   githubUrl: string

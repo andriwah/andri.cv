@@ -207,7 +207,7 @@ export const profileDraftSchema = z.object({
   companyPeriod: z.object({ id: z.string().max(80), en: z.string().max(80) }),
   contribution: localeTextSchema,
   contact: z.object({
-    email: z.union([z.literal(''), z.string().email().max(254)]),
+    email: z.union([z.literal(''), z.email().max(254)]),
     linkedin: contactUrlSchema('linkedin.com'),
     github: contactUrlSchema('github.com'),
   }),

@@ -1,6 +1,6 @@
 # Arsitektur portfolio — keadaan implementasi
 
-Status: 8 Desember 2026, HEAD `2d67175`. Ini **keadaan kode** setelah Wave 1–26, bukan lagi struktur target. Daftar halaman/fitur lengkap ada di [inventaris project](./project-inventory.md); aturan perubahan ada di [standar kode](./coding-standards.md).
+Status: 8 Desember 2026, setelah Wave 27. Ini **keadaan kode** setelah Wave 1–27, bukan lagi struktur target. Daftar halaman/fitur lengkap ada di [inventaris project](./project-inventory.md); aturan perubahan ada di [standar kode](./coding-standards.md).
 
 ## Struktur
 
@@ -44,7 +44,7 @@ docs/                       # brief, panduan, wave/audit, inventaris
 
 - `profile_drafts`/`profile_publications`: `content` JSON + `cv_media_id`, `logo_light_media_id`, `logo_dark_media_id`, `home_image_one_media_id`, `home_image_two_media_id`, `home_map_media_id`.
 - Content JSON profil: identitas, hero, logo, dua gambar + alt, About (`contribution`, `role`, `companyPeriod`, `intro`), `projectsDescription`, `techStack` (4 kategori), `experience`, `contactButtons`, contact email/LinkedIn/GitHub. Field lama `education`, `stack`, `fullStackSince` sudah dihapus.
-- `projects`: published, sort/published sort, cover draft/published, website/github draft/published + show toggles. `featured` masih ada saat audit tetapi dijadwalkan dihapus Wave 27 karena tidak lagi memengaruhi Home.
+- `projects`: published, sort/published sort, cover draft/published, website/github draft/published + show toggles. `featured`/`published_featured` sudah dihapus (migrasi `0015_melodic_spiral`); Home sepenuhnya memakai urutan CMS.
 - `project_drafts`/`project_publications`: terjemahan ID/EN, slug, body Tiptap, cover alt, SEO. `project_slug_history` menyimpan redirect.
 - `media_assets`: kind `project_image`, `cv_pdf`, `logo_image`, `home_image`; byte di filesystem runtime.
 - `site_settings`, tabel Better Auth.

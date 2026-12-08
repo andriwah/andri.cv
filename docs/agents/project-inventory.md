@@ -1,9 +1,9 @@
 # Inventaris project portfolio — status 8 Desember 2026
 
-Dokumen ini adalah acuan **keadaan kode saat ini** setelah Wave 26 dan revisi Jurnal. Wave/audit lama adalah sejarah; untuk status terbaru gunakan dokumen ini, [rencana induk](./portfolio-master-plan.md), dan [audit pre-motion](./pre-motion-audit-2026-12-08.md).
+Dokumen ini adalah acuan **keadaan kode saat ini** setelah Wave 27 pre-motion hygiene. Wave/audit lama adalah sejarah; untuk status terbaru gunakan dokumen ini, [rencana induk](./portfolio-master-plan.md), [audit pre-motion](./pre-motion-audit-2026-12-08.md), dan [audit Wave 27](./wave-27-audit.md).
 
 - Branch: `codex/portfolio-rewrite`
-- HEAD saat inventaris dibuat: `2d67175`
+- Baseline sebelum hygiene Wave 27: `2d67175`; perubahan Wave 27 (lint, split, `featured`, dependency) sudah masuk keadaan kode ini. Hash commit terbaru ada di `git log`.
 - Stack: TanStack Start + React 19 + TypeScript, Bun, Tailwind CSS 4, shadcn/ui, Tiptap, PostgreSQL + Drizzle, Better Auth, Paraglide ID/EN, Playwright.
 - Tidak ada data personal yang dianggap final tanpa persetujuan Andri; fallback teknis memakai Lorem/wireframe/default map.
 
@@ -96,7 +96,7 @@ Semua endpoint admin memeriksa sesi Better Auth dan `OWNER_USER_ID` di server; p
 - `projects`: status publish, urutan draft/publikasi, cover draft/publikasi, link Website/GitHub draft/publikasi + toggle.
 - `project_drafts`, `project_publications`: konten dua bahasa dan body; `project_slug_history`: redirect slug lama.
 - `site_settings`, tabel Better Auth.
-- Migrasi terakhir: `0014_handy_grandmaster` (link/toggle proyek); tidak ada migrasi Jurnal karena belum ada model.
+- Migrasi terakhir: `0015_melodic_spiral` (drop `featured`/`published_featured` proyek); sebelumnya `0014_handy_grandmaster` (link/toggle proyek). Tidak ada migrasi Jurnal karena belum ada model.
 
 ## Menjalankan dan memverifikasi
 
@@ -114,11 +114,12 @@ bun run test:api
 - Test suite penuh memakai `andri_test` dan upload test; jangan mengarahkan ke `andri_dev`.
 - Wrapper `test:api` meneruskan argumen Playwright; subset dapat dijalankan dengan `-g` setelah seed/isolasi wrapper.
 - Gate final regresi yang dipakai pada wave terakhir: lint, typecheck, build, `test:api` penuh 3×, isolated Home 3×, Prettier, `git diff --check`.
-- `bun run check` lokal hanya gagal karena `.claude/settings.local.json` yang untracked; perbaikan ignore ada di Wave 27.
+- `bun run check` bersih; `.claude/` sudah di-ignore Prettier dan file settings lokal tidak diformat ulang.
 
 ## Yang sudah dihapus / ditunda
 
 - Route `/about` dan section Pendidikan di Home; schema/field `education`, `stack`, `fullStackSince` dihapus dari profil.
+- `featured`/`publishedFeatured` proyek dihapus pada Wave 27 (migrasi `0015_melodic_spiral`); Home memakai `publishedSortOrder`.
 - Dummy image runtime/proyek dihapus; `indonesia-map.svg`, favicon, dan fonts tetap.
 - Jurnal belum punya model konten.
 - Motion belum diimplementasikan; skill GSAP resmi sudah dipasang di `.agents/skills/gsap-*` untuk wave motion terpisah.

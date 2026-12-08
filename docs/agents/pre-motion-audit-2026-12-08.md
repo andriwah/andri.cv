@@ -2,6 +2,8 @@
 
 Baseline `2d67175`, branch `codex/portfolio-rewrite`. Audit ini dilakukan sebelum motion/animasi. Dokumen inventaris lengkap ada di [project-inventory.md](./project-inventory.md).
 
+> **Status: ditutup oleh Wave 27 LULUS.** `.claude` di-ignore Prettier, Zod memakai `z.email()`, komponen sudah dipisah, `featured` dihapus + migrasi `0015`, dependency patch/minor diperbarui, dan suite final **43/43 ×3** + isolated Home 3×. Lihat [audit Wave 27](./wave-27-audit.md). Catatan di bawah adalah temuan historis saat audit.
+
 ## Ringkasan gate
 
 | Pemeriksaan                         | Hasil aktual                                                   |

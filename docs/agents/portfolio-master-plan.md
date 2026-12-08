@@ -1,6 +1,6 @@
 # Rencana induk portfolio Andri
 
-Status: 8 Desember 2026. Wave 1–26 sudah diimplementasikan dan lulus audit lokal; HEAD `2d67175`. Keadaan kode yang detail ada di [inventaris project](./project-inventory.md). Ini **bukan** persetujuan konten personal, motion, atau deployment. Motion adalah langkah berikutnya setelah Wave 27 pre-motion hygiene.
+Status: 8 Desember 2026. Wave 1–27 sudah diimplementasikan dan lulus audit lokal; commit sumber terbaru setelah Wave 27 dapat dilihat di `git log`. Keadaan kode yang detail ada di [inventaris project](./project-inventory.md). Ini **bukan** persetujuan konten personal, motion, atau deployment. Pre-motion hygiene selesai; motion adalah langkah berikutnya.
 
 ## Tujuan
 
@@ -49,7 +49,7 @@ Detail per wave dan audit ada di [indeks agen](./README.md). Ringkas:
 - Wave 15–18: Tailwind migration, Tech Stack Section 03, kicker/tipografi, split komponen.
 - Wave 19–21: Experience, Contact CTA, footer signature.
 - Wave 22–26: integrasi CMS hero/logo/peta/About, Projects links/order, Tech Stack/Experience CMS, Contact buttons CMS, Projects/Jurnal/404 + copy audit/cleanup.
-- Wave 27: pre-motion hygiene (lint/deprecation/komponen/`featured`/dependensi patch-minor).
+- Wave 27: pre-motion hygiene **LULUS** — Prettier/ESLint bersih, Zod `z.email()`, split komponen, hapus `featured` + migrasi `0015`, dependency patch/minor.
 
 ## Keputusan dan bahan yang masih terbuka
 
@@ -58,7 +58,7 @@ Detail per wave dan audit ada di [indeks agen](./README.md). Ringkas:
 3. **Motion:** jenis gerak, halaman, intensitas, reduced-motion, performa, dan dependency (GSAP sudah tersedia sebagai skill, belum dependency).
 4. **Jurnal:** model konten, editor, draft/publish, detail route, dan media.
 5. **Operasional produksi:** ukuran VPS, domain/SSL, secret, storage persisten, backup terjadwal, monitoring, migrasi/cutover, deployment.
-6. **Cleanup lanjutan:** hapus `featured` (Wave 27), major dependency trial (ESLint 10/TypeScript 7/dll.), dan evaluasi `shadcn`/dependensi lain.
+6. **Cleanup lanjutan:** major dependency trial (ESLint 10/TypeScript 7/dll.) dan evaluasi `shadcn`/dependensi lain. `featured` sudah dihapus pada Wave 27; patch/minor baru (`lucide` 1.89, `vite` 8.4.2, `@inquirer` 8.8.2) masuk backlog dependency.
 
 ## Proses kerja dan commit
 
@@ -78,4 +78,4 @@ Detail per wave dan audit ada di [indeks agen](./README.md). Ringkas:
 - [Pola kerja mandor](./mandor-workflow.md)
 - [Rencana integrasi CMS](./portfolio-cms-integration-plan.md)
 - [Audit copy publik](./portfolio-copy-audit.md)
-- [Audit pre-motion](./pre-motion-audit-2026-12-08.md)
+- [Audit pre-motion](./pre-motion-audit-2026-12-08.md) dan [audit Wave 27](./wave-27-audit.md)

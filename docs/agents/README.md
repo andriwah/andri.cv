@@ -16,10 +16,10 @@ Untuk pembaca baru: [README utama](../../README.md), [glosarium](../guides/gloss
 
 ## Status saat ini
 
-- Wave 1–26 selesai dan lulus audit lokal. Commit terakhir Wave 26 + revisi Jurnal: `2d67175`.
+- Wave 1–27 selesai dan lulus audit lokal. Commit sumber terbaru setelah Wave 27 dapat dilihat di `git log`.
 - Motion **belum diimplementasikan**. Skill GSAP resmi sudah dipasang di `.agents/skills/gsap-*`; dependency GSAP belum ditambahkan.
 - Tidak ada push, PR, deployment, atau provisioning VPS.
-- Wave 27 (pre-motion hygiene) sudah memiliki handoff: ignore Prettier `.claude`, Zod deprecation, split komponen, hapus `featured`, update patch/minor.
+- Wave 27 **LULUS**: Prettier/ESLint bersih, Zod `z.email()`, split komponen, hapus `featured` + migrasi `0015`, dependency patch/minor.
 - Copy audit publik tercatat di [portfolio-copy-audit.md](./portfolio-copy-audit.md); tabel “Diterapkan di Wave 26” sudah diterapkan.
 
 ## Keputusan yang masih menunggu Andri
@@ -28,7 +28,7 @@ Untuk pembaca baru: [README utama](../../README.md), [glosarium](../guides/gloss
 - Proyek yang boleh dipublikasikan, kontribusi Andri, stack/tautan/aset yang dapat diverifikasi, hasil terukur, izin klien, dan batas privasi.
 - Foto profil, screenshot proyek, CV PDF final, tautan kontak aktif, nomor/WhatsApp, domain produksi.
 - Brief motion: jenis gerak, intensitas, halaman terdampak, aksesibilitas/reduced-motion, performa, dan apakah GSAP dipilih sebagai dependency.
-- Cleanup `featured`/migrasi, major dependency trial (ESLint 10, TypeScript 7, dll.), dan strategi deployment/VPS.
+- Major dependency trial (ESLint 10, TypeScript 7, dll.), patch/minor baru (`lucide` 1.89, `vite` 8.4.2, `@inquirer` 8.8.2), dan strategi deployment/VPS.
 - Jurnal: model konten (draft/preview/publish), editor, route detail, dan gambarnya belum diputuskan; saat ini hanya empty state.
 
 ## Operasi lokal
@@ -68,7 +68,7 @@ Untuk pembaca baru: [README utama](../../README.md), [glosarium](../guides/gloss
 | 24   | Tech Stack + Experience CMS                              | [Handoff](wave-24-handoff.md)          | [Audit](wave-24-audit.md)                                                                  |
 | 25   | Contact buttons CMS                                      | [Handoff](wave-25-handoff.md)          | [Audit](wave-25-audit.md)                                                                  |
 | 26   | Projects/Jurnal/404, copy audit, cleanup                 | [Handoff](wave-26-handoff.md)          | [Audit](wave-26-audit.md) · [Re-audit](wave-26-reaudit.md) · [Final](wave-26-reaudit-2.md) |
-| 27   | Pre-motion hygiene: lint/deprecation/split/featured/deps | [Handoff](wave-27-handoff.md)          | Menunggu                                                                                   |
+| 27   | Pre-motion hygiene: lint/deprecation/split/featured/deps | [Handoff](wave-27-handoff.md)          | [Audit](wave-27-audit.md)                                                                  |
 
 Dokumen pendukung penting:
 

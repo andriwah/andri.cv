@@ -1,5 +1,5 @@
 import { m } from '../../../paraglide/messages.js'
-import { ProfileTextInput } from './profile-fields'
+import { ProfileTextInput } from './profile-text-input'
 import { getServerFieldErrors } from './profile-form'
 import type { ProfileEditorForm, ProfileServerFieldError } from './profile-form'
 import { translationGridClass, translationPanelClass } from '../../../lib/editorial-classes'

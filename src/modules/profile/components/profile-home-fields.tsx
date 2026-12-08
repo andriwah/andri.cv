@@ -9,7 +9,8 @@ import {
   translationGridClass,
   translationPanelClass,
 } from '../../../lib/editorial-classes'
-import { FieldErrors, ProfileTextInput } from './profile-fields'
+import { FieldErrors } from './profile-field-errors'
+import { ProfileTextInput } from './profile-text-input'
 import type { ProfileEditorForm, ProfileServerFieldError } from './profile-form'
 import { getServerFieldErrors } from './profile-form'
 

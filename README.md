@@ -78,7 +78,7 @@ bun run test:api
 bunx prettier --check .
 ```
 
-Suite penuh memakai database/upload test `andri_test`, bukan data development. Final regresi di wave terakhir menjalankan suite penuh **3×** dan isolated Home **3×**. · The full suite uses the `andri_test` database/upload, not development data. The latest final regression ran the full suite 3× and isolated Home 3×.
+Suite penuh berisi **43 tes** dan memakai database/upload test `andri_test`, bukan data development. Final regresi di wave terakhir menjalankan suite penuh **3×** dan isolated Home **3×**. · The full suite has **43 tests** and uses the `andri_test` database/upload, not development data. The latest final regression ran the full suite 3× and isolated Home 3×.
 
 ## Dokumentasi · Documentation
 

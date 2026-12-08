@@ -67,7 +67,7 @@ Jalankan `bun run db:verify:projects` untuk perubahan migrasi proyek dan `bun ru
 
 ## Menjalankan subset
 
-Wrapper `test:api` **meneruskan argumen tambahan** ke Playwright. Subset dapat dijalankan dengan file dan filter, misalnya `bun run test:api tests/api/profile.spec.ts -g "section 03"`, asalkan tetap melewati wrapper agar seed akun, `OWNER_USER_ID` test, dan isolasi `andri_test` berjalan. Jangan menjalankan `bunx playwright test` langsung ke `andri_dev`. Suite penuh saat ini berisi 42 tes; final regresi memakai suite penuh 3× dan isolated Home 3×.
+Wrapper `test:api` **meneruskan argumen tambahan** ke Playwright. Subset dapat dijalankan dengan file dan filter, misalnya `bun run test:api tests/api/profile.spec.ts -g "section 03"`, asalkan tetap melewati wrapper agar seed akun, `OWNER_USER_ID` test, dan isolasi `andri_test` berjalan. Jangan menjalankan `bunx playwright test` langsung ke `andri_dev`. Suite penuh saat ini berisi 43 tes; final regresi memakai suite penuh 3× dan isolated Home 3×.
 
 ## Playwright MCP dan audit visual
 

@@ -24,7 +24,6 @@ const getPreview = async ({
     return Response.json(
       {
         projectId: project.id,
-        featured: project.featured,
         coverMedia: project.draftCover,
         translation,
       },

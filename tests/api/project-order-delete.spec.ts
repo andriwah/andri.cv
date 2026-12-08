@@ -28,7 +28,7 @@ if (
   throw new Error('Project management tests are restricted to the local andri_test database.')
 
 type Locale = 'id' | 'en'
-type PublishedProject = { id: string; title: string; slug: string; featured: boolean }
+type PublishedProject = { id: string; title: string; slug: string }
 type AdminProject = { id: string; published: boolean }
 type SyntheticProject = { id: string; title: string; slugs: Record<Locale, string> }
 type ProjectOrderSnapshot = {
@@ -100,16 +100,13 @@ const parsePublishedProjects = (value: unknown): PublishedProject[] => {
       !('title' in candidate) ||
       typeof candidate.title !== 'string' ||
       !('slug' in candidate) ||
-      typeof candidate.slug !== 'string' ||
-      !('featured' in candidate) ||
-      typeof candidate.featured !== 'boolean'
+      typeof candidate.slug !== 'string'
     )
       throw new Error('Published project list contains an invalid project.')
     projects.push({
       id: candidate.id,
       title: candidate.title,
       slug: candidate.slug,
-      featured: candidate.featured,
     })
   }
   return projects
@@ -152,7 +149,6 @@ const saveDraft = async (
   projectId: string,
   marker: string,
   index: number,
-  featured: boolean,
   coverMediaId: string | null = null,
 ) => {
   const title =
@@ -165,7 +161,6 @@ const saveDraft = async (
   }
   const response = await context.put(`/api/admin/projects/${projectId}`, {
     data: {
-      featured,
       coverMediaId,
       translations: [
         makeTranslation('id', slugs.id, title, coverMediaId ? `Sampul sintetis ${index}` : ''),
@@ -181,15 +176,14 @@ const createProject = async (
   context: APIRequestContext,
   marker: string,
   index: number,
-  featured: boolean,
   coverMediaId: string | null = null,
   publish = true,
 ): Promise<SyntheticProject> => {
-  const response = await context.post('/api/admin/projects', { data: { featured: false } })
+  const response = await context.post('/api/admin/projects', { data: {} })
   expect(response.status(), await response.text()).toBe(201)
   const projectId = readId(await response.json())
   projectIds.push(projectId)
-  const draft = await saveDraft(context, projectId, marker, index, featured, coverMediaId)
+  const draft = await saveDraft(context, projectId, marker, index, coverMediaId)
   if (publish)
     expect((await context.post(`/api/admin/projects/${projectId}/publish`)).status()).toBe(200)
   return { id: projectId, title: draft.title, slugs: draft.slugs }
@@ -517,7 +511,6 @@ const startIsolatedHomeServer = async () => {
                 await seedPool.query('DELETE FROM projects')
                 const seededProjects: Array<{
                   id: string
-                  featured: boolean
                   titles: Record<Locale, string>
                   summaries: Record<Locale, string>
                   slugs: Record<Locale, string>
@@ -561,7 +554,6 @@ const startIsolatedHomeServer = async () => {
                 ] as const
                 for (let index = 0; index < count; index += 1) {
                   const id = randomUUID()
-                  const featured = index === 1 || index === 3
                   const number = String(index + 1).padStart(2, '0')
                   const links = linkVariants[index] ?? {
                     websiteUrl: '',
@@ -583,16 +575,14 @@ const startIsolatedHomeServer = async () => {
                   }
                   await seedPool.query(
                     `INSERT INTO projects (
-                       id, featured, published_featured, published_cover_media_id,
+                       id, published_cover_media_id,
                        draft_website_url, published_website_url, draft_github_url, published_github_url,
                        draft_show_website, published_show_website, draft_show_github, published_show_github,
                        sort_order, published_sort_order, published, published_at
                      )
-                     VALUES ($1, $2, $3, $4, $5, $5, $6, $6, $7, $7, $8, $8, $9, $9, true, now())`,
+                     VALUES ($1, $2, $3, $3, $4, $4, $5, $5, $6, $6, $7, $7, true, now())`,
                     [
                       id,
-                      index === 0 ? true : featured,
-                      featured,
                       index === 0 ? publishedCoverMediaId : null,
                       links.websiteUrl,
                       links.githubUrl,
@@ -641,7 +631,6 @@ const startIsolatedHomeServer = async () => {
                   }
                   seededProjects.push({
                     id,
-                    featured,
                     titles,
                     summaries,
                     slugs,
@@ -655,7 +644,7 @@ const startIsolatedHomeServer = async () => {
 
                 const draftOnlyId = randomUUID()
                 await seedPool.query(
-                  'INSERT INTO projects (id, featured, sort_order, published, draft_cover_media_id) VALUES ($1, true, $2, false, $3)',
+                  'INSERT INTO projects (id, sort_order, published, draft_cover_media_id) VALUES ($1, $2, false, $3)',
                   [draftOnlyId, count + 1, draftCoverMediaId],
                 )
                 for (const locale of ['id', 'en'] as const)
@@ -770,9 +759,8 @@ test.afterAll(async ({ playwright }) => {
 })
 
 test('home selection follows CMS order and caps the result at four', () => {
-  const project = (id: string, featured = false) => ({
+  const project = (id: string) => ({
     id,
-    featured,
     title: id.toUpperCase(),
     summary: '',
     slug: id,
@@ -785,13 +773,7 @@ test('home selection follows CMS order and caps the result at four', () => {
     showWebsite: true,
     showGithub: true,
   })
-  const projects = [
-    project('a'),
-    project('b', true),
-    project('c'),
-    project('d', true),
-    project('e', true),
-  ]
+  const projects = [project('a'), project('b'), project('c'), project('d'), project('e')]
   expect(selectHomeProjects(null)).toBeNull()
   expect(selectHomeProjects([])).toEqual([])
   expect(selectHomeProjects(projects)?.map((item) => item.id)).toEqual(['a', 'b', 'c', 'd'])
@@ -1498,10 +1480,8 @@ test('owner stages and applies a stable bilingual CMS order without exposing dra
     mediaIds.add(coverMediaId)
 
     const created: SyntheticProject[] = []
-    for (const [index, featured] of [false, true, false, true].entries())
-      created.push(
-        await createProject(owner, marker, index + 1, featured, index === 0 ? coverMediaId : null),
-      )
+    for (const [index] of [0, 1, 2, 3].entries())
+      created.push(await createProject(owner, marker, index + 1, index === 0 ? coverMediaId : null))
     const ids = created.map((project) => project.id)
 
     await database.query(
@@ -1558,19 +1538,16 @@ test('owner stages and applies a stable bilingual CMS order without exposing dra
         ...stableTieOrder,
         ...ids.slice(2),
       ])
-      expect(markerProjects.map((project) => project.featured)).toEqual(
-        markerProjects.map((project) => project.id === ids[1] || project.id === ids[3]),
-      )
       await page.goto(`${appUrl}/${locale}`)
       await expect(page.locator('html')).toHaveAttribute('lang', locale)
-      const featuredHomeSlugs = await readPageSlugs(
+      const homeSlugs = await readPageSlugs(
         page,
         locale,
         marker,
         `${appUrl}/${locale}`,
         created.length,
       )
-      expect(featuredHomeSlugs).toEqual(slugsForOrder(locale, initialOrder))
+      expect(homeSlugs).toEqual(slugsForOrder(locale, initialOrder))
     }
 
     const requestedOrder = [ids[3], ids[2], ids[1], ids[0], ...otherProjectIds]
@@ -1628,21 +1605,16 @@ test('owner stages and applies a stable bilingual CMS order without exposing dra
       ).toEqual(slugsForOrder(locale, appliedOrder))
     }
 
-    const featuredDraft = await saveDraft(owner, ids[2] ?? '', marker, 3, true)
-    expect(
-      (await readPublishedProjects(owner, 'id')).find((project) => project.id === ids[2])?.featured,
-    ).toBe(false)
+    const changedDraft = await saveDraft(owner, ids[2] ?? '', marker, 3)
     for (const locale of ['id', 'en'] as const) {
       await page.goto(`${appUrl}/${locale}`)
       expect(
         await readPageSlugs(page, locale, marker, `${appUrl}/${locale}`, created.length),
       ).toEqual(slugsForOrder(locale, appliedOrder))
     }
-    expect(featuredDraft.title).toBe(created[2]?.title)
+    expect(changedDraft.title).toBe(created[2]?.title)
     expect((await owner.post(`/api/admin/projects/${ids[2]}/publish`)).status()).toBe(200)
     for (const locale of ['id', 'en'] as const) {
-      const homeProjects = await readPublishedProjects(owner, locale)
-      expect(homeProjects.find((project) => project.id === ids[2])?.featured).toBe(true)
       await page.goto(`${appUrl}/${locale}`)
       expect(
         await readPageSlugs(page, locale, marker, `${appUrl}/${locale}`, created.length),
@@ -1932,7 +1904,7 @@ test('project editor exposes bilingual labels and field-linked validation errors
   try {
     expect((await signIn(owner, testOwner)).status()).toBe(200)
     const marker = randomUUID().replaceAll('-', '').slice(0, 8)
-    const project = await createProject(owner, marker, 1, false, null, false)
+    const project = await createProject(owner, marker, 1, null, false)
     expect((await signIn(page.request, testOwner)).status()).toBe(200)
 
     for (const locale of ['id', 'en'] as const) {
@@ -1978,7 +1950,7 @@ test('draft project deletion is two-step, private, and physically removes its dr
   try {
     expect((await signIn(owner, testOwner)).status()).toBe(200)
     const marker = randomUUID().replaceAll('-', '').slice(0, 8)
-    const project = await createProject(owner, marker, 1, false, null, false)
+    const project = await createProject(owner, marker, 1, null, false)
     const anonymous = await playwright.request.newContext({ baseURL: appUrl })
     try {
       expect((await anonymous.delete(`/api/admin/projects/${project.id}`)).status()).toBe(401)
@@ -2071,8 +2043,8 @@ test('published delete rolls back atomically, tombstones reserved slugs, and rel
     expect(coverUpload.status()).toBe(201)
     const mediaId = readId(await coverUpload.json())
     mediaIds.add(mediaId)
-    const firstProject = await createProject(owner, marker, 1, false, mediaId)
-    const secondProject = await createProject(owner, marker, 2, false, mediaId)
+    const firstProject = await createProject(owner, marker, 1, mediaId)
+    const secondProject = await createProject(owner, marker, 2, mediaId)
     const anonymousDelete = await request.delete(`${appUrl}/api/admin/projects/${firstProject.id}`)
     expect(anonymousDelete.status()).toBe(401)
     const nonOwner = await playwright.request.newContext({ baseURL: appUrl })
@@ -2112,10 +2084,8 @@ test('published delete rolls back atomically, tombstones reserved slugs, and rel
       draft_cover_media_id: string | null
       published_cover_media_id: string | null
       published: boolean
-      featured: boolean
-      published_featured: boolean
     }>(
-      `SELECT deleted_at, draft_cover_media_id, published_cover_media_id, published, featured, published_featured
+      `SELECT deleted_at, draft_cover_media_id, published_cover_media_id, published
        FROM projects WHERE id = $1`,
       [firstProject.id],
     )
@@ -2123,8 +2093,6 @@ test('published delete rolls back atomically, tombstones reserved slugs, and rel
       draft_cover_media_id: null,
       published_cover_media_id: null,
       published: false,
-      featured: false,
-      published_featured: false,
     })
     expect(tombstone.rows[0]?.deleted_at).toBeInstanceOf(Date)
     expect(
@@ -2163,13 +2131,12 @@ test('published delete rolls back atomically, tombstones reserved slugs, and rel
     expect(sitemap).not.toContain(firstProject.slugs.id)
     expect(sitemap).not.toContain(firstProject.slugs.en)
 
-    const slugReuse = await owner.post('/api/admin/projects', { data: { featured: false } })
+    const slugReuse = await owner.post('/api/admin/projects', { data: {} })
     expect(slugReuse.status()).toBe(201)
     const reuseId = readId(await slugReuse.json())
     projectIds.push(reuseId)
     const reservedSlugAttempt = await owner.put(`/api/admin/projects/${reuseId}`, {
       data: {
-        featured: false,
         coverMediaId: null,
         translations: [
           makeTranslation('id', firstProject.slugs.id, 'Slug reservation check', ''),

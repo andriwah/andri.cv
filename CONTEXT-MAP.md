@@ -1,6 +1,6 @@
 # Peta kode portfolio Andri
 
-Peta ini menjelaskan kode pada 8 Desember 2026 (HEAD `2d67175`). Untuk daftar halaman/fitur/CMS yang lengkap, baca [inventaris project](docs/agents/project-inventory.md); untuk istilah dasar, buka [glosarium](docs/guides/glossary.md). Jika baru menjalankan repo, mulai di [setup lokal](docs/guides/local-a-to-z.md).
+Peta ini menjelaskan kode pada 8 Desember 2026 setelah Wave 27 (baseline hygiene `2d67175`; hash terbaru di `git log`). Untuk daftar halaman/fitur/CMS yang lengkap, baca [inventaris project](docs/agents/project-inventory.md); untuk istilah dasar, buka [glosarium](docs/guides/glossary.md). Jika baru menjalankan repo, mulai di [setup lokal](docs/guides/local-a-to-z.md).
 
 ## Model mental satu menit
 
@@ -112,7 +112,7 @@ bun run build
 bun run test:api
 ```
 
-`bun run test:api` memakai `andri_test` + upload test dan meneruskan argumen Playwright (subset bisa dengan file/`-g`). Suite penuh saat ini 42 tes; final regresi memakai 3× suite penuh + 3× isolated Home. Jangan menjalankan full suite langsung dengan `bunx playwright test` karena melewati seed/isolasi.
+`bun run test:api` memakai `andri_test` + upload test dan meneruskan argumen Playwright (subset bisa dengan file/`-g`). Suite penuh saat ini 43 tes; final regresi memakai 3× suite penuh + 3× isolated Home. Jangan menjalankan full suite langsung dengan `bunx playwright test` karena melewati seed/isolasi.
 
 ## Indeks panduan
 

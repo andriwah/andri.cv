@@ -1,6 +1,5 @@
 export type HomeProject = {
   id: string
-  featured: boolean
   title: string
   summary: string
   slug: string

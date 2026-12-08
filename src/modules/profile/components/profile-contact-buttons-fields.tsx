@@ -1,6 +1,6 @@
 import { m } from '../../../paraglide/messages.js'
 import { profileSectionFieldsClass } from '../../../lib/editorial-classes'
-import { ProfileTextInput } from './profile-fields'
+import { ProfileTextInput } from './profile-text-input'
 import { getServerFieldErrors, profileFieldName } from './profile-form'
 import type { ProfileEditorForm, ProfileServerFieldError } from './profile-form'
 import type { ContactButton, ContactButtonKind } from '../schemas'
