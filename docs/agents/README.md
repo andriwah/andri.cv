@@ -4,7 +4,7 @@ Status: 8 Desember 2026. Acuan keadaan kode saat ini ada di [inventaris project]
 
 ## Mulai dari proyek dan cara kerja
 
-1. [Inventaris project](./project-inventory.md) — halaman, fitur, CMS, data, fallback, dan gate.
+1. [Inventaris project](./project-inventory.md) — halaman, fitur, CMS, data, fallback, dan gate; detail per field di [referensi halaman dan CMS](./pages-cms-reference.md).
 2. [Rencana induk](./portfolio-master-plan.md) — stack, status implementasi, keputusan, dan hal terbuka.
 3. [Brief konten](./portfolio-content-brief.md) dan [kesiapan konten](./portfolio-content-readiness.md) — fakta pribadi serta hal yang belum boleh dipublikasikan.
 4. [Brief desain](./portfolio-design-brief.md) dan [wireframe](./portfolio-visual-wireframe-2026-12-05.md) — arah visual; motion masih menunggu brief/wave.
@@ -75,5 +75,5 @@ Dokumen pendukung penting:
 - [Rencana integrasi CMS](./portfolio-cms-integration-plan.md)
 - [Audit copy publik](./portfolio-copy-audit.md)
 - [Audit pre-motion](./pre-motion-audit-2026-12-08.md)
-- [Inventaris project](./project-inventory.md)
+- [Inventaris project](./project-inventory.md) dan [referensi halaman/CMS](./pages-cms-reference.md)
 - Audit dokumentasi pemula: [awal](beginner-documentation-audit.md), [re-audit](beginner-documentation-reaudit.md), [final](beginner-documentation-final-audit.md)

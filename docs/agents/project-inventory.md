@@ -1,6 +1,6 @@
 # Inventaris project portfolio — status 8 Desember 2026
 
-Dokumen ini adalah acuan **keadaan kode saat ini** setelah Wave 27 pre-motion hygiene. Wave/audit lama adalah sejarah; untuk status terbaru gunakan dokumen ini, [rencana induk](./portfolio-master-plan.md), [audit pre-motion](./pre-motion-audit-2026-12-08.md), dan [audit Wave 27](./wave-27-audit.md).
+Dokumen ini adalah acuan **keadaan kode saat ini** setelah Wave 27 pre-motion hygiene. Wave/audit lama adalah sejarah; untuk status terbaru gunakan dokumen ini, [rencana induk](./portfolio-master-plan.md), [audit pre-motion](./pre-motion-audit-2026-12-08.md), dan [audit Wave 27](./wave-27-audit.md). Detail per halaman dan per field CMS ada di [referensi halaman dan CMS](./pages-cms-reference.md).
 
 - Branch: `codex/portfolio-rewrite`
 - Baseline sebelum hygiene Wave 27: `2d67175`; perubahan Wave 27 (lint, split, `featured`, dependency) sudah masuk keadaan kode ini. Hash commit terbaru ada di `git log`.
@@ -123,10 +123,12 @@ bun run test:api
 - Dummy image runtime/proyek dihapus; `indonesia-map.svg`, favicon, dan fonts tetap.
 - Jurnal belum punya model konten.
 - Motion belum diimplementasikan; skill GSAP resmi sudah dipasang di `.agents/skills/gsap-*` untuk wave motion terpisah.
+- Field `location`, `contact.linkedin`, dan `contact.github` masih disimpan/divalidasi tetapi belum dirender di publik; kontak publik memakai `contactButtons` dan `contact.email` untuk CTA. Kandidat cleanup/penyambungan UI.
 - Deployment/VPS dan persetujuan konten final masih menunggu keputusan Andri.
 
 ## Dokumen terkait
 
+- [Referensi halaman dan CMS](./pages-cms-reference.md)
 - [Rencana induk](./portfolio-master-plan.md)
 - [Arsitektur](./portfolio-architecture.md)
 - [Brief konten](./portfolio-content-brief.md) dan [kesiapan konten](./portfolio-content-readiness.md)

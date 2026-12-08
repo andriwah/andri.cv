@@ -117,6 +117,7 @@ bun run test:api
 ## Indeks panduan
 
 - [Inventaris project lengkap](docs/agents/project-inventory.md)
+- [Referensi halaman dan CMS per field](docs/agents/pages-cms-reference.md)
 - [Rencana induk](docs/agents/portfolio-master-plan.md)
 - [Glosarium](docs/guides/glossary.md)
 - [Setup dari nol](docs/guides/local-a-to-z.md)

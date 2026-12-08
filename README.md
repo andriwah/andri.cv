@@ -83,6 +83,7 @@ Suite penuh berisi **43 tes** dan memakai database/upload test `andri_test`, buk
 ## Dokumentasi · Documentation
 
 - [Inventaris project — halaman, fitur, CMS, data](docs/agents/project-inventory.md)
+- [Referensi halaman dan CMS per field](docs/agents/pages-cms-reference.md)
 - [Rencana induk · Master plan](docs/agents/portfolio-master-plan.md)
 - [Setup lokal lengkap · Full local setup](docs/guides/local-a-to-z.md)
 - [Peta kode · Code map](CONTEXT-MAP.md)

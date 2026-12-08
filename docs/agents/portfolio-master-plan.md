@@ -69,7 +69,7 @@ Detail per wave dan audit ada di [indeks agen](./README.md). Ringkas:
 
 ## Dokumen pendukung
 
-- [Inventaris project](./project-inventory.md)
+- [Inventaris project](./project-inventory.md) dan [referensi halaman/CMS](./pages-cms-reference.md)
 - [Indeks agen](./README.md)
 - [Arsitektur](./portfolio-architecture.md)
 - [Brief konten](./portfolio-content-brief.md) dan [kesiapan konten](./portfolio-content-readiness.md)
