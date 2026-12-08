@@ -10,6 +10,8 @@ import type { ProfileEditorForm, ProfileServerFieldError } from './profile-form'
 import { getServerFieldErrors } from './profile-form'
 import { ProfileTranslationFields } from './profile-translation-fields'
 import { ProfileHomeFields } from './profile-home-fields'
+import { ProfileTechStackFields } from './profile-tech-stack-fields'
+import { ProfileExperienceFields } from './profile-experience-fields'
 import type { ProfileMediaReferences } from '../schemas'
 import {
   editorHeadingClass,
@@ -120,6 +122,8 @@ export const ProfileAdminForm = ({
           </form.Field>
         </div>
         <ProfileTranslationFields {...controlProps} />
+        <ProfileTechStackFields {...controlProps} />
+        <ProfileExperienceFields {...controlProps} />
         <ProfileEmploymentFields {...controlProps} />
         <ProfileContactFields {...controlProps} />
         <MediaPicker

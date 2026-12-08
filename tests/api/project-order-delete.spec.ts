@@ -977,10 +977,18 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
 })
 
 test('Home shows only published CMS projects, fills remaining slots, and links every card safely', async ({
-  page,
+  browser,
 }) => {
   test.setTimeout(120_000)
   const isolatedServer = await startIsolatedHomeServer()
+  const context = await browser.newContext()
+  const page = await context.newPage()
+  const assertIsolatedHome = async (locale: Locale) => {
+    await expect(page).toHaveURL(`${isolatedServer.origin}/${locale}`)
+    expect(await page.evaluate(() => window.location.origin)).toBe(isolatedServer.origin)
+    expect(await page.evaluate(() => window.location.pathname)).not.toContain('/admin')
+    expect(await page.evaluate(() => document.querySelector('.profile-preview-region'))).toBeNull()
+  }
   const setTheme = async (theme: 'light' | 'dark') => {
     await page.evaluate((value) => localStorage.setItem('andri-portfolio-theme', value), theme)
     await page.reload()
@@ -1004,6 +1012,7 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
       for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme })
         await page.goto(`${isolatedServer.origin}/${locale}`)
+        await assertIsolatedHome(locale)
         await setTheme(theme)
         await page.evaluate(async () => {
           await document.fonts.ready
@@ -1034,7 +1043,12 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
         for (const width of [1440, 768, 625, 390, 320]) {
           const height = width < 500 ? 844 : width < 800 ? 1024 : 900
           await page.setViewportSize({ width, height })
-          await page.evaluate(() => window.scrollTo(0, 0))
+          await page.evaluate(async () => {
+            window.scrollTo(0, 0)
+            await new Promise<void>((finish) => {
+              requestAnimationFrame(() => requestAnimationFrame(() => finish()))
+            })
+          })
           await assertNoHorizontalOverflow(page, `${locale} empty Home at ${width}px`)
           const columnCount = await page
             .locator('[data-testid="home-project-grid"]')
@@ -1061,23 +1075,61 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
             })
           expect(firstCardEdges).not.toBeNull()
           expect(firstCardEdges?.visualBottom).toBe(firstCardEdges?.captionTop)
-          const projectHeading = page.locator('#work h2')
-          const projectHeadingBounds = await projectHeading.boundingBox()
-          expect(projectHeadingBounds).not.toBeNull()
-          const projectDescription = await page
-            .locator('#work [data-testid="home-project-description"]')
-            .boundingBox()
-          const headingCopyBounds = await page
-            .locator('#work [data-testid="home-project-heading"]')
-            .boundingBox()
-          const projectGridBounds = await page
-            .locator('#work [data-testid="home-project-grid"]')
-            .boundingBox()
-          expect(projectDescription).not.toBeNull()
-          expect(headingCopyBounds).not.toBeNull()
-          expect(projectGridBounds).not.toBeNull()
-          const sectionBounds = await page.locator('#work').boundingBox()
-          expect(sectionBounds).not.toBeNull()
+          const layout = await page.locator('#work').evaluate((section) => {
+            const scrollY = window.scrollY
+            const rect = (element: Element) => {
+              const value = element.getBoundingClientRect()
+              return {
+                x: value.x,
+                y: value.y + scrollY,
+                width: value.width,
+                height: value.height,
+                bottom: value.bottom + scrollY,
+                right: value.right,
+              }
+            }
+            const heading = section.querySelector('h2')
+            const description = section.querySelector('[data-testid="home-project-description"]')
+            const headingCopy = section.querySelector('[data-testid="home-project-heading"]')
+            const grid = section.querySelector('[data-testid="home-project-grid"]')
+            const firstCard = section.querySelector('[data-testid="home-project-card"]')
+            const cta = section.querySelector('[data-testid="home-projects-cta"]')
+            const visuals = Array.from(
+              section.querySelectorAll('[data-testid="home-project-visual"]'),
+            )
+            if (!heading || !description || !headingCopy || !grid || !firstCard || !cta) return null
+            const cardTitle = firstCard.querySelector('h3')
+            const cardSummary = firstCard.querySelector('p')
+            if (!cardTitle || !cardSummary) return null
+            const descriptionStyle = getComputedStyle(description)
+            const titleStyle = getComputedStyle(cardTitle)
+            const summaryStyle = getComputedStyle(cardSummary)
+            const range = document.createRange()
+            range.selectNodeContents(description)
+            return {
+              section: rect(section),
+              heading: rect(heading),
+              description: rect(description),
+              headingCopy: rect(headingCopy),
+              grid: rect(grid),
+              cta: rect(cta),
+              cardTitle: rect(cardTitle),
+              cardSummary: rect(cardSummary),
+              firstVisual: visuals[0] ? rect(visuals[0]) : null,
+              secondVisual: visuals[1] ? rect(visuals[1]) : null,
+              descriptionStyle: {
+                margin: descriptionStyle.margin,
+                padding: descriptionStyle.padding,
+                flexBasis: descriptionStyle.flexBasis,
+                fontSize: Number.parseFloat(descriptionStyle.fontSize),
+              },
+              descriptionLineCount: range.getClientRects().length,
+              cardTitleFontSize: Number.parseFloat(titleStyle.fontSize),
+              cardSummaryFontSize: Number.parseFloat(summaryStyle.fontSize),
+            }
+          })
+          expect(layout).not.toBeNull()
+          if (!layout) throw new Error('Home layout could not be measured.')
           const headingSpacing = await page
             .locator('#work [data-testid="home-project-heading"]')
             .evaluate((heading) => {
@@ -1094,117 +1146,47 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
             internalGap: width > 1100 ? '16px' : '12px',
             marginAfter: '16px',
           })
-          expect((headingCopyBounds?.x ?? 0) + (headingCopyBounds?.width ?? 0)).toBeCloseTo(
-            (sectionBounds?.x ?? 0) + (sectionBounds?.width ?? 0),
+          expect(layout.headingCopy.x + layout.headingCopy.width).toBeCloseTo(
+            layout.section.right,
             0,
           )
-          expect((projectDescription?.x ?? 0) + (projectDescription?.width ?? 0)).toBeCloseTo(
-            (headingCopyBounds?.x ?? 0) + (headingCopyBounds?.width ?? 0),
-            0,
-          )
+          expect(layout.description.right).toBeCloseTo(layout.headingCopy.right, 0)
           if (width > 1100) {
-            expect(headingCopyBounds?.x).toBeGreaterThan(sectionBounds?.x ?? 0)
+            expect(layout.headingCopy.x).toBeGreaterThan(layout.section.x)
           } else {
-            expect(headingCopyBounds?.x).toBeCloseTo(sectionBounds?.x ?? 0, 0)
-            expect(projectDescription?.y).toBeGreaterThanOrEqual(
-              (projectHeadingBounds?.y ?? 0) + (projectHeadingBounds?.height ?? 0),
-            )
+            expect(layout.headingCopy.x).toBeCloseTo(layout.section.x, 0)
+            expect(layout.description.y).toBeGreaterThanOrEqual(layout.heading.bottom)
           }
-          expect(projectDescription?.x).toBeCloseTo(projectHeadingBounds?.x ?? 0, 0)
-          expect(projectDescription?.y).toBeGreaterThanOrEqual(
-            (projectHeadingBounds?.y ?? 0) + (projectHeadingBounds?.height ?? 0),
-          )
-          const descriptionToGridGap = await page.locator('#work').evaluate((section) => {
-            const description = section.querySelector<HTMLElement>(
-              '[data-testid="home-project-description"]',
-            )
-            const grid = section.querySelector<HTMLElement>('[data-testid="home-project-grid"]')
-            if (!description || !grid) return null
-            return grid.getBoundingClientRect().top - description.getBoundingClientRect().bottom
-          })
-          expect(projectDescription?.height).toBeLessThan(width > 1100 ? 120 : 220)
-          expect(descriptionToGridGap).not.toBeNull()
-          expect(Math.round(descriptionToGridGap ?? -1)).toBe(16)
+          expect(layout.description.x).toBeCloseTo(layout.heading.x, 0)
+          expect(layout.description.y).toBeGreaterThanOrEqual(layout.heading.bottom)
+          const descriptionToGridGap = layout.grid.y - layout.description.bottom
+          expect(layout.description.height).toBeLessThan(width > 1100 ? 120 : 220)
+          expect(Math.round(descriptionToGridGap)).toBe(16)
           const firstCard = page.locator('#work [data-testid="home-project-card"]').first()
-          const cardTitleBounds = await firstCard.locator('h3').boundingBox()
-          const cardSummaryBounds = await firstCard.locator('p').boundingBox()
-          expect(cardTitleBounds).not.toBeNull()
-          expect(cardSummaryBounds).not.toBeNull()
-          expect(cardSummaryBounds?.y).toBeGreaterThanOrEqual(
-            (cardTitleBounds?.y ?? 0) + (cardTitleBounds?.height ?? 0),
-          )
+          expect(layout.cardSummary.y).toBeGreaterThanOrEqual(layout.cardTitle.bottom)
           await expect(firstCard.locator('[data-testid="home-project-actions"]')).toHaveCount(0)
-          const cardTextSizes = await firstCard.evaluate((card) => {
-            const title = card.querySelector('h3')
-            const summary = card.querySelector('p')
-            if (!title || !summary) return null
-            return {
-              title: Number.parseFloat(getComputedStyle(title).fontSize),
-              summary: Number.parseFloat(getComputedStyle(summary).fontSize),
-            }
-          })
-          expect(cardTextSizes?.title).toBeGreaterThanOrEqual(20)
-          expect(cardTextSizes?.summary).toBeGreaterThanOrEqual(16)
+          expect(layout.cardTitleFontSize).toBeGreaterThanOrEqual(20)
+          expect(layout.cardSummaryFontSize).toBeGreaterThanOrEqual(16)
           if (width === 625) {
-            const descriptionStyle = await page
-              .locator('#work [data-testid="home-project-description"]')
-              .evaluate((element) => {
-                const style = getComputedStyle(element)
-                return {
-                  height: style.height,
-                  margin: style.margin,
-                  padding: style.padding,
-                  flexBasis: style.flexBasis,
-                  lineHeight: style.lineHeight,
-                  fontSize: style.fontSize,
-                }
-              })
-            expect(descriptionStyle.margin).toBe('0px')
-            expect(descriptionStyle.padding).toBe('0px')
-            expect(descriptionStyle.flexBasis).toBe('auto')
-            expect(Math.round(descriptionToGridGap ?? -1)).toBe(16)
+            expect(layout.descriptionStyle.margin).toBe('0px')
+            expect(layout.descriptionStyle.padding).toBe('0px')
+            expect(layout.descriptionStyle.flexBasis).toBe('auto')
+            expect(Math.round(descriptionToGridGap)).toBe(16)
           }
-          const ctaBounds = await page.locator('[data-testid="home-projects-cta"]').boundingBox()
-          expect(ctaBounds).not.toBeNull()
-          expect(ctaBounds?.height).toBeGreaterThanOrEqual(44)
-          expect(ctaBounds?.width).toBeLessThan((sectionBounds?.width ?? 0) / 2)
-          expect((ctaBounds?.x ?? 0) + (ctaBounds?.width ?? 0)).toBeCloseTo(
-            (sectionBounds?.x ?? 0) + (sectionBounds?.width ?? 0),
-            0,
-          )
+          expect(layout.cta.height).toBeGreaterThanOrEqual(44)
+          expect(layout.cta.width).toBeLessThan(layout.section.width / 2)
+          expect(layout.cta.right).toBeCloseTo(layout.section.right, 0)
           if (width > 760) {
-            const firstVisual = await page
-              .locator('[data-testid="home-project-card"]')
-              .nth(0)
-              .locator('[data-testid="home-project-visual"]')
-              .boundingBox()
-            const secondVisual = await page
-              .locator('[data-testid="home-project-card"]')
-              .nth(1)
-              .locator('[data-testid="home-project-visual"]')
-              .boundingBox()
-            expect(firstVisual?.height).toBe(secondVisual?.height)
+            expect(layout.firstVisual).not.toBeNull()
+            expect(layout.secondVisual).not.toBeNull()
+            expect(layout.firstVisual?.height).toBe(layout.secondVisual?.height)
           }
-          const headingBounds = await projectHeading.boundingBox()
-          expect(headingBounds?.x).toBeGreaterThanOrEqual(0)
-          expect((headingBounds?.x ?? 0) + (headingBounds?.width ?? 0)).toBeLessThanOrEqual(width)
+          expect(layout.heading.x).toBeGreaterThanOrEqual(0)
+          expect(layout.heading.right).toBeLessThanOrEqual(width)
           if (width === 1440) {
-            const descriptionLineCount = await page
-              .locator('[data-testid="home-project-description"]')
-              .evaluate((description) => {
-                const range = document.createRange()
-                range.selectNodeContents(description)
-                return range.getClientRects().length
-              })
-            expect(descriptionLineCount).toBeGreaterThanOrEqual(2)
-            expect(descriptionLineCount).toBeLessThanOrEqual(3)
-            expect(
-              await page
-                .locator('[data-testid="home-project-description"]')
-                .evaluate((description) =>
-                  Number.parseFloat(getComputedStyle(description).fontSize),
-                ),
-            ).toBeGreaterThanOrEqual(24)
+            expect(layout.descriptionLineCount).toBeGreaterThanOrEqual(2)
+            expect(layout.descriptionLineCount).toBeLessThanOrEqual(3)
+            expect(layout.descriptionStyle.fontSize).toBeGreaterThanOrEqual(24)
           }
           await page.locator('#work').screenshot({
             path: resolve(homeScreenshotRoot, `empty-${locale}-${theme}-${width}.png`),
@@ -1227,6 +1209,7 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
       ).toBe(404)
       for (const locale of ['id', 'en'] as const) {
         await page.goto(`${isolatedServer.origin}/${locale}`)
+        await assertIsolatedHome(locale)
         const expectedProjects = seededProjects
         await expect(homeCards).toHaveCount(4)
         await expect(
@@ -1306,6 +1289,7 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
     for (const locale of ['id', 'en'] as const) {
       await page.emulateMedia({ colorScheme: 'light' })
       await page.goto(`${isolatedServer.origin}/${locale}`)
+      await assertIsolatedHome(locale)
       await setTheme('light')
       await expect(homeCards).toHaveCount(4)
       await expect(
@@ -1379,6 +1363,7 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
       await expect(page).toHaveURL(`${isolatedServer.origin}${hrefs[0]}`)
 
       await page.goto(`${isolatedServer.origin}/${locale}`)
+      await assertIsolatedHome(locale)
       const projectIndexCta = page.locator('#work [data-testid="home-projects-cta"]')
       await expect(projectIndexCta).toHaveAttribute('href', `/${locale}/projects`)
       await page.keyboard.press('Tab')
@@ -1394,6 +1379,7 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
         await expect(page.locator('.project-index')).toContainText(project.titles[locale])
 
       await page.goto(`${isolatedServer.origin}/${locale}`)
+      await assertIsolatedHome(locale)
       await page.setViewportSize({ width: 1440, height: 900 })
       await page.locator('#work').screenshot({
         path: resolve(homeScreenshotRoot, `published-${locale}-light-1440.png`),
@@ -1417,6 +1403,7 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
       }
     }
   } finally {
+    await context.close()
     await isolatedServer.cleanup()
   }
 })

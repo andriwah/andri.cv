@@ -46,6 +46,51 @@ const homeImageAltSchema = z
   })
   .default({ id: '', en: '' })
 
+const shortLocaleTextSchema = z.object({
+  id: z.string().max(80),
+  en: z.string().max(80),
+})
+
+const roleCompanyTextSchema = z.object({
+  id: z.string().max(120),
+  en: z.string().max(120),
+})
+
+export const techStackCategoryIds = ['frontend', 'backend', 'architecture', 'infra'] as const
+export type TechStackCategoryId = (typeof techStackCategoryIds)[number]
+
+const techStackRowSchema = z.object({
+  id: z.enum(techStackCategoryIds),
+  label: shortLocaleTextSchema,
+  items: z.array(z.string().max(60)).max(8),
+})
+
+export const techStackSchema = z.tuple([
+  techStackRowSchema.extend({ id: z.literal('frontend') }),
+  techStackRowSchema.extend({ id: z.literal('backend') }),
+  techStackRowSchema.extend({ id: z.literal('architecture') }),
+  techStackRowSchema.extend({ id: z.literal('infra') }),
+])
+
+export type TechStackRow = z.infer<typeof techStackSchema>[number]
+export const emptyTechStack = (): z.infer<typeof techStackSchema> => [
+  { id: 'frontend', label: { id: '', en: '' }, items: [] },
+  { id: 'backend', label: { id: '', en: '' }, items: [] },
+  { id: 'architecture', label: { id: '', en: '' }, items: [] },
+  { id: 'infra', label: { id: '', en: '' }, items: [] },
+]
+
+const experienceEntrySchema = z.object({
+  id: z.string().min(1).max(100),
+  period: shortLocaleTextSchema,
+  role: roleCompanyTextSchema,
+  company: roleCompanyTextSchema,
+  description: localeTextSchema,
+})
+
+export const experienceSchema = z.array(experienceEntrySchema).max(12)
+export type ExperienceEntry = z.infer<typeof experienceEntrySchema>
+
 const contactUrlSchema = (host: string) =>
   z
     .string()
@@ -73,6 +118,8 @@ export const profileDraftSchema = z.object({
   logoText: z.string().max(100).default(''),
   homeImageOneAlt: homeImageAltSchema,
   homeImageTwoAlt: homeImageAltSchema,
+  techStack: techStackSchema.default(emptyTechStack()),
+  experience: experienceSchema.default([]),
   location: z.string().max(120),
   headline: localeTextSchema,
   intro: localeTextSchema,
@@ -106,6 +153,8 @@ export const profileFormSchema = profileDraftSchema.extend({
   logoText: z.string().max(100),
   homeImageOneAlt: z.object({ id: z.string().max(180), en: z.string().max(180) }),
   homeImageTwoAlt: z.object({ id: z.string().max(180), en: z.string().max(180) }),
+  techStack: techStackSchema,
+  experience: experienceSchema,
 })
 
 export const profileDraftInputSchema = profileDraftSchema.extend({
@@ -149,6 +198,8 @@ export const emptyProfileDraft = (): ProfileContent => ({
   logoText: '',
   homeImageOneAlt: { id: '', en: '' },
   homeImageTwoAlt: { id: '', en: '' },
+  techStack: emptyTechStack(),
+  experience: [],
   location: '',
   headline: { id: '', en: '' },
   intro: { id: '', en: '' },

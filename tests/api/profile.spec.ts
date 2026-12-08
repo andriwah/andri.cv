@@ -23,6 +23,50 @@ const syntheticProfile = {
     id: 'Deskripsi section proyek sintetis untuk pengujian.',
     en: 'Synthetic projects section description for testing.',
   },
+  techStack: [
+    {
+      id: 'frontend',
+      label: { id: 'Antarmuka CMS', en: 'CMS Frontend' },
+      items: ['React CMS', 'TypeScript CMS', 'Tailwind CMS'],
+    },
+    {
+      id: 'backend',
+      label: { id: 'Layanan CMS', en: 'CMS Backend' },
+      items: ['Node CMS', 'Postgres CMS'],
+    },
+    {
+      id: 'architecture',
+      label: { id: 'Kualitas CMS', en: 'CMS Quality' },
+      items: ['Testing CMS'],
+    },
+    {
+      id: 'infra',
+      label: { id: 'Operasional CMS', en: 'CMS Ops' },
+      items: ['Docker CMS', 'VPS CMS'],
+    },
+  ],
+  experience: [
+    {
+      id: 'cms-current',
+      period: { id: '2025 — Sekarang', en: '2025 — Present' },
+      role: { id: 'Peran CMS', en: 'CMS Role' },
+      company: { id: 'Perusahaan CMS', en: 'CMS Company' },
+      description: {
+        id: 'Deskripsi pengalaman CMS saat ini.',
+        en: 'Current CMS experience description.',
+      },
+    },
+    {
+      id: 'cms-previous',
+      period: { id: '2023 — 2025', en: '2023 — 2025' },
+      role: { id: 'Peran CMS Lalu', en: 'Previous CMS Role' },
+      company: { id: 'Perusahaan CMS Lalu', en: 'Previous CMS Company' },
+      description: {
+        id: 'Deskripsi pengalaman CMS sebelumnya.',
+        en: 'Previous CMS experience description.',
+      },
+    },
+  ],
   location: 'Example City, Test Region',
   headline: {
     id: 'Software Engineer',
@@ -503,28 +547,22 @@ const experienceRows = [
     period: { id: '2024 — Sekarang', en: '2024 — Present' },
     role: { id: 'Peran Contoh', en: 'Sample Role' },
     company: { id: 'Perusahaan Contoh', en: 'Sample Company' },
-    description: [
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-      'Sed do eiusmod tempor incididunt ut labore.',
-    ],
+    description:
+      'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.',
   },
   {
     period: { id: '2022 — 2024', en: '2022 — 2024' },
     role: { id: 'Peran Sebelumnya', en: 'Previous Role' },
     company: { id: 'Perusahaan Sebelumnya', en: 'Previous Company' },
-    description: [
-      'Ut enim ad minim veniam, quis nostrud exercitation.',
-      'Duis aute irure dolor in reprehenderit in voluptate.',
-    ],
+    description:
+      'Ut enim ad minim veniam, quis nostrud exercitation. Duis aute irure dolor in reprehenderit.',
   },
   {
     period: { id: '2020 — 2022', en: '2020 — 2022' },
     role: { id: 'Peran Awal', en: 'Early Role' },
     company: { id: 'Perusahaan Awal', en: 'Early Company' },
-    description: [
-      'Excepteur sint occaecat cupidatat non proident.',
-      'Sunt in culpa qui officia deserunt mollit anim.',
-    ],
+    description:
+      'Excepteur sint occaecat cupidatat non proident. Sunt in culpa qui officia deserunt.',
   },
 ]
 
@@ -554,13 +592,22 @@ const assertHomeSections = async ({
   await expect(title).toHaveCSS('font-style', 'normal')
   await expect(title).toHaveCSS('font-weight', '850')
 
-  for (const [index, rowSpec] of stackRows.entries()) {
+  const expectedStackRows =
+    state === 'empty'
+      ? stackRows.map((row) => ({ label: row.label[locale], items: row.items }))
+      : syntheticProfile.techStack.map((row) => ({
+          label: row.label[locale],
+          items: row.items,
+        }))
+  for (const [index, rowSpec] of expectedStackRows.entries()) {
     const row = stack.locator('dl > div').nth(index)
-    await expect(row.locator('dt')).toHaveText(rowSpec.label[locale])
+    await expect(row.locator('dt')).toHaveText(rowSpec.label)
     const items = row.locator('dd > span > span:not([aria-hidden])')
-    await expect(items).toHaveCount(5)
+    await expect(items).toHaveCount(rowSpec.items.length)
     await expect(items).toHaveText(rowSpec.items)
-    await expect(row.locator('dd [aria-hidden="true"]')).toHaveCount(4)
+    await expect(row.locator('dd [aria-hidden="true"]')).toHaveCount(
+      Math.max(0, rowSpec.items.length - 1),
+    )
   }
 
   const experience = page.locator('#experience')
@@ -576,15 +623,33 @@ const assertHomeSections = async ({
   await expect(experienceTitle).toHaveCSS('font-style', 'normal')
   await expect(experienceTitle).toHaveCSS('font-weight', '850')
 
+  const expectedExperienceRows =
+    state === 'empty'
+      ? experienceRows.map((row) => ({
+          period: row.period[locale],
+          role: row.role[locale],
+          company: row.company[locale],
+          description: row.description,
+        }))
+      : syntheticProfile.experience.map((entry) => ({
+          period: entry.period[locale],
+          role: entry.role[locale],
+          company: entry.company[locale],
+          description: entry.description[locale],
+        }))
   const experienceItems = experience.locator('ol > li')
-  await expect(experienceItems).toHaveCount(3)
-  for (const [index, rowSpec] of experienceRows.entries()) {
+  await expect(experienceItems).toHaveCount(expectedExperienceRows.length)
+  for (const [index, rowSpec] of expectedExperienceRows.entries()) {
     const row = experienceItems.nth(index)
-    await expect(row).toContainText(rowSpec.period[locale])
+    await expect(row.getByTestId('experience-period')).toHaveText(rowSpec.period)
     const heading = row.locator('h3')
-    await expect(heading).toContainText(rowSpec.role[locale])
-    await expect(heading).toContainText(rowSpec.company[locale])
-    for (const line of rowSpec.description) await expect(row).toContainText(line)
+    await expect(heading).toContainText(rowSpec.role)
+    await expect(heading).toContainText(rowSpec.company)
+    await expect(row).toContainText(rowSpec.description)
+    const periodFontSize = await row
+      .getByTestId('experience-period')
+      .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))
+    expect(periodFontSize).toBeGreaterThanOrEqual(14)
   }
 
   await expect(page.locator('main')).not.toContainText('Example University')
@@ -723,9 +788,15 @@ test('home stack, experience, contact, and footer render in empty and published 
             await page.screenshot({
               path: `.tools/state/wave-19/stack-${state}-${locale}-${theme}-${viewport.width}.png`,
             })
+            await page.screenshot({
+              path: `.tools/state/wave-24/stack-${state}-${locale}-${theme}-${viewport.width}.png`,
+            })
             await page.locator('#experience').scrollIntoViewIfNeeded()
             await page.screenshot({
               path: `.tools/state/wave-19/experience-${state}-${locale}-${theme}-${viewport.width}.png`,
+            })
+            await page.screenshot({
+              path: `.tools/state/wave-24/experience-${state}-${locale}-${theme}-${viewport.width}.png`,
             })
             if (state === 'published') {
               await page.locator('#contact').scrollIntoViewIfNeeded()
@@ -931,6 +1002,154 @@ test('profile map uses published CMS media and keeps draft maps private', async 
         await cleanupContext.close()
       }
     }
+  }
+})
+
+test('profile tech stack and experience save, publish, validate, and keep drafts private', async ({
+  browser,
+}) => {
+  const cmsProfile = {
+    ...syntheticProfile,
+    techStack: [
+      {
+        id: 'frontend',
+        label: { id: 'Frontend CMS', en: 'Frontend CMS' },
+        items: ['React CMS', 'TypeScript CMS'],
+      },
+      {
+        id: 'backend',
+        label: { id: 'Backend CMS', en: 'Backend CMS' },
+        items: ['Node CMS'],
+      },
+      {
+        id: 'architecture',
+        label: { id: 'Arsitektur CMS', en: 'Architecture CMS' },
+        items: ['Testing CMS'],
+      },
+      {
+        id: 'infra',
+        label: { id: 'Infra CMS', en: 'Infra CMS' },
+        items: ['Docker CMS'],
+      },
+    ],
+    experience: [
+      {
+        id: 'cms-saved',
+        period: { id: '2025 — Sekarang', en: '2025 — Present' },
+        role: { id: 'Peran CMS', en: 'CMS Role' },
+        company: { id: 'Perusahaan CMS', en: 'CMS Company' },
+        description: { id: 'Deskripsi CMS tersimpan.', en: 'Saved CMS description.' },
+      },
+    ],
+  }
+  const ownerContext = await browser.newContext()
+  try {
+    const ownerPage = await ownerContext.newPage()
+    const signIn = await ownerPage.request.post(`${appUrl}/api/auth/sign-in/email`, {
+      data: { email: testOwner.email, password: testOwner.password },
+    })
+    expect(signIn.status()).toBe(200)
+    await withPreservedProfileState(async ({ clearPublication }) => {
+      await clearPublication()
+      await ownerPage.goto(`${appUrl}/admin/profile`)
+      await expect(ownerPage.getByRole('heading', { name: 'Tech Stack' })).toBeVisible()
+      await expect(
+        ownerPage.getByRole('button', { name: /Tambah pengalaman|Add experience/ }),
+      ).toBeVisible()
+
+      expect((await ownerPage.request.put(profileUrl, { data: cmsProfile })).status()).toBe(200)
+      await ownerPage.goto(`${appUrl}/admin/profile`)
+      await expect(ownerPage.locator('#profile-experience-0-period-id')).toHaveValue(
+        '2025 — Sekarang',
+      )
+      await ownerPage.getByRole('button', { name: /Tambah pengalaman|Add experience/ }).click()
+      await expect(ownerPage.locator('#profile-experience-1-period-id')).toBeVisible()
+      await ownerPage.getByRole('button', { name: /^(Naik|Move up) 2$/ }).click()
+      await ownerPage.getByRole('button', { name: /^(Hapus|Remove) 1$/ }).click()
+      await expect(ownerPage.getByRole('button', { name: /^(Naik|Move up) 2$/ })).toHaveCount(0)
+      await expect(ownerPage.locator('#profile-experience-0-period-id')).toHaveValue(
+        '2025 — Sekarang',
+      )
+      expect((await ownerPage.request.post(`${profileUrl}/publish`)).status()).toBe(200)
+
+      const publicPage = await ownerContext.newPage()
+      await publicPage.goto(`${appUrl}/id`, { waitUntil: 'networkidle' })
+      await expect(publicPage.locator('#stack dt')).toHaveText([
+        'Frontend CMS',
+        'Backend CMS',
+        'Arsitektur CMS',
+        'Infra CMS',
+      ])
+      const stackItems = publicPage.locator('#stack dl > div')
+      await expect(stackItems.nth(0).locator('dd')).toContainText('React CMS')
+      await expect(stackItems.nth(0).locator('dd')).toContainText('TypeScript CMS')
+      await expect(stackItems.nth(1).locator('dd')).toContainText('Node CMS')
+      await expect(stackItems.nth(2).locator('dd')).toContainText('Testing CMS')
+      await expect(stackItems.nth(3).locator('dd')).toContainText('Docker CMS')
+      await expect(publicPage.locator('#experience ol > li')).toHaveCount(1)
+      await expect(publicPage.locator('#experience')).toContainText('Peran CMS · Perusahaan CMS')
+      await expect(publicPage.locator('#experience')).toContainText('Deskripsi CMS tersimpan.')
+      const periodFontSize = await publicPage
+        .locator('#experience')
+        .getByTestId('experience-period')
+        .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))
+      expect(periodFontSize).toBeGreaterThanOrEqual(14)
+
+      const changedProfile = {
+        ...cmsProfile,
+        techStack: [
+          {
+            ...cmsProfile.techStack[0],
+            label: { id: 'Frontend Draft', en: 'Frontend Draft' },
+            items: ['React Draft'],
+          },
+          ...cmsProfile.techStack.slice(1),
+        ],
+        experience: [
+          {
+            ...cmsProfile.experience[0],
+            role: { id: 'Peran Draft', en: 'Draft Role' },
+          },
+        ],
+      }
+      expect((await ownerPage.request.put(profileUrl, { data: changedProfile })).status()).toBe(200)
+      await publicPage.goto(`${appUrl}/id`, { waitUntil: 'networkidle' })
+      await expect(publicPage.locator('#stack dt').first()).toHaveText('Frontend CMS')
+      await expect(publicPage.locator('#experience')).not.toContainText('Peran Draft')
+
+      await ownerPage.goto(`${appUrl}/admin/profile/preview`)
+      await expect(ownerPage.locator('#stack dt').first()).toHaveText('Frontend Draft')
+      await expect(ownerPage.locator('#experience')).toContainText('Peran Draft')
+
+      const tooManyItems = {
+        ...cmsProfile,
+        techStack: cmsProfile.techStack.map((row, index) =>
+          index === 0
+            ? { ...row, items: Array.from({ length: 9 }, (_, item) => `Item ${item}`) }
+            : row,
+        ),
+      }
+      const itemsResponse = await ownerPage.request.put(profileUrl, { data: tooManyItems })
+      expect(itemsResponse.status()).toBe(400)
+      expect(await itemsResponse.json()).toMatchObject({
+        errors: expect.arrayContaining([expect.objectContaining({ field: 'techStack.0.items' })]),
+      })
+
+      const tooManyEntries = {
+        ...cmsProfile,
+        experience: Array.from({ length: 13 }, (_, index) => ({
+          ...cmsProfile.experience[0],
+          id: `cms-${index}`,
+        })),
+      }
+      const entriesResponse = await ownerPage.request.put(profileUrl, { data: tooManyEntries })
+      expect(entriesResponse.status()).toBe(400)
+      expect(await entriesResponse.json()).toMatchObject({
+        errors: expect.arrayContaining([expect.objectContaining({ field: 'experience' })]),
+      })
+    })
+  } finally {
+    await ownerContext.close()
   }
 })
 

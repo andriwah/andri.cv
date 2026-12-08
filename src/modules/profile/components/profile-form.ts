@@ -48,6 +48,8 @@ export const useProfileForm = ({ defaultValues, onSubmit }: ProfileFormOptions) 
   })
 
 export type ProfileEditorForm = ReturnType<typeof useProfileForm>
+export type ProfileFieldName = Parameters<ProfileEditorForm['setFieldValue']>[0]
+export const profileFieldName = (name: string) => name as ProfileFieldName
 
 export const getServerFieldErrors = (
   errors: ProfileServerFieldError[],

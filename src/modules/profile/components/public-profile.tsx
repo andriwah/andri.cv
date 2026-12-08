@@ -171,8 +171,8 @@ export const PublicHome = ({
               }
             />
           )}
-          <TechStackSection locale={locale} />
-          <ExperienceSection locale={locale} />
+          <TechStackSection locale={locale} rows={profile?.techStack ?? []} />
+          <ExperienceSection locale={locale} entries={profile?.experience ?? []} />
           <ProfileContact
             profile={profile}
             locale={locale}
