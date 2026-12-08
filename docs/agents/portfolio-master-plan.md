@@ -4,7 +4,7 @@ Status: 8 Desember 2026. Wave 1–27 sudah diimplementasikan dan lulus audit lok
 
 ## Tujuan
 
-Bangun ulang portfolio Andri Wahyudi sebagai Software Engineer: profil, pekerjaan saat ini, pendidikan yang relevan, current stack, daftar/detail proyek, pengalaman, kontak, dua bahasa, CMS privat satu owner, SEO, dan desain editorial dengan KAJO sebagai referensi komposisi. Rolling Stone/Thrasher tetap referensi verbal, bukan copy atau aset.
+Bangun ulang portfolio Andri Wahyudi sebagai Software Engineer: profil, pengalaman, tech stack, daftar/detail proyek, kontak, dua bahasa, CMS privat satu owner, SEO, dan desain editorial dengan KAJO sebagai referensi komposisi. Pendidikan dikeluarkan dari beranda/CMS publik dan cukup tersedia di CV. Rolling Stone/Thrasher tetap referensi verbal, bukan copy atau aset.
 
 ## Keputusan yang sudah disetujui
 

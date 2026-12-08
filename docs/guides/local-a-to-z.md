@@ -161,7 +161,9 @@ bun run lint
 bun run build
 ```
 
-`check` memeriksa format; `typecheck` mengompilasi pesan Paraglide lalu memeriksa TypeScript; `lint` menjalankan ESLint; `build` membuat bundle di `dist/`. `bun run format` mengubah format seluruh repo—jalankan hanya bila memang ingin merapikan banyak file dan siap meninjau diff.
+`check` memeriksa format; `typecheck` mengompilasi pesan Paraglide lalu memeriksa TypeScript; `lint` menjalankan ESLint; `build` membuat bundle di `dist/`. `bun run format` mengubah format seluruh repo—jalankan hanya bila memang ingin merapikan banyak file dan siap meninjau diff. `bun run generate-routes` adalah alias `build`; keduanya juga meregenerasi route tree.
+
+Untuk membersihkan file media yatim di development, jalankan `bun run media:cleanup-orphans --dry-run` lebih dahulu. Script hanya menerima `andri_dev`, menampilkan file yang tidak direferensikan dan berumur lebih dari 24 jam; tanpa `--dry-run` file tersebut dihapus. Backup database dan `UPLOAD_DIR_DEV` sebelum menghapus.
 
 ## 10. Jika gagal
 

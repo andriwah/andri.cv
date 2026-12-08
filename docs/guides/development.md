@@ -28,7 +28,7 @@ Jangan menaruh isi artikel, bio, atau detail pekerjaan di `messages/`. File itu 
 Editor proyek memperlihatkan bagian FE–BE dengan jelas:
 
 1. **Komponen FE:** `src/modules/projects/components/project-admin-editor.tsx` menyusun form ID/EN. TanStack Form menyimpan nilai form sementara.
-2. **Permintaan:** `project-admin-requests.ts` membuat `PUT /api/admin/projects/:projectId` dengan JSON yang berisi `featured`, `coverMediaId`, dan dua item translation.
+2. **Permintaan:** `project-admin-requests.ts` membuat `PUT /api/admin/projects/:projectId` dengan JSON yang berisi `coverMediaId`, `websiteUrl`, `githubUrl`, `showWebsite`, `showGithub`, dan dua item translation. Field `featured` sudah dihapus pada Wave 27.
 3. **Route:** `src/routes/api/admin/projects/$projectId.ts` memastikan pengguna adalah owner, memanggil validasi/simpan, lalu mengembalikan `{"saved":true}` bila berhasil.
 4. **Aturan dan validasi:** `src/modules/projects/schemas.ts` memeriksa locale, panjang judul/ringkasan, format slug, dan bentuk body editor. `saveProjectDraft` di `src/modules/projects/server/projects.server.ts` menerapkan aturan proyek.
 5. **Data:** Drizzle menulis draft ke PostgreSQL melalui koneksi server di `src/database/db.server.ts`.
@@ -88,6 +88,8 @@ Saat mengubah route admin, periksa anonymous, login valid non-owner, serta owner
 File gambar/PDF tidak disimpan di PostgreSQL: byte-nya berada di `UPLOAD_DIR_DEV`, sedangkan metadata/reference ada di tabel `media_assets`. Adapter `src/integrations/filesystem/local-media.server.ts` membatasi file ke folder runtime privat. Jangan menaruh upload di `public/`, `src/`, atau `dist/`.
 
 Cover menerima JPG/PNG/WebP dengan ukuran maks 5 MiB dan 6000 px per sisi/24 juta piksel. PDF CV maksimal 10 MiB. Upload test memakai `UPLOAD_DIR_TEST`, yang harus berbeda dari development. Database dan root upload harus dibackup sebagai pasangan.
+
+Untuk file yatim di `UPLOAD_DIR_DEV`, jalankan `bun run media:cleanup-orphans --dry-run` terlebih dahulu. Script menolak database selain `andri_dev`, hanya menargetkan file yang tidak direferensikan dan berumur lebih dari 24 jam, lalu tanpa `--dry-run` menghapusnya. Jangan menjalankannya pada upload test atau tanpa backup DB + upload.
 
 ## Pemeriksaan dan bacaan terkait
 
