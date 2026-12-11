@@ -145,6 +145,20 @@ const syntheticCvPdf = Buffer.from(
   '%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n',
 )
 
+const expectHomeWithoutCurrentRole = async (page: Page, locale: 'id' | 'en') => {
+  for (const section of [page.locator('.editorial-hero'), page.locator('#about')]) {
+    await expect(section).not.toContainText(locale === 'id' ? 'Jabatan saat ini' : 'Current role')
+    await expect(section).not.toContainText(syntheticProfile.role[locale])
+    await expect(section).not.toContainText(syntheticProfile.employer)
+    await expect(section).not.toContainText(syntheticProfile.companyPeriod[locale])
+  }
+  await expect(page.locator('.editorial-hero')).toContainText(syntheticProfile.headline[locale])
+  await expect(page.locator('#about')).toContainText(syntheticProfile.contribution[locale])
+  await expect(page.locator('#experience')).toContainText(
+    syntheticProfile.experience[0].role[locale],
+  )
+}
+
 test('anonymous and non-owner visitors cannot read or change profile drafts or previews', async ({
   playwright,
 }) => {
@@ -173,6 +187,19 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
   page,
   request,
 }, testInfo) => {
+  const captureHomeScreenshots = async (view: 'public' | 'preview', locale: 'id' | 'en') => {
+    for (const [size, viewport] of Object.entries({
+      desktop: { width: 1440, height: 1000 },
+      mobile: { width: 390, height: 844 },
+    })) {
+      await page.setViewportSize(viewport)
+      await page.screenshot({
+        path: testInfo.outputPath(`current-role-${view}-${locale}-${size}.png`),
+        fullPage: true,
+      })
+    }
+    await page.setViewportSize({ width: 1440, height: 1000 })
+  }
   await withPreservedProfileState(async ({ clearPublication }) => {
     await ownerLogin(page)
     expect((await page.request.get(profileUrl)).status()).toBe(200)
@@ -310,7 +337,13 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     expect((await draftSave).status()).toBe(200)
     await page.unroute(profileUrl)
     const savedDraft = await page.request.get(profileUrl)
-    expect((await savedDraft.json()).intro).toEqual({
+    const savedProfile = await savedDraft.json()
+    expect(savedProfile).toMatchObject({
+      role: syntheticProfile.role,
+      employer: syntheticProfile.employer,
+      companyPeriod: syntheticProfile.companyPeriod,
+    })
+    expect(savedProfile.intro).toEqual({
       id: draftMarker,
       en: syntheticProfile.intro.en,
     })
@@ -333,6 +366,8 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     await expect(previewRegion.locator('.editorial-hero')).toHaveCount(1)
     await expect(previewRegion.locator('.editorial-footer')).toHaveCount(1)
     await expect(previewRegion.locator('#experience')).toBeVisible()
+    await expectHomeWithoutCurrentRole(page, 'id')
+    await captureHomeScreenshots('preview', 'id')
     await expect(previewRegion.getByTestId('experience-kicker')).toHaveText('04')
     const previewFooter = previewRegion.getByTestId('public-footer')
     await expect(previewFooter).toBeVisible()
@@ -372,7 +407,8 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
     await expect(previewRegion).toHaveAttribute('lang', 'en')
     expect(await page.locator('html').getAttribute('lang')).toBe(adminDocumentLanguage)
     await expect(page).toHaveTitle('Private profile preview')
-    await expect(page.locator('.editorial-hero')).toContainText('Current role')
+    await expectHomeWithoutCurrentRole(page, 'en')
+    await captureHomeScreenshots('preview', 'en')
     const englishSkipLink = page.getByRole('link', { name: 'Skip to content' })
     await expect(englishSkipLink).toHaveAttribute('href', '#main-content')
     await expect(page.locator('#main-content')).toHaveCount(1)
@@ -430,15 +466,13 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
       const html = await publicResponse.text()
       expect(html).toContain(syntheticProfile.intro[locale])
       expect(html).toContain(syntheticProfile.contact.email)
-      expect(html).toContain(locale === 'id' ? 'Jabatan saat ini' : 'Current role')
-      expect(html).toContain(syntheticProfile.role[locale])
-      expect(html).toContain(
-        locale === 'id' ? 'Bekerja di Example Software Lab' : 'At Example Software Lab',
-      )
-      expect(html).toContain(syntheticProfile.companyPeriod[locale])
+      expect(html).not.toContain(locale === 'id' ? 'Jabatan saat ini' : 'Current role')
       expect(html).not.toContain('draft-private-marker')
       expect(html).not.toContain('since Januari 2024–sekarang')
       expect(html).not.toContain('since January 2024–present')
+      await page.goto(`${appUrl}/${locale}`)
+      await expectHomeWithoutCurrentRole(page, locale)
+      await captureHomeScreenshots('public', locale)
     }
     await page.goto(`${appUrl}/en`)
     await expect(page.locator('#stack')).toBeVisible()
@@ -731,11 +765,11 @@ const assertHomeSections = async ({
     await expect(projectsDescription).toHaveText(syntheticProfile.projectsDescription[locale])
   }
   if (state === 'empty') {
-    await expect(aboutCopy).toContainText('Lorem ipsum dolor sit amet')
+    await expect(aboutCopy.locator('p').nth(1)).toContainText('Lorem ipsum dolor sit amet')
     await expect(badge).toContainText('Lorem Ipsum · Lorem Ipsum')
     await expect(page.locator('.editorial-role')).toHaveText('Lorem Ipsum')
     await expect(page.locator('.editorial-intro')).toContainText('Lorem ipsum dolor sit amet')
-    await expect(aboutCopy).toContainText('Lorem Ipsum')
+    await expect(aboutCopy).toContainText('Lorem ipsum dolor sit amet')
   } else {
     await expect(aboutCopy).toContainText(syntheticProfile.contribution[locale])
     await expect(badge).toContainText('Software Engineer · Indonesia')

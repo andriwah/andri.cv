@@ -32,9 +32,6 @@ export const PublicHome = ({
   const homeTitle = profile?.homeDisplayTitle[locale].trim() || m.lorem_short({}, { locale })
   const headline = profile?.headline[locale].trim() || m.lorem_short({}, { locale })
   const intro = profile?.intro[locale].trim() || m.lorem_long({}, { locale })
-  const role = profile?.role[locale].trim() || m.lorem_short({}, { locale })
-  const employer = profile?.employer.trim() || m.lorem_short({}, { locale })
-  const companyPeriod = profile?.companyPeriod[locale].trim() || m.lorem_short({}, { locale })
   const mediaUrl = (mediaId: string) =>
     `${isPreview ? '/api/admin/media/' : '/api/media/'}${encodeURIComponent(mediaId)}`
   const [homeImagesAvailable, setHomeImagesAvailable] = useState({ first: true, second: true })
@@ -85,12 +82,6 @@ export const PublicHome = ({
                     </p>
                     <p className="editorial-intro mt-editorial-home-copy-gap mb-0 max-w-[34ch] text-type-home-intro font-editorial-medium leading-editorial-intro tracking-editorial-tight text-editorial-ink max-[420px]:text-type-home-intro-mobile">
                       {intro}
-                    </p>
-                    <p className="editorial-current-role mt-editorial-home-copy-gap mb-0 max-w-[57ch] text-type-editorial-current-role leading-editorial-body text-editorial-copy-soft">
-                      {m.current_role_label({}, { locale })}: {role}
-                    </p>
-                    <p className="editorial-current-role mt-editorial-home-copy-gap mb-0 max-w-[57ch] text-type-editorial-current-role leading-editorial-body text-editorial-copy-soft">
-                      {m.work_employment_period({ employer, period: companyPeriod }, { locale })}
                     </p>
                   </div>
                 </div>
@@ -150,12 +141,6 @@ export const PublicHome = ({
             <div className="editorial-about-copy ml-auto grid w-full max-w-[40rem] gap-4 text-left max-[760px]:ml-0 max-[760px]:max-w-none">
               <p className="editorial-lead m-0 mb-6 max-w-[38ch] text-type-about-lead font-editorial-medium leading-editorial-lead tracking-editorial-lead text-editorial-ink">
                 {profile?.contribution[locale].trim() || m.lorem_long({}, { locale })}
-              </p>
-              <p className="m-0 max-w-[60ch] text-type-editorial-body leading-editorial-body text-editorial-body">
-                {m.current_role_label({}, { locale })}: {role}
-              </p>
-              <p className="m-0 max-w-[60ch] text-type-editorial-body leading-editorial-body text-editorial-body">
-                {m.work_employment_period({ employer, period: companyPeriod }, { locale })}
               </p>
               <p className="m-0 max-w-[60ch] text-type-editorial-body leading-editorial-body text-editorial-body">
                 {intro}
