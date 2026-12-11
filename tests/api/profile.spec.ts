@@ -1057,9 +1057,14 @@ test('profile map uses published CMS media and keeps draft maps private', async 
       data: { email: testOwner.email, password: testOwner.password },
     })
     expect(signIn.status()).toBe(200)
-    const uploadMap = async (name: string) => {
+    const uploadMap = async (name: string, portrait = false) => {
+      const buffer = portrait
+        ? await sharp({ create: { width: 48, height: 96, channels: 3, background: '#123456' } })
+            .png()
+            .toBuffer()
+        : mapPng
       const response = await ownerPage.request.post(`${appUrl}/api/admin/media`, {
-        multipart: { kind: 'home_image', file: { name, mimeType: 'image/png', buffer: mapPng } },
+        multipart: { kind: 'home_image', file: { name, mimeType: 'image/png', buffer } },
       })
       expect(response.status()).toBe(201)
       const uploaded = (await response.json()) as { id?: unknown }
@@ -1069,13 +1074,35 @@ test('profile map uses published CMS media and keeps draft maps private', async 
       return uploaded.id
     }
     const publishedMapId = await uploadMap('published-map.png')
-    const draftMapId = await uploadMap('draft-map.png')
+    const draftMapId = await uploadMap('draft-map.png', true)
 
     await withPreservedProfileState(async ({ clearPublication }) => {
       await clearPublication()
       const publicPage = await ownerContext.newPage()
       await publicPage.goto(`${appUrl}/id`, { waitUntil: 'networkidle' })
       await expect(publicPage.getByTestId('home-map')).toHaveAttribute('src', '/indonesia-map.svg')
+      const initialHtml = await (await publicPage.request.get(`${appUrl}/id`)).text()
+      expect(initialHtml).toMatch(
+        /<img[^>]+data-testid="home-map"[^>]+width="920"[^>]+height="355"[^>]+fetchPriority="high"/i,
+      )
+      const checkMapBox = async (page: Page, label: string) => {
+        for (const width of [1440, 390]) {
+          await page.setViewportSize({ width, height: 1000 })
+          const map = page.getByTestId('home-map')
+          await expect(map).toHaveAttribute('width', '920')
+          await expect(map).toHaveAttribute('height', '355')
+          await expect(map).toHaveAttribute('fetchpriority', 'high')
+          const geometry = await map.evaluate(async (image: HTMLImageElement) => {
+            await image.decode()
+            const box = image.getBoundingClientRect()
+            return { ratio: box.width / box.height, fit: getComputedStyle(image).objectFit }
+          })
+          expect(geometry.ratio).toBeCloseTo(920 / 355, 1)
+          expect(geometry.fit).toBe('contain')
+          await map.screenshot({ path: `.tools/state/wave-28/map-${label}-${width}.png` })
+        }
+      }
+      await checkMapBox(publicPage, 'fallback')
 
       await ownerPage.goto(`${appUrl}/admin/profile`)
       await expect(ownerPage.getByLabel(/Peta Indonesia|Indonesia map/)).toBeVisible()
@@ -1093,6 +1120,7 @@ test('profile map uses published CMS media and keeps draft maps private', async 
         `/api/media/${publishedMapId}`,
       )
 
+      await checkMapBox(publicPage, 'cms-landscape')
       expect(
         (
           await ownerPage.request.put(profileUrl, {
@@ -1111,6 +1139,8 @@ test('profile map uses published CMS media and keeps draft maps private', async 
         'src',
         `/api/admin/media/${draftMapId}`,
       )
+      await checkMapBox(ownerPage, 'preview-portrait')
+      expect((await publicPage.request.get(`${appUrl}/api/media/${draftMapId}`)).status()).toBe(404)
     })
   } finally {
     if (uploadedMediaIds.length > 0) {

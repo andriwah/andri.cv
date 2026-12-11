@@ -32,12 +32,15 @@ export const PublicIdentityMap = ({
         <img
           data-testid="home-map"
           src={mapSrc}
+          width={920}
+          height={355}
+          fetchPriority={compact ? undefined : 'high'}
           alt=""
           aria-hidden="true"
           className={
             compact
               ? 'block h-6 w-full object-contain dark:invert'
-              : 'block h-auto w-full dark:invert'
+              : 'block aspect-[920/355] h-auto w-full object-contain dark:invert'
           }
         />
       </figure>
