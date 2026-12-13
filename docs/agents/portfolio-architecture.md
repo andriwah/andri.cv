@@ -62,7 +62,7 @@ docs/                       # brief, panduan, wave/audit, inventaris
 - Tanpa Zustand/Redux; state lokal React, URL (locale/slug), dan server.
 - Halaman publik memakai sistem editorial: token `@theme`, heading display, kicker, garis `editorial-rule`, `PublicFooter`, `NoImagePlaceholder`, `PublicMessageState`.
 - Admin memakai shadcn/Base UI dan form TanStack; editor proyek memakai Tiptap.
-- Motion belum ada; state dasar fokus/hover/error tetap. Skill GSAP ada di `.agents/skills/gsap-*`; dependency GSAP belum ditambahkan.
+- Motion belum ada; state dasar fokus/hover/error tetap. Skill GSAP sudah dihapus pada pembersihan 13 Desember; dependency motion/GSAP belum ditambahkan.
 
 ## Akses dan SEO
 

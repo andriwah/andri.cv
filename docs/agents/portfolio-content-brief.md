@@ -27,7 +27,7 @@ Observasi dan usulan penerapan KAJO ada di [brief desain portfolio](./portfolio-
 
 ### Hero — Indonesia
 
-Koreksi 5 Desember 2026: pada hero Home, lokasi kota pada contoh copy di bawah diganti badge di atas SVG peta: bendera Indonesia + `Software Engineer · Indonesia`. Kota `Pekanbaru` tetap merupakan data profil yang terverifikasi dan boleh dipakai di About, tetapi tidak tampil sebagai eyebrow hero. Keputusan visual dan CMS mengikuti [Wave 10](./wave-10-handoff.md).
+Koreksi 5 Desember 2026: pada hero Home, lokasi kota pada contoh copy di bawah diganti badge di atas SVG peta: bendera Indonesia + `Software Engineer · Indonesia`. Kota `Pekanbaru` tetap merupakan data profil yang terverifikasi dan boleh dipakai di About, tetapi tidak tampil sebagai eyebrow hero. Keputusan visual dan CMS mengikuti [Wave 10](../archive/agents-legacy/wave-10-handoff.md).
 
 ANDRI WAHYUDI
 
@@ -111,7 +111,7 @@ Domain produksi belum dipilih; jangan menganggap nama repo `andri.cv` sebagai do
 
 ## Arahan untuk tukang setelah brief disetujui
 
-1. Baca `AGENTS.md` dan skill relevan: `design-taste-frontend` untuk visual, `codebase-design` untuk struktur, `writing-for-agents` untuk handoff. Jalankan review terhadap spesifikasi saat implementasi selesai; skill terpasang tidak berarti semuanya perlu digunakan sekaligus.
+1. Baca `AGENTS.md` dan skill relevan: brief desain proyek untuk visual, arsitektur untuk struktur, template handoff untuk serah terima. Jalankan review terhadap spesifikasi saat implementasi selesai; skill terpasang tidak berarti semuanya perlu digunakan sekaligus.
 2. Gunakan TanStack Start (React), sesuai keputusan Andri. Bangun admin custom sesuai keputusan Andri. Gunakan PostgreSQL. Gunakan Drizzle ORM untuk akses data dan Drizzle Kit untuk migrasi. Finalkan autentikasi, penyimpanan media, hosting, bahasa, dan arah desain sebelum implementasi. Persetujuan framework dan admin custom belum mengizinkan penghapusan kode lama sebelum rencana migrasi siap. Mandor hanya menyusun Markdown; tukang mengeksekusi kode setelah spesifikasi siap.
 3. Modelkan profil, pekerjaan, pendidikan, current stack, proyek, dan kontak sebagai konten terstruktur. Untuk proyek sediakan judul, ringkasan, periode, peran, kontribusi, konteks, keputusan teknis, hasil, media, dan tautan opsional. Tentukan model translasi setelah bahasa/CMS dipilih.
 4. Pisahkan fakta bersama (tanggal, tautan, teknologi) dari teks terjemahan agar tidak berbeda antarbasa. Detail fallback bahasa dan publish flow perlu ditetapkan pada spesifikasi CMS.
@@ -300,7 +300,7 @@ Arahan untuk tukang:
 - Simpan lockfile Bun hasil tool dalam version control. Pada migrasi package manager, gantikan lockfile pnpm lama hanya setelah dependency serta script berhasil diverifikasi; target akhirnya satu lockfile package manager untuk aplikasi.
 - Catat versi Bun yang dipakai dan gunakan versi yang konsisten pada pengembangan serta CI. Instalasi CI menggunakan lockfile secara frozen.
 - Tetap gunakan Playwright sebagai runner E2E/API; keputusan Bun tidak menambahkan Bun test sebagai framework testing lain. Gunakan runtime yang didukung Playwright untuk eksekusi tes dan laporkan jika ada batas kompatibilitas.
-- Pertahankan wrapper `scripts/rtk`, `scripts/te`, dan konfigurasi tooling yang sudah ada. Penggunaan Bun tidak menghapus kebutuhan Python atau tool lain yang dipakai wrapper tersebut.
+- Pertahankan wrapper `scripts/rtk` dan konfigurasi tooling yang sudah ada. Penggunaan Bun tidak menghapus kebutuhan Python atau tool lain yang dipakai wrapper tersebut.
 - Verifikasi instalasi dari lockfile, dev server, typecheck, lint, build, migrasi database uji, serta tes Playwright yang tersedia sebelum menyatakan setup selesai.
 
 Mandor hanya mendokumentasikan keputusan ini. Belum ada inisialisasi, instalasi dependency, penghapusan lockfile, atau perubahan kode aplikasi pada tahap perencanaan.

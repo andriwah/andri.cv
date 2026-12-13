@@ -6,7 +6,7 @@ Status: usulan arah visual untuk ditinjau Andri sebelum slicing. Dibuat 2 Desemb
 
 ## Pembaruan brief 5 Desember 2026 — identitas template
 
-Koreksi visual terbaru Andri: peta Indonesia tetap SVG dekoratif. **Di atas peta ada badge UI terpisah** dengan bendera Indonesia dan teks `Software Engineer · Indonesia` (padanan bahasa Indonesia/Inggris tetap memakai identitas publik ini). Pada hero Home, hapus label `Pekanbaru, Indonesia`; lokasi rinci tidak dihapus dari profil/About. Badge ini mengikuti data CMS agar pemilik template dapat mengubah peran dan negara. Lihat kontrak [Wave 10](./wave-10-handoff.md).
+Koreksi visual terbaru Andri: peta Indonesia tetap SVG dekoratif. **Di atas peta ada badge UI terpisah** dengan bendera Indonesia dan teks `Software Engineer · Indonesia` (padanan bahasa Indonesia/Inggris tetap memakai identitas publik ini). Pada hero Home, hapus label `Pekanbaru, Indonesia`; lokasi rinci tidak dihapus dari profil/About. Badge ini mengikuti data CMS agar pemilik template dapat mengubah peran dan negara. Lihat kontrak [Wave 10](../archive/agents-legacy/wave-10-handoff.md).
 
 Keputusan terbaru Andri mengungguli usulan lama di bawah. Header publik tidak lagi memakai wordmark dan jabatan yang ditulis permanen di kode. **Logo header memiliki pilihan Teks atau Gambar di CMS**: pemilik dapat menulis teks logo atau mengunggah gambar logo, lalu memilih mode yang ditampilkan. Dengan begitu orang yang meng-clone portfolio ini dapat mengganti identitas situs tanpa mengedit source. Logo yang diterbitkan harus muncul konsisten pada halaman publik ID/EN; aset gambar draft tetap privat. `ANDRI` adalah contoh teks/logo milik Andri, bukan nilai wajib template.
 
@@ -14,7 +14,7 @@ Desain logo perlu terbaca pada mode terang dan gelap. Rekomendasi mandor: jika m
 
 Arah visual lain yang baru disampaikan: referensi desktop berupa tipografi display sangat besar dan dua gambar berdampingan; referensi tablet/ponsel berupa menu burger; navigasi yang diinginkan Home, About, Project, Jurnal, dan Let’s Talk menuju email; mode gelap; dua gambar yang dapat diunggah; serta SVG peta Indonesia dari lampiran di sisi heading besar yang kontennya diatur CMS. Kata `SERVICE` pada screenshot adalah contoh bentuk tipografi, bukan copy tetap atau field yang sudah ada pada CMS saat ini. Model Jurnal masih perlu grooming bersama Andri. Motion tetap menunggu brief/wave terpisah.
 
-Keputusan lanjutan Andri: komposisi heading besar, SVG, dan dua gambar berada pada **section pertama Home**. Pada ponsel, SVG tampil kecil **di atas heading besar**; pada desktop SVG berada di sisinya. Model Jurnal dan field CMS untuk heading display masih perlu grooming. Lihat [wireframe awal](./portfolio-visual-wireframe-2026-12-05.md).
+Keputusan lanjutan Andri: komposisi heading besar, SVG, dan dua gambar berada pada **section pertama Home**. Pada ponsel, SVG tampil kecil **di atas heading besar**; pada desktop SVG berada di sisinya. Model Jurnal dan field CMS untuk heading display masih perlu grooming. Lihat [wireframe awal](../archive/agents-legacy/portfolio-visual-wireframe-2026-12-05.md).
 
 Referensi yang diperiksa: [KAJO — Portfolio & Agency Website Design (Community)](https://www.figma.com/design/pxo7kcLoWKk24ydqRFrgbA/Kajo---Portfolio---Agency-Website-Design--Community-?node-id=0-1). Inspeksi dilakukan melalui kanvas Figma pada zoom rendah dan menengah. Detail font, token warna, ukuran, dan perilaku interaksi belum diinspeksi sebagai nilai pasti. Rolling Stone dan Thrasher masih referensi arah verbal dari Andri, belum diperiksa halaman spesifiknya.
 

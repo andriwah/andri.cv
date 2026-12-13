@@ -91,17 +91,17 @@ Content JSON menyimpan hero, About, Tech Stack, Experience, Projects description
 
 ## Saat mengubah bagian tertentu
 
-| Perubahan                | Mulai dari                                                                                                              |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| Label/teks UI ID/EN      | `messages/id.json`, `messages/en.json`; kompilasi via `bun run typecheck`.                                              |
-| Layout/interaksi publik  | `src/routes/` → `src/modules/<fitur>/components/` → token Tailwind di `src/styles.css`.                                 |
-| Konten profil/CMS        | `profile/schemas.ts` → `profile/components/` → `profile/server/profile.server.ts` → API admin → tests.                  |
-| Proyek/CMS/urutan        | `projects/schemas.ts` → `project-admin-*` → `projects/server/projects.server.ts` → API admin → tests.                   |
-| Media/cover/CV/logo/peta | `modules/media/` → `integrations/filesystem/local-media.server.ts` → `media_assets`; backup DB + upload.                |
-| Login/otorisasi          | `modules/auth/server/owner-access.server.ts`, `auth.server.ts`, route admin, `tests/api/auth.spec.ts`.                  |
-| SEO/sitemap              | `modules/seo/`, `routes/sitemap[.]xml.ts`, `routes/robots[.]txt.ts`, metadata route.                                    |
-| Tema                     | `modules/theme/`, token `:root`/`.dark` di `src/styles.css`, script awal di `__root.tsx`.                               |
-| Motion                   | Belum diimplementasikan; skill GSAP di `.agents/skills/gsap-*`; jangan tambah dependency sebelum wave motion disetujui. |
+| Perubahan                | Mulai dari                                                                                                                              |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Label/teks UI ID/EN      | `messages/id.json`, `messages/en.json`; kompilasi via `bun run typecheck`.                                                              |
+| Layout/interaksi publik  | `src/routes/` → `src/modules/<fitur>/components/` → token Tailwind di `src/styles.css`.                                                 |
+| Konten profil/CMS        | `profile/schemas.ts` → `profile/components/` → `profile/server/profile.server.ts` → API admin → tests.                                  |
+| Proyek/CMS/urutan        | `projects/schemas.ts` → `project-admin-*` → `projects/server/projects.server.ts` → API admin → tests.                                   |
+| Media/cover/CV/logo/peta | `modules/media/` → `integrations/filesystem/local-media.server.ts` → `media_assets`; backup DB + upload.                                |
+| Login/otorisasi          | `modules/auth/server/owner-access.server.ts`, `auth.server.ts`, route admin, `tests/api/auth.spec.ts`.                                  |
+| SEO/sitemap              | `modules/seo/`, `routes/sitemap[.]xml.ts`, `routes/robots[.]txt.ts`, metadata route.                                                    |
+| Tema                     | `modules/theme/`, token `:root`/`.dark` di `src/styles.css`, script awal di `__root.tsx`.                                               |
+| Motion                   | Belum diimplementasikan; skill GSAP sudah dihapus pada pembersihan 13 Desember; jangan tambah dependency sebelum arah motion disetujui. |
 
 ## Verifikasi
 

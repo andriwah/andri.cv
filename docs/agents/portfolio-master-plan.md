@@ -53,7 +53,7 @@ Detail per wave dan audit ada di [indeks agen](./README.md). Ringkas:
 
 ## Keputusan dan bahan yang masih terbuka
 
-1. **Persetujuan konten:** copy final ID/EN, bahasa utama/fallback, proyek yang layak dipublikasikan, kontribusi pribadi, hasil/izin publikasi, dan tautan. Baca [kesiapan konten](./portfolio-content-readiness.md).
+1. **Persetujuan konten:** copy final ID/EN, bahasa utama/fallback, proyek yang layak dipublikasikan, kontribusi pribadi, hasil/izin publikasi, dan tautan. Baca [kesiapan konten](../archive/agents-legacy/portfolio-content-readiness.md).
 2. **Aset dan kontak:** foto profil, screenshot proyek aman, CV PDF final, email/LinkedIn/GitHub aktif, nomor/WhatsApp, domain produksi.
 3. **Motion:** jenis gerak, halaman, intensitas, reduced-motion, performa, dan dependency (GSAP sudah tersedia sebagai skill, belum dependency).
 4. **Jurnal:** model konten, editor, draft/publish, detail route, dan media.
@@ -72,10 +72,10 @@ Detail per wave dan audit ada di [indeks agen](./README.md). Ringkas:
 - [Inventaris project](./project-inventory.md) dan [referensi halaman/CMS](./pages-cms-reference.md)
 - [Indeks agen](./README.md)
 - [Arsitektur](./portfolio-architecture.md)
-- [Brief konten](./portfolio-content-brief.md) dan [kesiapan konten](./portfolio-content-readiness.md)
+- [Brief konten](./portfolio-content-brief.md) dan [kesiapan konten](../archive/agents-legacy/portfolio-content-readiness.md)
 - [Brief desain](./portfolio-design-brief.md)
 - [Standar kode](./coding-standards.md)
 - [Pola kerja mandor](./mandor-workflow.md)
-- [Rencana integrasi CMS](./portfolio-cms-integration-plan.md)
-- [Audit copy publik](./portfolio-copy-audit.md)
-- [Audit pre-motion](./pre-motion-audit-2026-12-08.md) dan [audit Wave 27](./wave-27-audit.md)
+- [Rencana integrasi CMS](../archive/agents-legacy/portfolio-cms-integration-plan.md)
+- [Audit copy publik](../archive/agents-legacy/portfolio-copy-audit.md)
+- [Audit pre-motion](../archive/agents-legacy/pre-motion-audit-2026-12-08.md) dan [audit Wave 27](../archive/agents-legacy/wave-27-audit.md)

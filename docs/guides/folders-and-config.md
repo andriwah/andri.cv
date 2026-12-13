@@ -40,7 +40,7 @@ Root repo `.` memuat konfigurasi dan folder di bawah ini. `src/` adalah source a
 | `.github/workflows/`                                   | Tempat workflow CI; saat inventaris ini dibuat belum ada file workflow di dalamnya.                                                                                                                                                                                                               |
 | `.agents/skills/`                                      | Skill agen lokal (mandor, tukang, desain, copywriting, GSAP core/timeline/ScrollTrigger/plugins/react/performance/frameworks/utils, engineering). Sebagian besar instalasi diabaikan Git; hanya skill/workflow khusus proyek yang dilacak sesuai `.gitignore`. Baca `SKILL.md` saat sesuai tugas. |
 | `.codex/`                                              | `config.toml` dan `hooks.json` khusus instalasi Codex lokal, diabaikan Git; berisi path mesin dan hook. Jangan salin mentah ke mesin lain.                                                                                                                                                        |
-| `.tools/`                                              | Binary RTK/TokenEconomizer dan `state/` untuk runtime/upload/artefak audit; diabaikan Git. `state/uploads/dev` dan `state/uploads/test` harus terpisah. Data upload perlu backup jika bernilai.                                                                                                   |
+| `.tools/`                                              | Binary RTK dan `state/` untuk runtime/upload/artefak audit; diabaikan Git. `state/uploads/dev` dan `state/uploads/test` harus terpisah. Data upload perlu backup jika bernilai.                                                                                                                   |
 | `.playwright-mcp/`                                     | Log console, snapshot YAML, screenshot PNG hasil inspeksi MCP; ignored, dapat memuat tampilan/data dari sesi.                                                                                                                                                                                     |
 | `.tanstack/tmp/`                                       | Cache/temporary TanStack Router/Start saat dev/build; generated, bukan source.                                                                                                                                                                                                                    |
 | `node_modules/`                                        | Dependency dari `bun install`; generated, dapat dibuat lagi dari lockfile.                                                                                                                                                                                                                        |
@@ -102,19 +102,19 @@ Rincian `.tools/` yang diabaikan Git: `.tools/bin/` menampung binary RTK; `.tool
 
 ## File konfigurasi di subfolder
 
-| File                                           | Arti                                                                                  |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `project.inlang/settings.json`                 | Base locale `id`, locale `id/en`, plugin Inlang dan pola `messages/{locale}.json`.    |
-| `messages/id.json`, `messages/en.json`         | Source pesan UI; edit keduanya untuk label baru.                                      |
-| `docker/postgres/init-test-db.sh`              | Membuat `andri_test` **hanya** ketika volume Postgres baru diinisialisasi.            |
-| `.codex/config.toml`                           | PATH lokal yang menyertakan wrapper `scripts/`; machine specific dan ignored.         |
-| `.codex/hooks.json`                            | Event hook lokal RTK/TokenEconomizer; machine specific dan ignored.                   |
-| `scripts/configure-agent-hooks.py`             | Skrip lokal untuk membuat ulang konfigurasi agent setelah checkout dipindah; ignored. |
-| `scripts/rtk`, `scripts/te`, `scripts/te-hook` | Wrapper tool agent yang diabaikan Git; bukan dependency web.                          |
-| `drizzle/*.sql`, `drizzle/meta/*.json`         | Migrasi dan sejarah schema; generator membuatnya, manusia mereview SQL sebelum apply. |
-| `src/routeTree.gen.ts`                         | Generator TanStack Router; dilacak Git tetapi tidak diedit manual.                    |
-| `src/router.tsx`, `src/server.ts`              | Konfigurasi runtime routing dan server/middleware locale.                             |
-| `src/styles.css`                               | Konfigurasi CSS Tailwind/shadcn serta gaya aplikasi.                                  |
+| File                                   | Arti                                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------------------- |
+| `project.inlang/settings.json`         | Base locale `id`, locale `id/en`, plugin Inlang dan pola `messages/{locale}.json`.    |
+| `messages/id.json`, `messages/en.json` | Source pesan UI; edit keduanya untuk label baru.                                      |
+| `docker/postgres/init-test-db.sh`      | Membuat `andri_test` **hanya** ketika volume Postgres baru diinisialisasi.            |
+| `.codex/config.toml`                   | PATH lokal yang menyertakan wrapper `scripts/`; machine specific dan ignored.         |
+| `.codex/hooks.json`                    | Event hook lokal RTK; machine specific dan ignored.                                   |
+| `scripts/configure-agent-hooks.py`     | Skrip lokal untuk membuat ulang konfigurasi agent setelah checkout dipindah; ignored. |
+| `scripts/rtk`                          | Wrapper tool agent yang diabaikan Git; bukan dependency web.                          |
+| `drizzle/*.sql`, `drizzle/meta/*.json` | Migrasi dan sejarah schema; generator membuatnya, manusia mereview SQL sebelum apply. |
+| `src/routeTree.gen.ts`                 | Generator TanStack Router; dilacak Git tetapi tidak diedit manual.                    |
+| `src/router.tsx`, `src/server.ts`      | Konfigurasi runtime routing dan server/middleware locale.                             |
+| `src/styles.css`                       | Konfigurasi CSS Tailwind/shadcn serta gaya aplikasi.                                  |
 
 ## Aturan praktis
 

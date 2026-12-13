@@ -2,7 +2,7 @@
 
 Library adalah kode siap pakai yang membantu aplikasi melakukan pekerjaan tertentu. **Analogi:** seperti alat di bengkel; obeng dipakai untuk sekrup dan tidak menggantikan palu. Padanan di repo ini: setiap package punya fungsi dan tempat pakai yang spesifik.
 
-Tabel di bawah mencakup seluruh `dependencies` dan `devDependencies` dalam `package.json` pada 8 Desember 2026. Nama di kolom pertama sama persis dengan package manager. Versi terpilih dicatat dalam `bun.lock`. Skill GSAP resmi ada di `.agents/skills/gsap-*` sebagai instruksi, bukan dependency npm; GSAP belum dipasang di aplikasi.
+Tabel di bawah mencakup seluruh `dependencies` dan `devDependencies` dalam `package.json` pada 8 Desember 2026. Nama di kolom pertama sama persis dengan package manager. Versi terpilih dicatat dalam `bun.lock`. Skill GSAP sudah dihapus pada pembersihan 13 Desember; GSAP belum dipasang di aplikasi.
 
 ## Package aplikasi
 
