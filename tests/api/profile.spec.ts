@@ -531,17 +531,13 @@ test('owner edits, previews, and publishes a bilingual profile without exposing 
         expect(publishedProjectsResponse.status()).toBe(200)
         expect(await publishedProjectsResponse.json()).toEqual([])
 
-        const placeholderCards = page.locator(
-          '#work [data-testid="home-project-card"][data-project-kind="placeholder"]',
+        const emptyProjects = page.locator('#work [data-testid="home-projects-empty"]')
+        await expect(emptyProjects).toBeVisible()
+        await expect(emptyProjects.locator('h2')).toHaveText('Belum ada proyek.')
+        await expect(emptyProjects.locator('p')).toHaveText(
+          'Proyek yang sudah terbit akan muncul di sini.',
         )
-        await expect(placeholderCards).toHaveCount(4)
-        await expect(placeholderCards.locator('h3')).toHaveText([
-          'Lorem Ipsum 01',
-          'Lorem Ipsum 02',
-          'Lorem Ipsum 03',
-          'Lorem Ipsum 04',
-        ])
-        await expect(placeholderCards.locator('a[href]')).toHaveCount(0)
+        await expect(page.locator('#work [data-testid="home-project-card"]')).toHaveCount(0)
         await expect(page.locator('#work a[data-testid="home-project-link"]')).toHaveCount(0)
         await expect(page.locator('h1')).toHaveText('Lorem Ipsum')
 

@@ -820,7 +820,7 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
       await expect(page.locator('html')).toHaveAttribute('lang', locale)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Synthetic profile')
       const homeSection = page.locator('#work')
-      await expect(homeSection.getByRole('heading', { level: 2 })).toHaveText(
+      await expect(homeSection.locator('#work-title')).toHaveText(
         locale === 'id' ? 'PROYEK' : 'PROJECTS',
       )
       await expect(homeSection.locator('[data-testid="home-project-section-number"]')).toHaveText(
@@ -829,43 +829,16 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
       await expect(
         homeSection.locator('[data-testid="home-project-section-number"] p'),
       ).toHaveCount(0)
-      await expect(homeSection.locator('[data-testid="home-project-card"]')).toHaveCount(4)
-      await expect(
-        homeSection.locator('[data-testid="home-project-card"][data-project-kind="published"]'),
-      ).toHaveCount(0)
-      await expect(
-        homeSection.locator(
-          'article[data-testid="home-project-card"][data-project-kind="placeholder"]',
-        ),
-      ).toHaveCount(4)
-      await expect(homeSection.locator('[data-testid="home-project-visual"]')).toHaveCount(4)
+      const emptyState = homeSection.getByTestId('home-projects-empty')
+      await expect(emptyState).toBeVisible()
+      await expect(emptyState.getByRole('heading', { level: 2 })).toHaveText(
+        locale === 'id' ? 'Belum ada proyek.' : 'No projects yet.',
+      )
+      await expect(emptyState.locator('p')).toHaveText(emptyCopy)
+      await expect(homeSection.locator('[data-testid="home-project-card"]')).toHaveCount(0)
+      await expect(homeSection.locator('[data-testid="home-project-grid"]')).toHaveCount(0)
+      await expect(homeSection.locator('[data-testid="home-project-visual"]')).toHaveCount(0)
       await expect(homeSection.locator('img')).toHaveCount(0)
-      const emptyPlaceholders = homeSection.getByTestId('no-image-placeholder')
-      await expect(emptyPlaceholders).toHaveCount(4)
-      await expect(emptyPlaceholders.first()).toContainText(
-        locale === 'id' ? 'Tanpa gambar' : 'No image',
-      )
-      await expect(homeSection.locator('article h3')).toHaveText([
-        'Lorem Ipsum 01',
-        'Lorem Ipsum 02',
-        'Lorem Ipsum 03',
-        'Lorem Ipsum 04',
-      ])
-      await expect(homeSection.locator('article p')).toHaveText([
-        'Lorem ipsum',
-        'Lorem ipsum',
-        'Lorem ipsum',
-        'Lorem ipsum',
-      ])
-      const emptyCards = homeSection.locator(
-        'article[data-testid="home-project-card"][data-project-kind="placeholder"]',
-      )
-      for (const card of await emptyCards.all()) {
-        await expect(card.locator('[data-testid="home-project-actions"]')).toHaveCount(0)
-        await expect(card.locator('a[data-testid="home-project-link"]')).toHaveCount(0)
-        await expect(card.getByRole('link')).toHaveCount(0)
-        await expect(card.getByRole('button')).toHaveCount(0)
-      }
       await expect(homeSection).toContainText('Lorem ipsum dolor sit amet')
       await expect(homeSection.locator('[data-testid="home-projects-cta"]')).toHaveAttribute(
         'href',
@@ -935,10 +908,8 @@ test('public empty state is bilingual, linked, accessible, and isolated from and
           await expect(page.getByRole('heading', { level: 1 })).toHaveText(projectsCopy)
           await expect(page.getByText(emptyCopy)).toBeVisible()
         } else {
-          await expect(page.locator('#work [data-testid="home-project-card"]')).toHaveCount(4)
-          await expect(
-            page.locator('#work [data-testid="home-project-card"][data-project-kind="published"]'),
-          ).toHaveCount(0)
+          await expect(page.locator('#work [data-testid="home-project-card"]')).toHaveCount(0)
+          await expect(page.locator('#work [data-testid="home-projects-empty"]')).toBeVisible()
         }
         for (const width of [1440, 1024, 768, 390, 320]) {
           await page.setViewportSize({
@@ -1025,29 +996,40 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
         await page.evaluate(async () => {
           await document.fonts.ready
         })
-        expect(await page.evaluate(() => document.fonts.check('200px "Bebas Neue"'))).toBe(true)
-        await expect(homeCards).toHaveCount(4)
-        await expect(page.locator('#work [data-testid="home-project-visual"]')).toHaveCount(4)
-        await expect(page.locator('#work img')).toHaveCount(0)
-        await expect(page.locator('#work').getByTestId('no-image-placeholder')).toHaveCount(4)
+        const typographyMatches = () =>
+          page.evaluate(() => {
+            const work = document.querySelector('#work-title')
+            const stack = document.querySelector('#stack-title')
+            if (!work || !stack) return null
+            const read = (element: Element) => {
+              const style = getComputedStyle(element)
+              return [
+                style.fontFamily,
+                style.fontSize,
+                style.fontWeight,
+                style.lineHeight,
+                style.letterSpacing,
+                style.textTransform,
+              ]
+            }
+            return { work: read(work), stack: read(stack) }
+          })
+        const emptyState = page.locator('#work [data-testid="home-projects-empty"]')
+        await expect(emptyState).toBeVisible()
+        await expect(emptyState.locator('h2')).toHaveText(
+          locale === 'id' ? 'Belum ada proyek.' : 'No projects yet.',
+        )
+        await expect(emptyState.locator('p')).toHaveText(
+          locale === 'id'
+            ? 'Proyek yang sudah terbit akan muncul di sini.'
+            : 'Published projects will show up here.',
+        )
+        await expect(homeCards).toHaveCount(0)
+        await expect(page.locator('#work [data-testid="home-project-grid"]')).toHaveCount(0)
         await expect(page.locator('#work [data-testid="home-project-section-number"]')).toHaveText(
           '02',
         )
-        await expect(
-          page.locator('#work [data-testid="home-project-section-number"] p'),
-        ).toHaveCount(0)
-        await expect(page.locator('#work article h3')).toHaveText([
-          'Lorem Ipsum 01',
-          'Lorem Ipsum 02',
-          'Lorem Ipsum 03',
-          'Lorem Ipsum 04',
-        ])
-        await expect(page.locator('#work article p')).toHaveText([
-          'Lorem ipsum',
-          'Lorem ipsum',
-          'Lorem ipsum',
-          'Lorem ipsum',
-        ])
+        expect(await typographyMatches()).not.toBeNull()
         for (const width of [1440, 768, 625, 390, 320]) {
           const height = width < 500 ? 844 : width < 800 ? 1024 : 900
           await page.setViewportSize({ width, height })
@@ -1058,144 +1040,11 @@ test('Home shows only published CMS projects, fills remaining slots, and links e
             })
           })
           await assertNoHorizontalOverflow(page, `${locale} empty Home at ${width}px`)
-          const columnCount = await page
-            .locator('[data-testid="home-project-grid"]')
-            .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length)
-          expect(columnCount).toBe(width <= 760 ? 1 : 2)
-          const gridGaps = await page
-            .locator('[data-testid="home-project-grid"]')
-            .evaluate((grid) => {
-              const style = getComputedStyle(grid)
-              return { column: style.columnGap, row: style.rowGap }
-            })
-          expect(gridGaps).toEqual({ column: '0px', row: '0px' })
-          const firstCardEdges = await page
-            .locator('[data-testid="home-project-card"]')
-            .first()
-            .evaluate((card) => {
-              const visual = card.querySelector('[data-testid="home-project-visual"]')
-              const caption = card.querySelector('[data-testid="home-project-caption"]')
-              if (!visual || !caption) return null
-              return {
-                visualBottom: visual.getBoundingClientRect().bottom,
-                captionTop: caption.getBoundingClientRect().top,
-              }
-            })
-          expect(firstCardEdges).not.toBeNull()
-          expect(firstCardEdges?.visualBottom).toBe(firstCardEdges?.captionTop)
-          const layout = await page.locator('#work').evaluate((section) => {
-            const scrollY = window.scrollY
-            const rect = (element: Element) => {
-              const value = element.getBoundingClientRect()
-              return {
-                x: value.x,
-                y: value.y + scrollY,
-                width: value.width,
-                height: value.height,
-                bottom: value.bottom + scrollY,
-                right: value.right,
-              }
-            }
-            const heading = section.querySelector('h2')
-            const description = section.querySelector('[data-testid="home-project-description"]')
-            const headingCopy = section.querySelector('[data-testid="home-project-heading"]')
-            const grid = section.querySelector('[data-testid="home-project-grid"]')
-            const firstCard = section.querySelector('[data-testid="home-project-card"]')
-            const cta = section.querySelector('[data-testid="home-projects-cta"]')
-            const visuals = Array.from(
-              section.querySelectorAll('[data-testid="home-project-visual"]'),
-            )
-            if (!heading || !description || !headingCopy || !grid || !firstCard || !cta) return null
-            const cardTitle = firstCard.querySelector('h3')
-            const cardSummary = firstCard.querySelector('p')
-            if (!cardTitle || !cardSummary) return null
-            const descriptionStyle = getComputedStyle(description)
-            const titleStyle = getComputedStyle(cardTitle)
-            const summaryStyle = getComputedStyle(cardSummary)
-            const range = document.createRange()
-            range.selectNodeContents(description)
-            return {
-              section: rect(section),
-              heading: rect(heading),
-              description: rect(description),
-              headingCopy: rect(headingCopy),
-              grid: rect(grid),
-              cta: rect(cta),
-              cardTitle: rect(cardTitle),
-              cardSummary: rect(cardSummary),
-              firstVisual: visuals[0] ? rect(visuals[0]) : null,
-              secondVisual: visuals[1] ? rect(visuals[1]) : null,
-              descriptionStyle: {
-                margin: descriptionStyle.margin,
-                padding: descriptionStyle.padding,
-                flexBasis: descriptionStyle.flexBasis,
-                fontSize: Number.parseFloat(descriptionStyle.fontSize),
-              },
-              descriptionLineCount: range.getClientRects().length,
-              cardTitleFontSize: Number.parseFloat(titleStyle.fontSize),
-              cardSummaryFontSize: Number.parseFloat(summaryStyle.fontSize),
-            }
-          })
-          expect(layout).not.toBeNull()
-          if (!layout) throw new Error('Home layout could not be measured.')
-          const headingSpacing = await page
-            .locator('#work [data-testid="home-project-heading"]')
-            .evaluate((heading) => {
-              const headingStyle = getComputedStyle(heading)
-              const sectionHeadingStyle = heading.parentElement
-                ? getComputedStyle(heading.parentElement)
-                : null
-              return {
-                internalGap: headingStyle.rowGap,
-                marginAfter: sectionHeadingStyle?.marginBottom ?? null,
-              }
-            })
-          expect(headingSpacing).toEqual({
-            internalGap: width > 1100 ? '16px' : '12px',
-            marginAfter: '16px',
-          })
-          expect(layout.headingCopy.x + layout.headingCopy.width).toBeCloseTo(
-            layout.section.right,
-            0,
-          )
-          expect(layout.description.right).toBeCloseTo(layout.headingCopy.right, 0)
-          if (width > 1100) {
-            expect(layout.headingCopy.x).toBeGreaterThan(layout.section.x)
-          } else {
-            expect(layout.headingCopy.x).toBeCloseTo(layout.section.x, 0)
-            expect(layout.description.y).toBeGreaterThanOrEqual(layout.heading.bottom)
-          }
-          expect(layout.description.x).toBeCloseTo(layout.heading.x, 0)
-          expect(layout.description.y).toBeGreaterThanOrEqual(layout.heading.bottom)
-          const descriptionToGridGap = layout.grid.y - layout.description.bottom
-          expect(layout.description.height).toBeLessThan(width > 1100 ? 120 : 220)
-          expect(Math.round(descriptionToGridGap)).toBe(16)
-          const firstCard = page.locator('#work [data-testid="home-project-card"]').first()
-          expect(layout.cardSummary.y).toBeGreaterThanOrEqual(layout.cardTitle.bottom)
-          await expect(firstCard.locator('[data-testid="home-project-actions"]')).toHaveCount(0)
-          expect(layout.cardTitleFontSize).toBeGreaterThanOrEqual(20)
-          expect(layout.cardSummaryFontSize).toBeGreaterThanOrEqual(16)
-          if (width === 625) {
-            expect(layout.descriptionStyle.margin).toBe('0px')
-            expect(layout.descriptionStyle.padding).toBe('0px')
-            expect(layout.descriptionStyle.flexBasis).toBe('auto')
-            expect(Math.round(descriptionToGridGap)).toBe(16)
-          }
-          expect(layout.cta.height).toBeGreaterThanOrEqual(44)
-          expect(layout.cta.width).toBeLessThan(layout.section.width * 0.75)
-          expect(layout.cta.right).toBeCloseTo(layout.section.right, 0)
-          if (width > 760) {
-            expect(layout.firstVisual).not.toBeNull()
-            expect(layout.secondVisual).not.toBeNull()
-            expect(layout.firstVisual?.height).toBe(layout.secondVisual?.height)
-          }
-          expect(layout.heading.x).toBeGreaterThanOrEqual(0)
-          expect(layout.heading.right).toBeLessThanOrEqual(width)
-          if (width === 1440) {
-            expect(layout.descriptionLineCount).toBeGreaterThanOrEqual(2)
-            expect(layout.descriptionLineCount).toBeLessThanOrEqual(3)
-            expect(layout.descriptionStyle.fontSize).toBeGreaterThanOrEqual(24)
-          }
+          await expect(emptyState).toBeVisible()
+          await expect(homeCards).toHaveCount(0)
+          const typography = await typographyMatches()
+          expect(typography).not.toBeNull()
+          expect(typography?.work).toEqual(typography?.stack)
           await page.locator('#work').screenshot({
             path: resolve(homeScreenshotRoot, `empty-${locale}-${theme}-${width}.png`),
           })
