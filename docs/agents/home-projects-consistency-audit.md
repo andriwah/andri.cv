@@ -1,0 +1,20 @@
+# Audit HOME-PROJECTS-1
+
+Status: **APPROVED**. Audit Mandor, 13 Desember 2026.
+
+## Bukti
+
+- Mandor menjalankan `bun run check`, `bun run lint`, `bun run typecheck`: PASS.
+- Mandor menjalankan `bun run test:api tests/api/project-order-delete.spec.ts tests/api/projects.spec.ts tests/api/profile.spec.ts`: **20/20 PASS** (1,8 m).
+- `git diff --check`: bersih.
+- Screenshot `home-projects-empty-id-light-1440.png` dan `home-projects-empty-en-dark-390.png` diperiksa: judul Proyek memakai tipografi section lain, empty state terlihat, kartu 0, CTA tetap, tanpa overflow.
+- Diff diperiksa: `#work-title` memakai kelas yang sama dengan `#stack-title`/`#experience-title`; empty state memakai copy Projects; `cards === null`, 1–3 proyek, dan 4–5 proyek tetap berperilaku seperti sebelumnya.
+
+## Catatan non-blocker
+
+- Assertion layout container judul (alignment kanan/spacing) untuk skenario kosong dihapus bersama elemen grid yang tidak lagi dirender; alignment diverifikasi lewat screenshot 1440/390 dan test tipografi di lima lebar.
+- Token `text-type-home-project-display*` kini tidak terpakai; kandidat pembersihan terpisah.
+
+## Batas verifikasi
+
+Full suite, build, dan Lighthouse tidak dijalankan pada task ini. Screenshot memakai fixture sintetis, bukan konten final.

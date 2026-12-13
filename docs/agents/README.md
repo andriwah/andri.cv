@@ -11,7 +11,7 @@ Status: 13 Desember 2026, setelah pembersihan token. Hanya dokumen di bawah ini 
 5. [Brief desain](./portfolio-design-brief.md) — arah visual.
 6. [Pola kerja mandor](./mandor-workflow.md) dan [template handoff](./coder-tukang-handoff-template.md).
 7. [Tooling lokal](./tooling.md) — RTK.
-8. [Handoff aktif HOME-PROJECTS-1](./home-projects-consistency-handoff.md).
+8. [Handoff HOME-PROJECTS-1](./home-projects-consistency-handoff.md) dan [audit](./home-projects-consistency-audit.md).
 
 Skill proyek yang tersisa: `.agents/skills/mandor`, `.agents/skills/coder-tukang`, `.agents/skills/copywriting`.
 
