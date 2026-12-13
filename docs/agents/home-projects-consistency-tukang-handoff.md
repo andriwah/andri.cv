@@ -1,4 +1,4 @@
-# Hasil Coder — HOME-PROJECTS-1
+# Hasil Coder — HOME-PROJECTS-1 / HOME-PROJECTS-2
 
 - **Baseline / Mandat:** branch `codex/portfolio-rewrite`, baseline `c31765a`; [home-projects-consistency-handoff.md](home-projects-consistency-handoff.md). Status: siap audit Mandor.
 - **Perubahan:**
@@ -15,4 +15,16 @@
   - `./scripts/rtk git diff --check` → PASS.
 - **Screenshot:** `.tools/state/home-projects/home-projects-empty-{id,en}-{light,dark}-{1440,390}.png` (8 file, section `#work`). Diperiksa: `id-light-1440` dan `en-dark-390` — heading/deskripsi empty terlihat, kartu 0, CTA tetap, tanpa overflow.
 - **Keputusan / batasan:** unit test `buildHomeProjectCards([])` tetap mengharapkan 4 placeholder karena helper tidak diubah dan keputusan empty state ada di komponen. Pemeriksaan layout grid/first-card untuk skenario kosong dihapus karena elemen tersebut memang tidak dirender. Tidak ada full-suite/Lighthouse pada task ini; screenshot memakai fixture sintetis, bukan bukti konten final.
+- **Status:** siap review Mandor. Belum commit/push/deploy.
+
+## HOME-PROJECTS-2 — empty state rata tengah
+
+- **Baseline:** `b8f3389` (HOME-PROJECTS-1 sudah approved/committed).
+- **Perubahan:** `src/modules/projects/components/home-projects-section.tsx` — blok `[data-testid="home-projects-empty"]` mendapat `text-center`; paragraf `max-w-[52ch]` mendapat `mx-auto`. Border-y, padding, copy, heading level, id/testid, CTA, dan state lain tidak berubah; halaman Projects tidak disentuh.
+- **Pemeriksaan:**
+  - `bun run check` → PASS; `bun run lint` → PASS; `bun run typecheck` → PASS.
+  - `bun run test:api tests/api/project-order-delete.spec.ts` → **7/7 PASS** (48,0 s).
+  - `./scripts/rtk git diff --check` → PASS.
+- **Screenshot:** `.tools/state/home-projects/home-projects-empty-centered-{id,en}-{light,dark}-{1440,390}.png` (8 file). Diperiksa: `id-light-1440` dan `en-dark-390` — heading dan deskripsi rata tengah, tanpa overflow, CTA tetap.
+- **Batas verifikasi:** screenshot memakai fixture sintetis; tidak ada full-suite/Lighthouse pada task ini.
 - **Status:** siap review Mandor. Belum commit/push/deploy.

@@ -18,3 +18,11 @@ Status: **APPROVED**. Audit Mandor, 13 Desember 2026.
 ## Batas verifikasi
 
 Full suite, build, dan Lighthouse tidak dijalankan pada task ini. Screenshot memakai fixture sintetis, bukan konten final.
+
+## HOME-PROJECTS-2
+
+Status: **APPROVED**.
+
+Bukti: `check`, `lint`, `typecheck` PASS (Mandor); `bun run test:api tests/api/project-order-delete.spec.ts` 7/7 PASS (51,3 s); `git diff --check` bersih; screenshot 1440 light dan 390 dark diperiksa — heading dan deskripsi centered, tanpa overflow. Diff hanya menambah `text-center` pada blok empty dan `mx-auto` pada paragraf; copy, border/padding, CTA, dan state lain tidak berubah.
+
+Batas: centering diverifikasi lewat screenshot dan review CSS, bukan assertion computed style; full suite/build/Lighthouse tidak dijalankan.
