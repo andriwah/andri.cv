@@ -94,7 +94,7 @@ export const ProfileContact = ({
   )
   return (
     <section
-      className="border-y border-editorial-rule bg-editorial-paper-raised py-[clamp(4rem,8vw,7rem)] text-center"
+      className="border-y border-editorial-rule py-[clamp(4rem,8vw,7rem)] text-center"
       id="contact"
       aria-labelledby="contact-title"
     >

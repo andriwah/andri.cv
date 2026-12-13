@@ -33,13 +33,11 @@ const LetsTalkPill = ({ email, locale }: { email: string | undefined; locale: Pr
   if (email) {
     return (
       <a
-        className="group inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b border-editorial-ink px-1 py-2 text-sm font-semibold tracking-tight text-editorial-ink no-underline transition-colors hover:border-editorial-accent hover:text-editorial-accent focus-visible:border-editorial-accent focus-visible:text-editorial-accent"
+        className="poster-talk inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap px-1 text-sm font-bold tracking-tight no-underline"
         href={`mailto:${email}`}
       >
-        <span className="hidden group-hover:inline group-focus-visible:inline" aria-hidden="true">
-          →
-        </span>
         <span>{label}</span>
+        <span aria-hidden="true">↗</span>
       </a>
     )
   }
@@ -184,7 +182,7 @@ export const PublicNavigation = ({
         </div>
         <Button
           ref={menuButtonRef}
-          className="hidden min-h-11 min-w-11 items-center gap-1.5 rounded-full border-editorial-rule bg-editorial-paper-raised px-3 text-xs font-semibold text-editorial-ink hover:bg-editorial-hover max-[900px]:inline-flex max-[420px]:px-0"
+          className="hidden min-h-11 min-w-11 items-center gap-1 rounded-full px-4 text-sm font-bold max-[900px]:inline-flex max-[420px]:px-0"
           variant="outline"
           type="button"
           disabled={!isHydrated}

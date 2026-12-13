@@ -15,10 +15,7 @@ const NotFoundPage = () => {
       number="404"
       title={m.not_found_heading({}, { locale })}
       description={m.not_found_description({}, { locale })}
-      links={[
-        { href: `/${locale}`, label: m.not_found_home_link({}, { locale }) },
-        { href: `/${locale}/projects`, label: m.not_found_projects_link({}, { locale }) },
-      ]}
+      links={[{ href: `/${locale}`, label: m.not_found_home_link({}, { locale }) }]}
     />
   )
 }

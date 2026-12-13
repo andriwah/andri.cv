@@ -21,11 +21,11 @@ export const PublicMessageState = ({
   fullScreen?: boolean
 }) => {
   const Container = fullScreen ? 'main' : 'div'
-  return (
+  const content = (
     <Container
       className={
         fullScreen
-          ? 'flex min-h-screen flex-col items-center justify-center bg-editorial-paper px-[clamp(1.25rem,5vw,5rem)] py-16 text-center'
+          ? 'editorial-shell public-message-panel flex flex-col items-center justify-center px-[50px] max-[900px]:px-[5vw] max-[420px]:px-4 py-16 text-center'
           : 'flex flex-col items-center py-16 text-center'
       }
     >
@@ -57,4 +57,5 @@ export const PublicMessageState = ({
       </div>
     </Container>
   )
+  return fullScreen ? <div className="public-canvas">{content}</div> : content
 }

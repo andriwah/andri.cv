@@ -18,7 +18,7 @@ export const PublicIdentityBadge = ({
 
   return (
     <p
-      className={`editorial-identity-badge m-0 inline-flex max-w-full items-center rounded-full border border-editorial-rule bg-editorial-paper-raised font-semibold text-editorial-ink-soft shadow-sm ${
+      className={`editorial-identity-badge m-0 inline-flex max-w-full items-center rounded-full border border-editorial-rule font-semibold text-editorial-ink-soft shadow-sm ${
         compact ? 'truncate px-2.5 py-0.5 text-[0.65rem] leading-tight' : 'px-4 py-2 text-sm'
       }`}
     >

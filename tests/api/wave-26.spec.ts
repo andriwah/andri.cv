@@ -31,7 +31,6 @@ test('journal empty state uses the editorial shell, copy, and footer', async ({ 
         await expect(page.locator('html')).toHaveAttribute('lang', locale)
         const journalMain = page.locator('main#main-content')
         await expect(journalMain).toHaveClass(/pb-24/)
-        await expect(journalMain).toHaveClass(/pt-\[clamp\(4rem,10vw,8rem\)\]/)
         await expect(page.getByTestId('journal-kicker')).toHaveText(
           locale === 'id' ? 'Catatan' : 'Notes',
         )
@@ -64,8 +63,8 @@ test('journal empty state uses the editorial shell, copy, and footer', async ({ 
         await expect(homeCta).toHaveClass(/focus-visible:outline-2/)
         await expect(homeCta).toContainText('↗')
         const projectsCta = page.getByRole('link', { name: /Lihat proyek|Browse projects/ })
-        await expect(projectsCta).toHaveAttribute('href', `/${locale}/projects`)
-        await expect(projectsCta).toHaveClass(/min-h-11/)
+        await expect(projectsCta).toHaveCount(0)
+        await expect(journalEmptyCopy).toHaveCSS('text-align', 'center')
         await expect(page.getByTestId('public-footer')).toBeVisible()
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
           'content',
@@ -73,6 +72,7 @@ test('journal empty state uses the editorial shell, copy, and footer', async ({ 
         )
         for (const width of [1440, 390, 320]) {
           await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 })
+          await expect(journalMain).toHaveCSS('padding-top', width === 1440 ? '48px' : '28px')
           await expectNoOverflow(page, `journal ${locale} ${theme} ${width}`)
           if (width === 1440 || width === 390)
             await page.screenshot({
@@ -115,9 +115,9 @@ test('generic 404 and project not-found use centered editorial states', async ({
         await expect(
           page.getByRole('link', { name: /Kembali ke beranda|Back home/ }),
         ).toHaveAttribute('href', `/${locale}`)
-        await expect(
-          page.getByRole('link', { name: /Lihat proyek|Browse projects/ }),
-        ).toHaveAttribute('href', `/${locale}/projects`)
+        await expect(page.getByRole('link', { name: /Lihat proyek|Browse projects/ })).toHaveCount(
+          0,
+        )
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
           'content',
           'noindex, nofollow',
@@ -136,6 +136,7 @@ test('generic 404 and project not-found use centered editorial states', async ({
           { waitUntil: 'networkidle' },
         )
         expect(projectMissing?.status()).toBe(404)
+        await expect(page.locator('main a')).toHaveCount(1)
         await expect(
           page.getByRole('heading', {
             name: locale === 'id' ? 'Halaman ini tidak ada.' : "This page doesn't exist.",

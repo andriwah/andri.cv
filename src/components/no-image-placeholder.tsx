@@ -9,7 +9,7 @@ export const NoImagePlaceholder = ({
 }) => (
   <div
     data-testid="no-image-placeholder"
-    className={`flex items-center justify-center border border-dashed border-editorial-rule bg-editorial-paper-raised ${className}`}
+    className={`flex items-center justify-center border border-dashed border-editorial-rule ${className}`}
   >
     <span className="px-4 text-center text-type-editorial-label uppercase tracking-wider text-editorial-muted">
       {m.no_image_label({}, { locale })}

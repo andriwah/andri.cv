@@ -41,13 +41,13 @@ export const PublicHome = ({
   )
   return (
     <div
-      className={isPreview ? 'profile-preview-region' : undefined}
+      className={`public-canvas${isPreview ? ' profile-preview-region' : ''}`}
       lang={isPreview ? locale : undefined}
     >
       <a className={`skip-link ${skipLinkClass}`} href="#main-content">
         {m.skip_to_content({}, { locale })}
       </a>
-      <div className="editorial-shell mx-auto w-full max-w-[1512px] px-[clamp(1.25rem,5.1vw,5rem)] max-[420px]:px-4">
+      <div className="editorial-shell w-full px-[50px] max-[900px]:px-[5vw] max-[420px]:px-4">
         <PublicNavigation
           locale={locale}
           activePage="home"

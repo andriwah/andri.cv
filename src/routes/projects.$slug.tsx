@@ -92,37 +92,35 @@ const PublicProjectPage = () => {
   const data = Route.useLoaderData()
   if (data.state !== 'ready')
     return (
-      <div className="editorial-shell mx-auto w-full max-w-[1512px] px-[clamp(1.25rem,5.1vw,5rem)] max-[420px]:px-4">
-        <a className={`skip-link ${skipLinkClass}`} href="#main-content">
-          {m.skip_to_content({}, { locale: data.locale })}
-        </a>
-        <PublicNavigation locale={data.locale} activePage="project" profile={null} />
-        <main id="main-content">
-          <PublicMessageState
-            number={data.state === 'not_found' ? '404' : undefined}
-            title={
-              data.state === 'unavailable'
-                ? m.project_server_error({}, { locale: data.locale })
-                : m.not_found_heading({}, { locale: data.locale })
-            }
-            description={
-              data.state === 'unavailable'
-                ? undefined
-                : m.not_found_description({}, { locale: data.locale })
-            }
-            links={[
-              {
-                href: `/${data.locale}`,
-                label: m.not_found_home_link({}, { locale: data.locale }),
-              },
-              {
-                href: `/${data.locale}/projects`,
-                label: m.not_found_projects_link({}, { locale: data.locale }),
-              },
-            ]}
-          />
-        </main>
-        <PublicFooter profile={null} locale={data.locale} />
+      <div className="public-canvas">
+        <div className="editorial-shell w-full px-[50px] max-[900px]:px-[5vw] max-[420px]:px-4">
+          <a className={`skip-link ${skipLinkClass}`} href="#main-content">
+            {m.skip_to_content({}, { locale: data.locale })}
+          </a>
+          <PublicNavigation locale={data.locale} activePage="project" profile={null} />
+          <main id="main-content">
+            <PublicMessageState
+              number={data.state === 'not_found' ? '404' : undefined}
+              title={
+                data.state === 'unavailable'
+                  ? m.project_server_error({}, { locale: data.locale })
+                  : m.not_found_heading({}, { locale: data.locale })
+              }
+              description={
+                data.state === 'unavailable'
+                  ? undefined
+                  : m.not_found_description({}, { locale: data.locale })
+              }
+              links={[
+                {
+                  href: `/${data.locale}`,
+                  label: m.not_found_home_link({}, { locale: data.locale }),
+                },
+              ]}
+            />
+          </main>
+          <PublicFooter profile={null} locale={data.locale} />
+        </div>
       </div>
     )
   const { project, locale, alternateSlug, profile, mediaReferences } = data
@@ -145,76 +143,78 @@ const PublicProjectPage = () => {
   const showWebsite = project.showWebsite && websiteUrl.length > 0
   const showGithub = project.showGithub && githubUrl.length > 0
   return (
-    <div className="editorial-shell mx-auto w-full max-w-[1512px] px-[clamp(1.25rem,5.1vw,5rem)] max-[420px]:px-4">
-      <a className={`skip-link ${skipLinkClass}`} href="#main-content">
-        {m.skip_to_content({}, { locale })}
-      </a>
-      <PublicNavigation
-        locale={locale}
-        activePage="project"
-        profile={profile}
-        mediaReferences={mediaReferences}
-        languageHrefs={languageHrefs}
-      />
-      <main id="main-content" className="mx-auto max-w-4xl pb-24 pt-20">
-        <article className="public-article mx-auto max-w-[800px]">
-          <p className={`section-kicker mb-4 mt-0 flex justify-between ${sectionKickerClass}`}>
-            {m.project_label({}, { locale })} · {locale.toUpperCase()}
-          </p>
-          <h1 className={projectArticleHeadingClass}>{project.title}</h1>
-          <p className="project-summary mb-10 mt-0 max-w-[65ch] text-xl leading-[1.6] text-editorial-body">
-            {project.summary}
-          </p>
-          {(showWebsite || showGithub) && (
-            <div className="mb-10 flex flex-wrap gap-3" data-testid="project-links">
-              {showWebsite && (
-                <a
-                  className="inline-flex min-h-11 items-center gap-1.5 border border-editorial-rule px-3 py-2 text-sm font-semibold text-editorial-ink no-underline hover:border-editorial-accent hover:text-editorial-accent"
-                  href={websiteUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {m.home_project_action_website({}, { locale })}
-                  <span aria-hidden="true">↗</span>
-                </a>
-              )}
-              {showGithub && (
-                <a
-                  className="inline-flex min-h-11 items-center gap-1.5 border border-editorial-rule px-3 py-2 text-sm font-semibold text-editorial-ink no-underline hover:border-editorial-accent hover:text-editorial-accent"
-                  href={githubUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {m.home_project_action_github({}, { locale })}
-                  <span aria-hidden="true">↗</span>
-                </a>
-              )}
-            </div>
-          )}
-          {project.coverMediaId && project.coverWidth && project.coverHeight ? (
-            <img
-              className="mb-12 h-auto w-full rounded-sm object-cover"
-              src={`/api/media/${project.coverMediaId}`}
-              width={project.coverWidth}
-              height={project.coverHeight}
-              alt={project.coverAlt}
-            />
-          ) : (
-            <NoImagePlaceholder
-              locale={locale}
-              className="mb-12 aspect-[16/10] w-full max-h-[32rem]"
-            />
-          )}
-          <ProjectContent document={project.body} />
-          <footer className="mt-16 border-t border-editorial-rule pt-6">
-            <a className={publicCtaLinkClass} href={`/${locale}/projects`}>
-              {m.project_back({}, { locale })}
-              <span aria-hidden="true">↗</span>
-            </a>
-          </footer>
-        </article>
-      </main>
-      <PublicFooter profile={profile} locale={locale} mediaReferences={mediaReferences} />
+    <div className="public-canvas">
+      <div className="editorial-shell w-full px-[50px] max-[900px]:px-[5vw] max-[420px]:px-4">
+        <a className={`skip-link ${skipLinkClass}`} href="#main-content">
+          {m.skip_to_content({}, { locale })}
+        </a>
+        <PublicNavigation
+          locale={locale}
+          activePage="project"
+          profile={profile}
+          mediaReferences={mediaReferences}
+          languageHrefs={languageHrefs}
+        />
+        <main id="main-content" className="mx-auto max-w-4xl pb-24 pt-20">
+          <article className="public-article mx-auto max-w-[800px]">
+            <p className={`section-kicker mb-4 mt-0 flex justify-between ${sectionKickerClass}`}>
+              {m.project_label({}, { locale })} · {locale.toUpperCase()}
+            </p>
+            <h1 className={projectArticleHeadingClass}>{project.title}</h1>
+            <p className="project-summary mb-10 mt-0 max-w-[65ch] text-xl leading-[1.6] text-editorial-body">
+              {project.summary}
+            </p>
+            {(showWebsite || showGithub) && (
+              <div className="mb-10 flex flex-wrap gap-3" data-testid="project-links">
+                {showWebsite && (
+                  <a
+                    className="inline-flex min-h-11 items-center gap-1.5 border border-editorial-rule px-3 py-2 text-sm font-semibold text-editorial-ink no-underline hover:border-editorial-accent hover:text-editorial-accent"
+                    href={websiteUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {m.home_project_action_website({}, { locale })}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+                {showGithub && (
+                  <a
+                    className="inline-flex min-h-11 items-center gap-1.5 border border-editorial-rule px-3 py-2 text-sm font-semibold text-editorial-ink no-underline hover:border-editorial-accent hover:text-editorial-accent"
+                    href={githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {m.home_project_action_github({}, { locale })}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
+            )}
+            {project.coverMediaId && project.coverWidth && project.coverHeight ? (
+              <img
+                className="mb-12 h-auto w-full rounded-sm object-cover"
+                src={`/api/media/${project.coverMediaId}`}
+                width={project.coverWidth}
+                height={project.coverHeight}
+                alt={project.coverAlt}
+              />
+            ) : (
+              <NoImagePlaceholder
+                locale={locale}
+                className="mb-12 aspect-[16/10] w-full max-h-[32rem]"
+              />
+            )}
+            <ProjectContent document={project.body} />
+            <footer className="mt-16 border-t border-editorial-rule pt-6">
+              <a className={publicCtaLinkClass} href={`/${locale}/projects`}>
+                {m.project_back({}, { locale })}
+                <span aria-hidden="true">↗</span>
+              </a>
+            </footer>
+          </article>
+        </main>
+        <PublicFooter profile={profile} locale={locale} mediaReferences={mediaReferences} />
+      </div>
     </div>
   )
 }
