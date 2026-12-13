@@ -51,7 +51,7 @@ export const ProjectSection = ({
       ) : !hasPublishedProjects ? (
         <section
           data-testid="home-projects-empty"
-          className="border-y border-editorial-rule py-[clamp(3rem,6vw,5rem)]"
+          className="border-y border-editorial-rule py-[clamp(3rem,6vw,5rem)] text-center"
           aria-labelledby="home-projects-empty-heading"
         >
           <h2
@@ -60,7 +60,7 @@ export const ProjectSection = ({
           >
             {m.projects_empty_heading({}, { locale })}
           </h2>
-          <p className="mt-4 mb-0 max-w-[52ch] text-type-editorial-body leading-editorial-body text-editorial-body">
+          <p className="mx-auto mt-4 mb-0 max-w-[52ch] text-type-editorial-body leading-editorial-body text-editorial-body">
             {m.projects_empty_description({}, { locale })}
           </p>
         </section>
