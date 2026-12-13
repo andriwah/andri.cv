@@ -17,19 +17,22 @@ Tanggal: 13 Desember 2026 · Branch `codex/portfolio-rewrite` · Baseline `c3176
   - Update assertion test yang mengharapkan 4 placeholder saat kosong menjadi empty state; tambahkan assertion heading/deskripsi empty dan tidak ada kartu. Jalankan `bun run check`, `bun run lint`, `bun run typecheck`, dan `bun run test:api tests/api/project-order-delete.spec.ts tests/api/projects.spec.ts`.
 - **Output yang Diminta:** diff/ringkasan perubahan, hasil command aktual, path screenshot, dan batas verifikasi di `docs/agents/home-projects-consistency-tukang-handoff.md`; berhenti untuk audit Mandor, tanpa commit/push/deploy.
 
+## HOME-PROJECTS-2 — Center empty state Home
+
+- **Task ID & Tujuan:** HOME-PROJECTS-2; buat isi empty state Proyek di Home rata tengah.
+- **Target Files:** `src/modules/projects/components/home-projects-section.tsx`; test hanya bila perlu.
+- **Context / Kontrak:** blok `[data-testid="home-projects-empty"]` tetap full-width dengan border-y dan padding yang ada. Tambahkan `text-center` pada blok dan `mx-auto` pada paragraf `max-w-[52ch]` agar heading “Belum ada proyek./No projects yet.” dan deskripsi rata tengah. Jangan ubah copy, heading level, id/testid, CTA, halaman Projects, atau state lain (`cards === null`, 1–3 proyek, grid penuh).
+- **Acceptance Criteria:** heading dan deskripsi empty state berada di tengah horizontal pada 1440 dan 390, ID/EN light/dark; tidak ada overflow; state lain tidak berubah. Jalankan `bun run check`, `bun run lint`, `bun run typecheck`, dan `bun run test:api tests/api/project-order-delete.spec.ts`; simpan screenshot 1440/390 di `.tools/state/home-projects/`.
+- **Output yang Diminta:** diff/ringkasan, hasil command, path screenshot; berhenti untuk audit, tanpa commit/push/deploy.
+
 ## Prompt siap kirim kepada coder/tukang
 
 ```text
-Setup coder/tukang untuk /home/andriwah/craft/andri.cv, branch codex/portfolio-rewrite (baseline c31765a). Kerjakan HOME-PROJECTS-1.
+Setup coder/tukang untuk /home/andriwah/craft/andri.cv, branch codex/portfolio-rewrite (baseline b8f3389). Kerjakan HOME-PROJECTS-2.
 
 Baca AGENTS.md, .agents/skills/coder-tukang/SKILL.md, docs/agents/coding-standards.md, dan docs/agents/home-projects-consistency-handoff.md.
 
-Scope:
-1. Di src/modules/projects/components/home-projects-section.tsx, samakan tipografi h2 #work-title dengan judul section Stack/Experience (text-type-about-heading font-editorial-heavy leading-editorial-display tracking-editorial-about dan override mobile yang sama). Pertahankan layout, id, dan testid. Hindari whitespace-nowrap yang menyebabkan overflow.
-2. Bila cards bukan null dan tidak ada kartu published, tampilkan empty state memakai m.projects_empty_heading + m.projects_empty_description dengan gaya blok empty di halaman Projects (border-y, padding, tipografi heading/deskripsi yang sama), bukan 4 kartu placeholder. cards === null tetap alert projects_unavailable. Proyek 1–3 tetap memakai placeholder seperti sekarang.
-3. Jangan ubah copy i18n, schema/API, halaman Projects, atau dependency.
+Target: src/modules/projects/components/home-projects-section.tsx. Buat isi blok [data-testid="home-projects-empty"] rata tengah: tambahkan text-center pada blok dan mx-auto pada paragraf max-w-[52ch]. Pertahankan border-y, padding, copy, heading level, id/testid, CTA, dan semua state lain.
 
-Update test yang mengassert 4 placeholder Home saat kosong (tests/api/project-order-delete.spec.ts dan spec lain yang relevan) menjadi empty state baru. Tambahkan assertion heading/deskripsi empty dan kartu = 0. Jalankan bun run check, bun run lint, bun run typecheck, bun run test:api tests/api/project-order-delete.spec.ts tests/api/projects.spec.ts, dan simpan screenshot 1440/390 di .tools/state/home-projects/.
-
-Tulis handoff ringkas di docs/agents/home-projects-consistency-tukang-handoff.md: perubahan, hasil command aktual, screenshot, batas verifikasi. Berhenti untuk audit Mandor. Jangan commit, push, PR, atau deploy.
+Jalankan bun run check, bun run lint, bun run typecheck, dan bun run test:api tests/api/project-order-delete.spec.ts. Simpan screenshot 1440 dan 390 di .tools/state/home-projects/. Perbarui handoff dan berhenti untuk audit Mandor. Jangan commit, push, PR, atau deploy.
 ```
